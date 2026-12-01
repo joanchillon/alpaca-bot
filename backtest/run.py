@@ -148,6 +148,12 @@ def main():
         except Exception as e:
             traceback.print_exc()
             md.append(f"## {strategy}\n\nFAILED: {e}\n")
+    if req.get("ivcheck"):
+        try:
+            import iv_check
+            iv_check.main()
+        except Exception:
+            traceback.print_exc()
     pd.DataFrame(all_rows).to_csv(os.path.join(OUT, "variants.csv"), index=False, float_format="%.5g")
     with open(os.path.join(OUT, "summary.md"), "w") as f:
         f.write("\n".join(md))

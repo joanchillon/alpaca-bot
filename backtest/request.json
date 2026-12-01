@@ -1,5 +1,6 @@
 {
   "ivcheck": true,
+  "round": 2,
   "daily": {
     "stocks_10_spy":        {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "keep_trades": true},
     "stocks_10_spy_hold3":  {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "max_hold": 3},
