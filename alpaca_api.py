@@ -1,0 +1,152 @@
+"""Small Alpaca REST client (trading + market data), no SDK needed."""
+
+import os
+import time
+from datetime import datetime, timezone
+from urllib.parse import quote
+
+import requests
+
+PAPER = "https://paper-api.alpaca.markets"
+LIVE = "https://api.alpaca.markets"
+DATA = "https://data.alpaca.markets"
+
+
+class AlpacaError(Exception):
+    def __init__(self, status, body):
+        super().__init__(f"Alpaca HTTP {status}: {body}")
+        self.status = status
+        self.body = body
+
+
+def iso(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_time(t):
+    return datetime.fromisoformat(t.replace("Z", "+00:00"))
+
+
+def _bars(raw):
+    return [{"t": parse_time(b["t"]), "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "v": b["v"]}
+            for b in raw or []]
+
+
+class Alpaca:
+    def __init__(self, key=None, secret=None, live=False, feed="iex"):
+        self.base = LIVE if live else PAPER
+        self.feed = feed
+        self.s = requests.Session()
+        self.s.headers.update({
+            "APCA-API-KEY-ID": key or os.environ["ALPACA_KEY_ID"],
+            "APCA-API-SECRET-KEY": secret or os.environ["ALPACA_SECRET_KEY"],
+        })
+
+    def _req(self, method, url, **kw):
+        r = None
+        for attempt in range(4):
+            r = self.s.request(method, url, timeout=30, **kw)
+            if r.status_code == 429 or r.status_code >= 500:
+                time.sleep(2 * (attempt + 1))
+                continue
+            break
+        if r.status_code >= 400:
+            raise AlpacaError(r.status_code, r.text[:400])
+        return r.json() if r.text else {}
+
+    # ------------------------------------------------------------ trading
+    def account(self):
+        return self._req("GET", f"{self.base}/v2/account")
+
+    def configure(self, **cfg):
+        return self._req("PATCH", f"{self.base}/v2/account/configurations", json=cfg)
+
+    def clock(self):
+        return self._req("GET", f"{self.base}/v2/clock")
+
+    def positions(self):
+        return self._req("GET", f"{self.base}/v2/positions")
+
+    def open_orders(self):
+        return self._req("GET", f"{self.base}/v2/orders", params={"status": "open", "limit": 500, "nested": "true"})
+
+    def submit_order(self, **order):
+        return self._req("POST", f"{self.base}/v2/orders", json=order)
+
+    def cancel_order(self, order_id):
+        return self._req("DELETE", f"{self.base}/v2/orders/{order_id}")
+
+    def close_position(self, symbol):
+        return self._req("DELETE", f"{self.base}/v2/positions/{quote(symbol.replace('/', ''), safe='')}")
+
+    def fills(self, after=None):
+        out, token = [], None
+        while True:
+            params = {"direction": "asc", "page_size": 100}
+            if after:
+                params["after"] = after
+            if token:
+                params["page_token"] = token
+            page = self._req("GET", f"{self.base}/v2/account/activities/FILL", params=params)
+            if not page:
+                return out
+            out += page
+            if len(page) < 100:
+                return out
+            token = page[-1]["id"]
+
+    def option_contracts(self, underlying, kind, exp_gte, exp_lte):
+        out, token = [], None
+        while True:
+            params = {"underlying_symbols": underlying, "type": kind, "status": "active",
+                      "expiration_date_gte": exp_gte, "expiration_date_lte": exp_lte, "limit": 1000}
+            if token:
+                params["page_token"] = token
+            page = self._req("GET", f"{self.base}/v2/options/contracts", params=params)
+            out += page.get("option_contracts") or []
+            token = page.get("next_page_token")
+            if not token:
+                return out
+
+    # ------------------------------------------------------------ market data
+    def _paged_bars(self, url, params):
+        out, token = {}, None
+        while True:
+            p = dict(params)
+            if token:
+                p["page_token"] = token
+            page = self._req("GET", url, params=p)
+            for sym, raw in (page.get("bars") or {}).items():
+                out.setdefault(sym, []).extend(_bars(raw))
+            token = page.get("next_page_token")
+            if not token:
+                return out
+
+    def stock_bars(self, symbols, timeframe, start, end=None):
+        params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": iso(start),
+                  "limit": 10000, "feed": self.feed, "adjustment": "all"}
+        if end:
+            params["end"] = iso(end)
+        return self._paged_bars(f"{DATA}/v2/stocks/bars", params)
+
+    def latest_prices(self, symbols):
+        page = self._req("GET", f"{DATA}/v2/stocks/trades/latest",
+                         params={"symbols": ",".join(symbols), "feed": self.feed})
+        return {s: t["p"] for s, t in (page.get("trades") or {}).items()}
+
+    def crypto_bars(self, symbols, timeframe, start):
+        params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": iso(start), "limit": 10000}
+        return self._paged_bars(f"{DATA}/v1beta3/crypto/us/bars", params)
+
+    def option_snapshots(self, underlying, kind, exp_gte, exp_lte):
+        out, token = {}, None
+        while True:
+            params = {"feed": "indicative", "type": kind, "expiration_date_gte": exp_gte,
+                      "expiration_date_lte": exp_lte, "limit": 1000}
+            if token:
+                params["page_token"] = token
+            page = self._req("GET", f"{DATA}/v1beta1/options/snapshots/{underlying}", params=params)
+            out.update(page.get("snapshots") or {})
+            token = page.get("next_page_token")
+            if not token:
+                return out

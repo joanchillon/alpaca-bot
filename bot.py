@@ -1,0 +1,252 @@
+"""
+One pass of the bot. GitHub Actions runs this every 5 minutes.
+
+Env: ALPACA_KEY_ID, ALPACA_SECRET_KEY, LIVE ("true" for real money, anything else = paper),
+     BOT_DATA_DIR (default data), ALERT_FILE (optional: errors are written here).
+"""
+
+import csv
+import json
+import os
+import sys
+import traceback
+from collections import defaultdict
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+import settings as S
+import strategies
+from alpaca_api import Alpaca
+from indicators import parse_occ
+
+ET = ZoneInfo("America/New_York")
+DATA = os.environ.get("BOT_DATA_DIR", "data")
+
+OWNER = {}
+for _name, _syms in (("day", S.DAY_UNIVERSE), ("daily", S.DAILY_UNIVERSE), ("swing", S.SWING_UNIVERSE),
+                     ("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE)):
+    for _s in _syms:
+        OWNER[_s.replace("/", "")] = _name
+
+
+def norm(symbol):
+    return symbol.replace("/", "")
+
+
+def owner_of(symbol, asset_class=""):
+    if asset_class == "us_option" or len(symbol) > 15 and symbol[-9] in "CP" and symbol[-8:].isdigit():
+        return "options"
+    return OWNER.get(norm(symbol), "manual")
+
+
+def append_csv(name, header, rows):
+    if not rows:
+        return
+    path = os.path.join(DATA, name)
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(header)
+        w.writerows(rows)
+
+
+class Ctx:
+    def __init__(self, api, now, state, paused):
+        self.api, self.now, self.state, self.paused = api, now, state, paused
+        self.et = ET
+        self.now_et = now.astimezone(ET)
+        self.account = api.account()
+        self.equity = float(self.account["equity"])
+        self.cash = max(float(self.account["cash"]), 0.0)
+        self.market_open = bool(api.clock()["is_open"])
+        self.positions = {norm(p["symbol"]): p for p in api.positions()}
+        self.orders = api.open_orders()
+        self.spent = defaultdict(float)
+        self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
+        self.log = []
+
+    # ------------------------------------------------------------ bookkeeping
+    def positions_of(self, strategy):
+        return {s: p for s, p in self.positions.items() if owner_of(s, p.get("asset_class", "")) == strategy}
+
+    def has_open_order(self, symbol):
+        symbol = norm(symbol)
+        for o in self.orders + self.new_orders:
+            s = norm(o["symbol"])
+            if s == symbol or (owner_of(s, o.get("asset_class", "")) == "options" and len(s) > 15 and parse_occ(s)[0] == symbol):
+                return True
+        return False
+
+    def used(self, strategy):
+        total = 0.0
+        for s, p in self.positions_of(strategy).items():
+            if p.get("asset_class") == "us_option":
+                _, _, kind, strike = parse_occ(s)
+                if kind == "put" and float(p["qty"]) < 0:
+                    total += strike * 100 * abs(float(p["qty"]))
+            else:
+                total += abs(float(p.get("market_value") or 0))
+        for o in self.orders:
+            s = norm(o["symbol"])
+            if owner_of(s, o.get("asset_class", "")) != strategy:
+                continue
+            qty = float(o.get("qty") or 0)
+            if o.get("asset_class") == "us_option" or len(s) > 15:
+                _, _, kind, strike = parse_occ(s)
+                if kind == "put" and o["side"] == "sell":
+                    total += strike * 100 * qty
+            elif o["side"] == "buy":
+                total += float(o.get("notional") or 0) or qty * float(o.get("limit_price") or 0)
+        return total + self.spent[strategy]
+
+    def available(self, strategy):
+        room = self.equity * S.ALLOC[strategy] - self.used(strategy)
+        return max(0.0, min(room, self.cash))
+
+    def due(self, name, window):
+        (h1, m1), (h2, m2) = window
+        t = self.now_et.time()
+        in_window = (h1, m1) <= (t.hour, t.minute) <= (h2, m2)
+        return in_window and self.state.get("last_" + name) != str(self.now_et.date())
+
+    def mark_done(self, name):
+        self.state["last_" + name] = str(self.now_et.date())
+
+    def _record(self, strategy, symbol, action, qty, notional, limit, reason, order_id, status):
+        self.log.append([self.now.strftime("%Y-%m-%d %H:%M:%S"), strategy, symbol, action, qty, notional,
+                         limit, reason, order_id, status])
+        print(f"[{strategy}] {action} {symbol} qty={qty} notional={notional} limit={limit}: {reason} -> {status}")
+
+    def _cid(self, strategy, symbol):
+        return f"{strategy}-{norm(symbol)}-{self.now:%Y%m%d%H%M%S}"[:48]
+
+    # ------------------------------------------------------------ actions
+    def buy(self, strategy, symbol, qty=None, notional=None, est_price=0.0, reason="", time_in_force="day", **extra):
+        order = {"symbol": symbol, "side": "buy", "type": "market", "time_in_force": time_in_force,
+                 "client_order_id": self._cid(strategy, symbol), **extra}
+        if notional:
+            order["notional"] = str(notional)
+        else:
+            order["qty"] = str(qty)
+        cost = notional or qty * est_price
+        try:
+            res = self.api.submit_order(**order)
+        except Exception as e:
+            self._record(strategy, symbol, "buy", qty, notional, "", reason, "", f"error: {e}")
+            return False
+        self.spent[strategy] += cost
+        self.cash -= cost
+        self.new_orders.append(res)
+        self._record(strategy, symbol, "buy", qty, notional, "", reason, res.get("id", ""), res.get("status", ""))
+        return True
+
+    def option_order(self, strategy, symbol, side, qty, limit, reason, collateral=0.0):
+        order = {"symbol": symbol, "side": side, "type": "limit", "qty": str(qty), "limit_price": str(limit),
+                 "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)}
+        try:
+            res = self.api.submit_order(**order)
+        except Exception as e:
+            self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, "", f"error: {e}")
+            return False
+        self.spent[strategy] += collateral
+        self.cash -= collateral
+        self.new_orders.append(res)
+        self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, res.get("id", ""), res.get("status", ""))
+        return True
+
+    def close(self, strategy, symbol, reason):
+        symbol = norm(symbol)
+        for o in [o for o in self.orders if norm(o["symbol"]) == symbol]:
+            try:
+                self.api.cancel_order(o["id"])
+            except Exception:
+                pass
+            self.orders.remove(o)
+        try:
+            res = self.api.close_position(symbol)
+        except Exception as e:
+            self._record(strategy, symbol, "sell all", "", "", "", reason, "", f"error: {e}")
+            return False
+        self._record(strategy, symbol, "sell all", self.positions.get(symbol, {}).get("qty", ""), "", "", reason,
+                     res.get("id", ""), res.get("status", ""))
+        self.positions.pop(symbol, None)
+        return True
+
+
+ORDER_HEADER = ["time_utc", "strategy", "symbol", "action", "qty", "notional", "limit", "reason", "order_id", "status"]
+FILL_HEADER = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value", "order_id"]
+EQUITY_HEADER = ["time_utc", "equity", "cash"] + list(S.ALLOC)
+
+
+def record_fills(api, state):
+    fills = api.fills(after=state.get("last_fill_time"))
+    seen = set(state.get("last_fill_ids", []))
+    rows = []
+    for f in fills:
+        if f["id"] in seen:
+            continue
+        qty, price = float(f["qty"]), float(f["price"])
+        mult = 100 if owner_of(f["symbol"]) == "options" and len(norm(f["symbol"])) > 15 else 1
+        rows.append([f["transaction_time"][:19].replace("T", " "), owner_of(f["symbol"]), f["symbol"], f["side"],
+                     qty, price, round(qty * price * mult, 2), f.get("order_id", "")])
+    if fills:
+        state["last_fill_time"] = fills[-1]["transaction_time"]
+        state["last_fill_ids"] = [f["id"] for f in fills if f["transaction_time"] == fills[-1]["transaction_time"]]
+    append_csv("fills.csv", FILL_HEADER, rows)
+
+
+def main(now=None):
+    os.makedirs(DATA, exist_ok=True)
+    state_path = os.path.join(DATA, "state.json")
+    state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    paused = os.path.exists(os.path.join(DATA, "PAUSED.flag"))
+    api = Alpaca(live=os.environ.get("LIVE", "").lower() == "true")
+    now = now or datetime.now(timezone.utc)
+    errors = []
+
+    if S.NO_LEVERAGE and not state.get("configured"):
+        try:
+            api.configure(max_margin_multiplier="1", no_shorting=True)
+            state["configured"] = True
+        except Exception as e:
+            errors.append(f"account setup: {e}")
+
+    ctx = Ctx(api, now, state, paused)
+    print(f"{now:%Y-%m-%d %H:%M} UTC  equity {ctx.equity:,.2f}  cash {ctx.cash:,.2f}  "
+          f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
+    for name, fn in strategies.ALL:
+        if S.ALLOC.get(name, 0) <= 0:
+            continue
+        try:
+            fn(ctx)
+        except Exception as e:
+            traceback.print_exc()
+            errors.append(f"{name}: {e}")
+
+    try:
+        record_fills(api, state)
+    except Exception as e:
+        errors.append(f"fills: {e}")
+
+    append_csv("orders.csv", ORDER_HEADER, ctx.log)
+    hour = now.strftime("%Y-%m-%d %H")
+    if state.get("last_equity_hour") != hour:
+        state["last_equity_hour"] = hour
+        by = {k: round(sum(abs(float(p.get("market_value") or 0)) for p in ctx.positions_of(k).values()), 2)
+              for k in S.ALLOC}
+        append_csv("equity.csv", EQUITY_HEADER,
+                   [[now.strftime("%Y-%m-%d %H:%M"), ctx.equity, float(ctx.account["cash"])] + [by[k] for k in S.ALLOC]])
+
+    with open(state_path, "w") as f:
+        json.dump(state, f, indent=1, sort_keys=True)
+
+    alert = os.environ.get("ALERT_FILE")
+    if errors and alert:
+        with open(alert, "w") as f:
+            f.write("errors\n" + "\n".join(f"* {e}" for e in errors) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

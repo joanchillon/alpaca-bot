@@ -1,0 +1,241 @@
+import math
+import os
+import sys
+import tempfile
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import settings as S
+import strategies as st
+from indicators import ema, parse_occ, rsi, sma
+
+ET = ZoneInfo("America/New_York")
+
+
+def bar(t, c, h=None, l=None, v=1000, o=None):
+    return {"t": t, "o": o or c, "h": h or c, "l": l or c, "c": c, "v": v}
+
+
+# ---------------------------------------------------------------- indicators
+
+def test_indicators():
+    xs = list(range(1, 21))
+    assert sma(xs, 5) == 18
+    assert abs(ema([5.0] * 30, 10) - 5) < 1e-9
+    assert rsi([1, 2, 3, 4, 5], 2) == 100
+    assert rsi([5, 4, 3, 2, 1], 2) == 0
+    assert parse_occ("F250117P00012500") == ("F", "2025-01-17", "put", 12.5)
+    assert parse_occ("SOFI261218C00015000") == ("SOFI", "2026-12-18", "call", 15.0)
+
+
+def test_universes_do_not_overlap():
+    all_syms = S.DAY_UNIVERSE + S.DAILY_UNIVERSE + S.SWING_UNIVERSE + S.CRYPTO_UNIVERSE + S.WHEEL_UNIVERSE
+    assert len(all_syms) == len(set(all_syms))
+    assert sum(S.ALLOC.values()) <= 1.0001
+
+
+# ---------------------------------------------------------------- day trading
+
+def _orb_day(breakout_close, last_vol=3000):
+    d = datetime(2026, 12, 2, 9, 30, tzinfo=ET)
+    bars = [bar(d, 100, 100.5, 99.5), bar(d + timedelta(minutes=5), 100.2, 100.6, 99.8),
+            bar(d + timedelta(minutes=10), 100.3, 100.7, 99.9),
+            bar(d + timedelta(minutes=15), 100.5, 100.6, 100.2, v=900),
+            bar(d + timedelta(minutes=20), breakout_close, breakout_close, 100.4, v=last_vol)]
+    now = d + timedelta(minutes=26)
+    return bars, now
+
+
+def test_orb_breakout():
+    bars, now = _orb_day(101.0)
+    sig = st.orb_signal(bars, now, ET)
+    assert sig and sig["stop"] == 99.5 and sig["high"] == 100.7
+    assert math.isclose(sig["target"], 101 + 2 * 1.5)
+
+
+def test_orb_no_chase_no_weak_volume():
+    bars, now = _orb_day(102.5)          # 1.8% above the high: too extended
+    assert st.orb_signal(bars, now, ET) is None
+    bars, now = _orb_day(101.0, last_vol=100)
+    assert st.orb_signal(bars, now, ET) is None
+    bars, now = _orb_day(100.65)         # below the high
+    assert st.orb_signal(bars, now, ET) is None
+
+
+def test_orb_ignores_unfinished_bar():
+    bars, now = _orb_day(101.0)
+    assert st.orb_signal(bars, now - timedelta(minutes=2), ET) is None
+
+
+# ---------------------------------------------------------------- daily / swing
+
+def test_daily_rules():
+    up = [100 + i * 0.5 for i in range(220)]
+    dip = up[:-2] + [up[-3] - 3, up[-3] - 6]
+    assert st.daily_entry(dip) is not None
+    assert st.daily_entry(up) is None
+    assert st.daily_exit(up, 100, 1) == "closed above 5 day average"
+    assert st.daily_exit(dip, dip[-1], 8) == "held 8 days"
+    assert st.daily_exit(dip, dip[-1] * 1.2, 1) == "emergency stop"
+
+
+def test_swing_rules():
+    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    closes = [100 + i * 0.3 + (3 if i % 7 == 0 else 0) for i in range(260)]
+    closes[-1] = max(closes) + 1
+    bars = [bar(t0 + timedelta(days=i), c, c + 1, c - 1) for i, c in enumerate(closes)]
+    assert st.swing_entry(bars) is not None
+    drop = bars[:-1] + [bar(bars[-1]["t"], 150, 151, 149)]
+    assert st.swing_exit(drop, peak=max(closes)) is not None
+    assert st.swing_exit(bars, peak=bars[-1]["c"]) is None
+
+
+# ---------------------------------------------------------------- crypto
+
+def test_crypto_signal():
+    up = [100 * 1.002 ** i for i in range(300)]
+    down = up[:250] + [up[249] * 0.99 ** i for i in range(1, 51)]
+    assert st.crypto_signal(up) == "in"
+    assert st.crypto_signal(down) == "out"
+    assert st.crypto_signal(up[:100]) is None
+
+
+# ---------------------------------------------------------------- options
+
+def test_pick_contract():
+    snaps = {
+        "F270115P00010000": {"latestQuote": {"bp": 0.20, "ap": 0.24}, "greeks": {"delta": -0.25}},
+        "F270115P00011000": {"latestQuote": {"bp": 0.40, "ap": 0.45}, "greeks": {"delta": -0.45}},
+        "F270115P00009000": {"latestQuote": {"bp": 0.02, "ap": 0.05}, "greeks": {"delta": -0.10}},
+    }
+    pick = st.pick_contract(snaps, "put", 0.25, 11.5, today=date(2026, 12, 15))
+    assert pick[0] == "F270115P00010000" and pick[3] == 10.0
+    calls = {"F270115C00012000": {"latestQuote": {"bp": 0.3, "ap": 0.35}, "greeks": {"delta": 0.3}},
+             "F270115C00011000": {"latestQuote": {"bp": 0.6, "ap": 0.65}, "greeks": {"delta": 0.5}}}
+    pick = st.pick_contract(calls, "call", 0.30, 11.2, min_strike=11.5, today=date(2026, 12, 15))
+    assert pick[0] == "F270115C00012000"
+
+
+# ---------------------------------------------------------------- full run against a fake account
+
+class FakeApi:
+    def __init__(self, now, is_open=True, positions=None):
+        self.now = now
+        self.is_open = is_open
+        self.pos = positions or []
+        self.submitted, self.closed, self.config = [], [], None
+
+    def account(self):
+        return {"equity": "100000", "cash": "100000", "options_trading_level": "2"}
+
+    def configure(self, **cfg):
+        self.config = cfg
+
+    def clock(self):
+        return {"is_open": self.is_open}
+
+    def positions(self):
+        return self.pos
+
+    def open_orders(self):
+        return []
+
+    def submit_order(self, **o):
+        self.submitted.append(o)
+        return {"id": f"o{len(self.submitted)}", "status": "accepted", **o}
+
+    def cancel_order(self, oid):
+        pass
+
+    def close_position(self, sym):
+        self.closed.append(sym)
+        return {"id": "c", "status": "accepted"}
+
+    def fills(self, after=None):
+        return [{"id": "f1", "transaction_time": "2026-12-02T15:00:00Z", "symbol": "SPY", "side": "buy",
+                 "qty": "10", "price": "600", "order_id": "o1"}]
+
+    def stock_bars(self, symbols, timeframe, start, end=None):
+        out = {}
+        for s in symbols:
+            if timeframe == "5Min":
+                b, _ = _orb_day(101.0)
+                out[s] = b
+            else:
+                closes = [100 + i * 0.5 for i in range(260)]
+                closes[-1] = closes[-3] - 6          # sharp dip in an uptrend
+                out[s] = [bar(self.now - timedelta(days=260 - i), c, c + 1, c - 1) for i, c in enumerate(closes)]
+        return out
+
+    def latest_prices(self, symbols):
+        return {s: 12.0 if s in S.WHEEL_UNIVERSE else 218.0 for s in symbols}
+
+    def crypto_bars(self, symbols, timeframe, start):
+        return {s: [bar(self.now - timedelta(hours=300 - i), 100 * 1.002 ** i) for i in range(300)] for s in symbols}
+
+    def option_snapshots(self, underlying, kind, gte, lte):
+        exp = (self.now.date() + timedelta(days=30)).strftime("%y%m%d")
+        return {f"{underlying}{exp}P00011000": {"latestQuote": {"bp": 0.30, "ap": 0.34}, "greeks": {"delta": -0.25}}}
+
+
+def _run(now, **kw):
+    import bot
+    with tempfile.TemporaryDirectory() as d:
+        bot.DATA = d
+        fake = FakeApi(now, **kw)
+        bot.Alpaca = lambda live=False: fake
+        bot.main(now)
+        files = os.listdir(d)
+        return fake, files
+
+
+def test_full_run_entries():
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)   # day trading window
+    fake, files = _run(now)
+    assert fake.config == {"max_margin_multiplier": "1", "no_shorting": True}
+    day = [o for o in fake.submitted if o["client_order_id"].startswith("day-")]
+    assert len(day) == S.DAY_MAX_POSITIONS and all(o["order_class"] == "bracket" for o in day)
+    crypto = [o for o in fake.submitted if o["client_order_id"].startswith("crypto-")]
+    assert len(crypto) == 3 and all(float(o["notional"]) <= 100000 * S.ALLOC["crypto"] / 3 + 0.01 for o in crypto)
+    assert {"orders.csv", "fills.csv", "equity.csv", "state.json"} <= set(files)
+
+
+def test_full_run_end_of_day():
+    now = datetime(2026, 12, 2, 15, 47, tzinfo=ET).astimezone(timezone.utc)
+    held = [{"symbol": "AAPL", "qty": "10", "avg_entry_price": "220", "market_value": "2230", "asset_class": "us_equity",
+             "current_price": "223"}]
+    fake, _ = _run(now, positions=held)
+    assert "AAPL" in fake.closed                                  # day trade flattened
+    daily = [o for o in fake.submitted if o["client_order_id"].startswith("daily-")]
+    assert 0 < len(daily) <= S.DAILY_MAX_POSITIONS
+    cost = sum(int(o["qty"]) * 218 for o in daily)
+    assert cost <= 100000 * S.ALLOC["daily"]
+    # options window is closed at 15:47, so no put is sold
+    assert not [o for o in fake.submitted if o["client_order_id"].startswith("options-")]
+
+
+def test_full_run_options():
+    now = datetime(2026, 12, 2, 11, 0, tzinfo=ET).astimezone(timezone.utc)
+    fake, _ = _run(now)
+    opts = [o for o in fake.submitted if o["client_order_id"].startswith("options-")]
+    assert len(opts) == 1 and opts[0]["side"] == "sell" and opts[0]["type"] == "limit"
+
+
+def test_market_closed_only_crypto():
+    now = datetime(2026, 12, 5, 12, 0, tzinfo=ET).astimezone(timezone.utc)
+    fake, _ = _run(now, is_open=False)
+    assert fake.submitted and all(o["client_order_id"].startswith("crypto-") for o in fake.submitted)
+
+
+def test_pause_blocks_entries():
+    import bot
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "PAUSED.flag"), "w").close()
+        bot.DATA = d
+        fake = FakeApi(now)
+        bot.Alpaca = lambda live=False: fake
+        bot.main(now)
+        assert fake.submitted == []
