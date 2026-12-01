@@ -55,10 +55,13 @@ SWING_ATR_STOP = 3.0
 EOD_WINDOW = ((15, 30), (15, 55))
 
 # ---------------------------------------------------------------- crypto
-# Hourly trend following, 24/7: hold while the 20 hour EMA is above the
-# 50 hour EMA and price is above the 200 hour EMA.
+# Turtle rule on daily closes (UTC days): buy when a coin closes above its
+# highest close of the last 20 days, sell when it closes below its lowest
+# close of the last 10 days. (Backtest Dec 2026: hourly rules lost money to
+# Alpaca's 0.25% fees; this one made money in and out of sample.)
 CRYPTO_UNIVERSE = ["BTC/USD", "ETH/USD", "SOL/USD"]
-CRYPTO_COOLDOWN_HOURS = 6    # wait this long after selling before buying the same coin again
+CRYPTO_ENTRY_DAYS = 20
+CRYPTO_EXIT_DAYS = 10
 
 # ---------------------------------------------------------------- options
 # The wheel: sell cash secured puts; if assigned, sell covered calls on the

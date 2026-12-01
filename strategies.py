@@ -238,40 +238,48 @@ def swing(ctx):
 
 # ======================================================================= crypto
 
-def crypto_signal(closes):
-    """'in' to hold, 'out' to be flat, None if not enough data."""
-    if len(closes) < 200:
+def crypto_state(closes):
+    """Replays the Turtle rule over the daily closes: 'in' or 'out' after the last close, None if too short."""
+    n_in, n_out = S.CRYPTO_ENTRY_DAYS, S.CRYPTO_EXIT_DAYS
+    if len(closes) < n_in + 1:
         return None
-    e20, e50, e200 = ema_series(closes, 20)[-1], ema_series(closes, 50)[-1], ema_series(closes, 200)[-1]
-    if e20 > e50 and closes[-1] > e200:
-        return "in"
-    if e20 < e50:
-        return "out"
-    return "hold"
+    state = "out"
+    for i in range(n_in, len(closes)):
+        c = closes[i]
+        if state == "out" and c > max(closes[i - n_in:i]):
+            state = "in"
+        elif state == "in" and c < min(closes[max(0, i - n_out):i]):
+            state = "out"
+    return state
+
+
+def daily_closes_utc(bars, now):
+    """Last hourly close of each finished UTC day."""
+    by_day = {}
+    for b in bars:
+        if b["t"] + timedelta(hours=1) <= now:
+            by_day[b["t"].date()] = b["c"]
+    today = now.date()
+    return [c for d, c in sorted(by_day.items()) if d < today]
 
 
 def crypto(ctx):
-    bars = ctx.api.crypto_bars(S.CRYPTO_UNIVERSE, "1Hour", ctx.now - timedelta(days=16))
+    bars = ctx.api.crypto_bars(S.CRYPTO_UNIVERSE, "1Hour", ctx.now - timedelta(days=120))
     mine = ctx.positions_of("crypto")
-    cool = ctx.state.setdefault("crypto_sold", {})
     n = len(S.CRYPTO_UNIVERSE)
     for sym in S.CRYPTO_UNIVERSE:
         key = sym.replace("/", "")
-        done = [b for b in bars.get(sym, []) if b["t"] + timedelta(hours=1) <= ctx.now]
-        sig = crypto_signal([b["c"] for b in done])
-        if sig is None:
+        closes = daily_closes_utc(bars.get(sym, []), ctx.now)
+        state = crypto_state(closes)
+        if state is None:
             continue
-        if key in mine and sig == "out":
-            ctx.close("crypto", key, "20h EMA crossed below 50h EMA")
-            cool[key] = ctx.now.isoformat()
-        elif key not in mine and sig == "in" and not ctx.paused and not ctx.has_open_order(key):
-            last_sold = cool.get(key)
-            if last_sold and ctx.now - datetime.fromisoformat(last_sold) < timedelta(hours=S.CRYPTO_COOLDOWN_HOURS):
-                continue
+        if key in mine and state == "out":
+            ctx.close("crypto", key, f"closed below its {S.CRYPTO_EXIT_DAYS} day low")
+        elif key not in mine and state == "in" and not ctx.paused and not ctx.has_open_order(key):
             notional = math.floor(min(ctx.available("crypto"), ctx.equity * S.ALLOC["crypto"] / n) * 100) / 100
             if notional >= 10:
-                ctx.buy("crypto", sym, notional=notional, est_price=done[-1]["c"], time_in_force="gtc",
-                        reason="hourly uptrend (20h EMA above 50h, price above 200h)")
+                ctx.buy("crypto", sym, notional=notional, est_price=closes[-1], time_in_force="gtc",
+                        reason=f"in a {S.CRYPTO_ENTRY_DAYS} day breakout trend")
 
 
 # ======================================================================= options wheel

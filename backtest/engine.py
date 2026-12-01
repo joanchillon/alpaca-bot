@@ -355,6 +355,9 @@ def crypto(hourly, p):
     trades = []
     for s, df in hourly.items():
         c = df["c"]
+        start = BAD_DATA_BEFORE.get(s)
+        if start is not None:
+            c = c[c.index >= start]
         if p["tf"] == "1D":
             c = c.resample("1D").last().dropna()
         if p["rule"] == "ema_trend":
@@ -397,8 +400,12 @@ def crypto(hourly, p):
             trades.append({"date": e.normalize(), "symbol": s, "entry": c[e], "exit": c[xe],
                            "days": (xe - e).total_seconds() / 86400,
                            "ret": c[xe] * (1 - fee) / (c[e] * (1 + fee)) - 1})
-    r = pd.concat(series, axis=1).fillna(0).mean(axis=1)
+    r = pd.concat(series, axis=1).mean(axis=1)      # coins without data yet are left out that day
     return r, pd.DataFrame(trades)
+
+
+# Alpaca's SOL/USD history is stale before late Aug 2024 (e.g. ~$20 at the end of 2023, then a 680% jump in an hour)
+BAD_DATA_BEFORE = {"SOL/USD": pd.Timestamp("2024-09-01")}
 
 
 # =========================================================================== options wheel (modelled prices)

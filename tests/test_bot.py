@@ -94,12 +94,25 @@ def test_swing_rules():
 
 # ---------------------------------------------------------------- crypto
 
-def test_crypto_signal():
-    up = [100 * 1.002 ** i for i in range(300)]
-    down = up[:250] + [up[249] * 0.99 ** i for i in range(1, 51)]
-    assert st.crypto_signal(up) == "in"
-    assert st.crypto_signal(down) == "out"
-    assert st.crypto_signal(up[:100]) is None
+def test_crypto_state_matches_backtest():
+    """The live rule must hold a coin on exactly the days the backtest did."""
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(1)
+    closes = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.03, 400))))
+    want_in = (closes > closes.rolling(20).max().shift()).to_numpy()
+    want_out = (closes < closes.rolling(10).min().shift()).to_numpy()
+    state, bt = 0, []
+    for i in range(len(closes)):
+        if state == 0 and want_in[i]:
+            state = 1
+        elif state == 1 and want_out[i]:
+            state = 0
+        bt.append(state)
+    cl = list(closes)
+    for end in range(21, 400):
+        assert (st.crypto_state(cl[:end]) == "in") == bool(bt[end - 1]), end
+    assert st.crypto_state(cl[:10]) is None
 
 
 # ---------------------------------------------------------------- options
@@ -173,7 +186,7 @@ class FakeApi:
         return {s: 12.0 if s in S.WHEEL_UNIVERSE else 218.0 for s in symbols}
 
     def crypto_bars(self, symbols, timeframe, start):
-        return {s: [bar(self.now - timedelta(hours=300 - i), 100 * 1.002 ** i) for i in range(300)] for s in symbols}
+        return {s: [bar(self.now - timedelta(hours=1200 - i), 100 * 1.002 ** i) for i in range(1200)] for s in symbols}
 
     def option_snapshots(self, underlying, kind, gte, lte):
         exp = (self.now.date() + timedelta(days=30)).strftime("%y%m%d")
