@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import settings as S
+import sheet_data
 import strategies
 from alpaca_api import Alpaca
 from indicators import parse_occ
@@ -237,6 +238,19 @@ def main(now=None):
               for k in S.ALLOC}
         append_csv("equity.csv", EQUITY_HEADER,
                    [[now.strftime("%Y-%m-%d %H:%M"), ctx.equity, float(ctx.account["cash"])] + [by[k] for k in S.ALLOC]])
+
+    state.setdefault("start_equity", ctx.equity)
+    try:
+        pos = ctx.api.positions()
+        with open(os.path.join(DATA, "positions.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["symbol", "strategy", "qty", "avg_entry_price", "current_price", "market_value", "unrealized_pl"])
+            for p in pos:
+                w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
+                            p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
+        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]))
+    except Exception as e:
+        errors.append(f"sheet files: {e}")
 
     with open(state_path, "w") as f:
         json.dump(state, f, indent=1, sort_keys=True)

@@ -252,3 +252,29 @@ def test_pause_blocks_entries():
         bot.Alpaca = lambda live=False: fake
         bot.main(now)
         assert fake.submitted == []
+
+
+def test_sheet_trades_fifo_and_options():
+    import sheet_data
+    fills = [
+        {"time_utc": "2026-12-01 15:00:00", "strategy": "swing", "symbol": "JPM", "side": "buy", "qty": "10", "price": "200"},
+        {"time_utc": "2026-12-03 15:00:00", "strategy": "swing", "symbol": "JPM", "side": "sell", "qty": "10", "price": "210"},
+        {"time_utc": "2026-12-01 16:00:00", "strategy": "options", "symbol": "F261218P00010000", "side": "sell", "qty": "1", "price": "0.30"},
+        {"time_utc": "2026-12-02 16:00:00", "strategy": "options", "symbol": "SOFI270115P00015000", "side": "sell", "qty": "1", "price": "0.50"},
+        {"time_utc": "2026-12-04 16:00:00", "strategy": "options", "symbol": "SOFI270115P00015000", "side": "buy", "qty": "1", "price": "0.20"},
+        {"time_utc": "2026-12-04 17:00:00", "strategy": "crypto", "symbol": "BTC/USD", "side": "buy", "qty": "0.1", "price": "60000"},
+    ]
+    positions = [{"symbol": "BTCUSD", "qty": "0.1", "avg_entry_price": "60000", "current_price": "61000"}]
+    done, opened = sheet_data.build_trades(fills, positions, None)
+    by = {t["symbol"]: t for t in done}
+    assert round(by["JPM"]["profit"], 2) == 100
+    assert round(by["SOFI270115P00015000"]["profit"], 2) == 30        # sold 0.50, bought back 0.20, x100
+    assert round(by["F261218P00010000"]["profit"], 2) == 30           # expired: premium kept
+    assert len(opened) == 1 and round(opened[0]["profit"], 2) == 100  # BTC up $1000 x 0.1
+
+
+def test_sheet_files_written():
+    import sheet_data
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
+    fake, files = _run(now)
+    assert {"trades_sheet.csv", "info_summary.csv", "info_strategies.csv", "info_daily.csv", "positions.csv"} <= set(files)
