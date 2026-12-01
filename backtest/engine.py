@@ -532,3 +532,80 @@ def wheel(daily, p):
         series.append(pd.Series(rets, index=idx, name=s))
     r = pd.concat(series, axis=1).fillna(0).mean(axis=1)
     return r, pd.DataFrame(trades)
+
+
+# =========================================================================== ORB on 1 minute bars
+
+def orb_candidates(prep, p):
+    """Same 'stocks in play' pick as orb(): top N by opening relative volume, opening bar up."""
+    rows = []
+    for s, x in prep.items():
+        o, h, l, c, v = (x["m"][key] for key in "ohlcv")
+        or_vol = v[:, 0]
+        rv = or_vol / pd.Series(or_vol).rolling(14).mean().shift().to_numpy()
+        a = x["atr"]
+        ok = (~np.isnan(h[:, 0])) & (~np.isnan(a)) & (c[:, 0] > p.get("min_price", 5)) & (a > p.get("min_atr", 0.5))
+        ok &= c[:, 0] > o[:, 0]
+        for d in np.nonzero(ok)[0]:
+            rows.append((x["days"][d], s, rv[d], a[d], x["prev_c"][d]))
+    cand = pd.DataFrame(rows, columns=["date", "symbol", "rv", "atr", "prev_c"])
+    cand = cand[cand["rv"] > p.get("min_rv", 1.0)]
+    return cand.sort_values(["date", "rv"], ascending=[True, False]).groupby("date").head(p["top_n"])
+
+
+def orb_1min(cand, minutes, spy, p):
+    """
+    5 minute opening range on 1 minute bars. The buy stop at the range high is placed at
+    9:35 + delay; if price already went above the high before that, the stock is skipped.
+    """
+    delay = p.get("delay", 0)
+    slip = p.get("slip", 0.0003)
+    stop_k = p["stop"]
+    eod = 945                                  # sell at 15:45
+    trades = []
+    for _, r in cand.iterrows():
+        day = r["date"]
+        df = minutes.get(day, {}).get(r["symbol"])
+        if df is None or len(df) < 30:
+            continue
+        mins = (df.index.hour * 60 + df.index.minute).to_numpy()
+        o, h, l, c = (df[k].to_numpy() for k in "ohlc")
+        first = mins < 575
+        if first.sum() < 3:
+            continue
+        hi = h[first].max()
+        place = 575 + delay
+        pre = (mins >= 575) & (mins < place)
+        if pre.any() and h[pre].max() > hi:
+            continue                            # already broke out before our order was in
+        after = np.nonzero((mins >= place) & (mins < p.get("entry_end", 870)) & (h > hi))[0]
+        if not len(after):
+            continue
+        j = after[0]
+        entry = max(hi, o[j])
+        stop = entry - stop_k * r["atr"]
+        dist = entry - stop
+        ex, why = None, None
+        pessimistic = p.get("entry_bar", "low") == "low"
+        if (l[j] <= stop) if pessimistic else (c[j] <= stop):
+            ex, why = stop, "stop"
+        else:
+            later = np.nonzero((np.arange(len(mins)) > j) & (mins < eod))[0]
+            for k in later:
+                if l[k] <= stop:
+                    ex, why = min(stop, o[k]), "stop"
+                    break
+            if ex is None:
+                last = np.nonzero(mins < eod)[0][-1]
+                ex, why = c[last], "eod"
+        ret = ex * (1 - slip) / (entry * (1 + slip)) - 1
+        trades.append({"date": day, "symbol": r["symbol"], "entry_min": int(mins[j]), "entry": entry, "exit": ex,
+                       "why": why, "ret": ret, "stop_pct": dist / entry, "rv": r["rv"], "atr_pct": r["atr"] / entry,
+                       "gap": o[0] / r["prev_c"] - 1 if r["prev_c"] else np.nan})
+    t = pd.DataFrame(trades)
+    dates = spy.index[spy.index >= cand["date"].min()]
+    if not len(t):
+        return pd.Series(0.0, index=dates), t
+    t["weight"] = np.minimum(p.get("risk", 0.01) / t["stop_pct"], 1.0 / p["top_n"])
+    t["contrib"] = t["weight"] * t["ret"]
+    return t.groupby("date")["contrib"].sum().reindex(dates).fillna(0.0), t

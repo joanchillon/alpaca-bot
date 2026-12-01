@@ -110,3 +110,29 @@ class Data:
             if len(df):
                 df.index = df.index.tz_convert("UTC").tz_localize(None)
         return d
+
+
+    def minute_days(self, day_symbols):
+        """1 minute bars for chosen (day -> [symbols]) only, regular session, New York time."""
+        out = {}
+        for day, syms in sorted(day_symbols.items()):
+            key = f"{day:%Y%m%d}_" + "_".join(sorted(syms)).replace("/", "")
+            p = os.path.join(CACHE, "1min", key[:120] + ".pkl")
+            if os.path.exists(p):
+                with open(p, "rb") as f:
+                    out[day] = pickle.load(f)
+                continue
+            start = pd.Timestamp(day).tz_localize(ET) + pd.Timedelta(minutes=570)
+            end = start + pd.Timedelta(minutes=390)
+            raw = self.api.stock_bars(sorted(syms), "1Min", start.to_pydatetime(), end.to_pydatetime())
+            frames = {}
+            for s in syms:
+                df = _frame(raw.get(s, []))
+                if len(df):
+                    df.index = df.index.tz_convert(ET).tz_localize(None)
+                frames[s] = df
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "wb") as f:
+                pickle.dump(frames, f)
+            out[day] = frames
+        return out

@@ -75,7 +75,7 @@ def main():
         need_daily |= set(U.ETFS) | set(U.LARGE)
     if "swing" in req:
         need_daily |= set(U.LARGE)
-    if "orb" in req:
+    if "orb" in req or "orb1m" in req:
         need_daily |= set(U.ORB)
     if "wheel" in req:
         need_daily |= set(U.WHEEL)
@@ -103,12 +103,23 @@ def main():
             t.to_csv(os.path.join(OUT, f"trades_{strategy}_{variant}.csv"), index=False, float_format="%.5g")
         return m
 
-    for strategy in ("daily", "swing", "orb", "crypto", "wheel"):
+    for strategy in ("daily", "swing", "orb", "orb1m", "crypto", "wheel"):
         if strategy not in req:
             continue
         print(f"{strategy}...", flush=True)
         results, dailies = {}, {}
         try:
+            if strategy == "orb1m":
+                intraday = D.intraday(U.ORB)
+                prep = E.orb_prepare(intraday, daily)
+                del intraday
+                top = max(p.get("top_n", 10) for p in req[strategy].values())
+                cand_all = E.orb_candidates(prep, {"top_n": top})
+                want = {}
+                for _, row in cand_all.iterrows():
+                    want.setdefault(row["date"], []).append(row["symbol"])
+                print(f"  1 min bars for {len(want)} days...", flush=True)
+                minutes = D.minute_days(want)
             if strategy == "orb":
                 intraday = D.intraday(U.ORB)
                 prep = E.orb_prepare(intraday, daily)
@@ -130,6 +141,9 @@ def main():
                     else:
                         sub = prep
                     r, t = E.orb(sub, spy, pp)
+                elif strategy == "orb1m":
+                    cand = E.orb_candidates(prep, p)
+                    r, t = E.orb_1min(cand, minutes, spy, p)
                 elif strategy == "crypto":
                     r, t = E.crypto(hourly, p)
                 elif strategy == "wheel":
