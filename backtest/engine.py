@@ -243,6 +243,14 @@ def orb_prepare(intraday, daily):
     return prep
 
 
+def _orb_rec(x, s, d, j, entry, ex, stop, why, dist, r, hi, lo, o, slip, spy_up):
+    day = x["days"][d]
+    return {"date": day, "symbol": s, "entry_time": f"{(570 + 5 * j) // 60}:{(570 + 5 * j) % 60:02d}",
+            "entry": entry, "exit": ex, "why": why, "ret": ex * (1 - slip) / (entry * (1 + slip)) - 1,
+            "r": (ex - entry) / dist, "stop_pct": dist / entry, "rv": r["rv"], "atr_pct": x["atr"][d] / entry,
+            "gap": o[d, 0] / x["prev_c"][d] - 1, "or_range": (hi - lo) / hi, "spy_up": bool(spy_up.get(day, False))}
+
+
 def orb(prep, spy, p):
     """
     Long only opening range breakout. Picks the top N 'stocks in play' each morning by
@@ -308,6 +316,13 @@ def orb(prep, spy, p):
             if dist <= 0:
                 continue
             target = entry + p["target"] * dist if p.get("target") else np.inf
+            if p.get("entry") != "close_next":
+                # inside the entry bar we can't tell if the low came before or after the breakout:
+                # count a stop there only if the bar closed below it, then check from the next bar
+                if c[d, j] <= stop:
+                    trades.append(_orb_rec(x, s, d, j, entry, stop, stop, "stop", dist, r, hi, lo, o, slip, spy_up))
+                    continue
+                start = j + 1
             lows = l[d, start:eod + 1]
             highs = h[d, start:eod + 1]
             opens = o[d, start:eod + 1]
@@ -328,13 +343,7 @@ def orb(prep, spy, p):
                 op = opens[ft]
                 ex = max(target, op) if not np.isnan(op) and ft > 0 else target
                 why = "target"
-            ret = ex * (1 - slip) / (entry * (1 + slip)) - 1
-            day = x["days"][d]
-            trades.append({"date": day, "symbol": s, "entry_time": f"{(570 + 5 * j) // 60}:{(570 + 5 * j) % 60:02d}",
-                           "entry": entry, "exit": ex, "why": why, "ret": ret, "r": (ex - entry) / dist,
-                           "stop_pct": dist / entry, "rv": r["rv"], "atr_pct": x["atr"][d] / entry,
-                           "gap": o[d, 0] / x["prev_c"][d] - 1, "or_range": (hi - lo) / hi,
-                           "spy_up": bool(spy_up.get(day, False))})
+            trades.append(_orb_rec(x, s, d, j, entry, ex, stop, why, dist, r, hi, lo, o, slip, spy_up))
     t = pd.DataFrame(trades)
     dates = spy.index[spy.index >= (t["date"].min() if len(t) else spy.index[0])]
     if not len(t):

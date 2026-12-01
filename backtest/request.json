@@ -1,47 +1,45 @@
 {
+  "ivcheck": true,
   "daily": {
-    "bot_now":          {"universe": "etfs", "slots": 4, "rsi_buy": 10, "max_hold": 7, "stop": 0.10, "keep_trades": true},
-    "connors_etf":      {"universe": "etfs", "slots": 4, "rsi_buy": 10},
-    "connors_etf_rsi5": {"universe": "etfs", "slots": 4, "rsi_buy": 5},
-    "etf_below_sma5":   {"universe": "etfs", "slots": 4, "rsi_buy": 10, "below_sma5": true},
-    "etf_spy_filter":   {"universe": "etfs", "slots": 4, "rsi_buy": 10, "spy_filter": true},
-    "etf_8_slots":      {"universe": "etfs", "slots": 8, "rsi_buy": 10},
-    "stocks_4":         {"universe": "large", "slots": 4, "rsi_buy": 10},
-    "stocks_10":        {"universe": "large", "slots": 10, "rsi_buy": 10, "keep_trades": true},
-    "stocks_10_rsi5":   {"universe": "large", "slots": 10, "rsi_buy": 5},
-    "stocks_10_spy":    {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "keep_trades": true},
-    "stocks_10_stop":   {"universe": "large", "slots": 10, "rsi_buy": 10, "stop": 0.10, "max_hold": 10}
+    "stocks_10_spy":        {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "keep_trades": true},
+    "stocks_10_spy_hold3":  {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "max_hold": 3},
+    "stocks_10_spy_hold5":  {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "max_hold": 5, "keep_trades": true},
+    "stocks_10_spy_hold8":  {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "max_hold": 8},
+    "stocks_15_spy":        {"universe": "large", "slots": 15, "rsi_buy": 10, "spy_filter": true},
+    "stocks_10_spy_rsi5":   {"universe": "large", "slots": 10, "rsi_buy": 5, "spy_filter": true},
+    "stocks_10_spy_below5": {"universe": "large", "slots": 10, "rsi_buy": 10, "spy_filter": true, "below_sma5": true}
   },
   "swing": {
-    "bot_now":          {"kind": "breakout", "slots": 5, "entry_days": 55, "exit_days": 20, "trend": true, "atr_stop": 3, "keep_trades": true},
-    "turtle_5":         {"kind": "breakout", "slots": 5, "entry_days": 55, "exit_days": 20},
-    "turtle_10_spy":    {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 20, "spy_filter": true, "keep_trades": true},
-    "slow_10_spy":      {"kind": "breakout", "slots": 10, "entry_days": 100, "exit_days": 50, "spy_filter": true},
-    "high52w_10_spy":   {"kind": "breakout", "slots": 10, "entry_days": 252, "exit_days": 50, "spy_filter": true, "keep_trades": true},
-    "high52w_10_trail": {"kind": "breakout", "slots": 10, "entry_days": 252, "exit_days": 100, "atr_stop": 4, "spy_filter": true},
-    "mom_10_spy":       {"kind": "momentum", "slots": 10, "spy_filter": true, "keep_trades": true},
-    "mom_5_spy":        {"kind": "momentum", "slots": 5, "spy_filter": true},
-    "mom_10_nofilter":  {"kind": "momentum", "slots": 10}
+    "turtle_10_spy":        {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 20, "spy_filter": true, "keep_trades": true},
+    "turtle_15_spy":        {"kind": "breakout", "slots": 15, "entry_days": 55, "exit_days": 20, "spy_filter": true},
+    "turtle_20_spy":        {"kind": "breakout", "slots": 20, "entry_days": 55, "exit_days": 20, "spy_filter": true},
+    "entry40_10_spy":       {"kind": "breakout", "slots": 10, "entry_days": 40, "exit_days": 20, "spy_filter": true},
+    "entry70_10_spy":       {"kind": "breakout", "slots": 10, "entry_days": 70, "exit_days": 20, "spy_filter": true},
+    "exit30_10_spy":        {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 30, "spy_filter": true},
+    "turtle_10_spy_trail3": {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 20, "spy_filter": true, "atr_stop": 3},
+    "turtle_10_spy_exit":   {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 20, "spy_filter": true, "spy_exit": true},
+    "turtle_10_spy_trend":  {"kind": "breakout", "slots": 10, "entry_days": 55, "exit_days": 20, "spy_filter": true, "trend": true}
   },
   "orb": {
-    "bot_now":          {"universe": "bot", "or_min": 15, "top_n": 3, "min_rv": 0, "up_only": false, "stop": "or_low", "target": 2, "entry": "close_next", "max_ext": 0.01, "keep_trades": true},
-    "paper_top20":      {"or_min": 5, "top_n": 20, "stop": 0.1, "entry": "stop"},
-    "paper_top10":      {"or_min": 5, "top_n": 10, "stop": 0.1, "entry": "stop", "keep_trades": true},
-    "paper_top5":       {"or_min": 5, "top_n": 5, "stop": 0.1, "entry": "stop"},
-    "top10_late":       {"or_min": 5, "top_n": 10, "stop": 0.1, "entry": "close_next", "keep_trades": true},
-    "top10_stop05":     {"or_min": 5, "top_n": 10, "stop": 0.05, "entry": "stop"},
-    "top10_stop20":     {"or_min": 5, "top_n": 10, "stop": 0.2, "entry": "stop"},
-    "top10_target3":    {"or_min": 5, "top_n": 10, "stop": 0.1, "target": 3, "entry": "stop"},
-    "top10_or15":       {"or_min": 15, "top_n": 10, "stop": 0.1, "entry": "stop"},
-    "top10_rv2":        {"or_min": 5, "top_n": 10, "stop": 0.1, "entry": "stop", "min_rv": 2},
-    "top10_slip10bp":   {"or_min": 5, "top_n": 10, "stop": 0.1, "entry": "stop", "slip": 0.001}
+    "bot_now":           {"universe": "bot", "or_min": 15, "top_n": 3, "min_rv": 0, "up_only": false, "stop": "or_low", "target": 2, "entry": "close_next", "max_ext": 0.01},
+    "paper_top10":       {"or_min": 5, "top_n": 10, "stop": 0.1, "entry": "stop", "keep_trades": true},
+    "paper_top20":       {"or_min": 5, "top_n": 20, "stop": 0.1, "entry": "stop"},
+    "top10_stop25":      {"or_min": 5, "top_n": 10, "stop": 0.25, "entry": "stop"},
+    "top10_stop50":      {"or_min": 5, "top_n": 10, "stop": 0.5, "entry": "stop", "keep_trades": true},
+    "top10_orlow":       {"or_min": 5, "top_n": 10, "stop": "or_low", "entry": "stop"},
+    "top10_or15_orlow":  {"or_min": 15, "top_n": 10, "stop": "or_low", "entry": "stop"},
+    "top10_late_stop50": {"or_min": 5, "top_n": 10, "stop": 0.5, "entry": "close_next"},
+    "top10_rv3_stop25":  {"or_min": 5, "top_n": 10, "stop": 0.25, "entry": "stop", "min_rv": 3}
   },
   "wheel": {
-    "bot_now":          {"dte": 33, "delta": 0.25, "tp": 0.5, "keep_trades": true},
-    "tasty_30d":        {"dte": 45, "delta": 0.30, "tp": 0.5, "manage_dte": 21, "keep_trades": true},
-    "tasty_16d":        {"dte": 45, "delta": 0.16, "tp": 0.5, "manage_dte": 21},
-    "hold_to_expiry":   {"dte": 45, "delta": 0.30, "tp": 1.0},
-    "weekly":           {"dte": 7, "delta": 0.25, "tp": 0.5},
-    "low_iv_stress":    {"dte": 45, "delta": 0.30, "tp": 0.5, "manage_dte": 21, "iv_mult": 0.95}
+    "bot_iv090":   {"dte": 33, "delta": 0.25, "tp": 0.5, "iv_mult": 0.9},
+    "bot_iv100":   {"dte": 33, "delta": 0.25, "tp": 0.5, "iv_mult": 1.0},
+    "bot_iv110":   {"dte": 33, "delta": 0.25, "tp": 0.5, "iv_mult": 1.1},
+    "bot_iv120":   {"dte": 33, "delta": 0.25, "tp": 0.5, "iv_mult": 1.2},
+    "bot_iv135":   {"dte": 33, "delta": 0.25, "tp": 0.5, "iv_mult": 1.35},
+    "tasty_iv110": {"dte": 45, "delta": 0.30, "tp": 0.5, "manage_dte": 21, "iv_mult": 1.1},
+    "tasty_iv135": {"dte": 45, "delta": 0.30, "tp": 0.5, "manage_dte": 21, "iv_mult": 1.35},
+    "hold_iv110":  {"dte": 33, "delta": 0.25, "tp": 1.0, "iv_mult": 1.1},
+    "hold_iv135":  {"dte": 33, "delta": 0.25, "tp": 1.0, "iv_mult": 1.35}
   }
 }
