@@ -37,10 +37,10 @@ class Alpaca:
         self.base = LIVE if live else PAPER
         self.feed = feed
         self.s = requests.Session()
-        self.s.headers.update({
-            "APCA-API-KEY-ID": key or os.environ["ALPACA_KEY_ID"],
-            "APCA-API-SECRET-KEY": secret or os.environ["ALPACA_SECRET_KEY"],
-        })
+        key = key or os.environ.get("ALPACA_KEY_ID")
+        secret = secret or os.environ.get("ALPACA_SECRET_KEY")
+        if key and secret:          # crypto market data works without keys
+            self.s.headers.update({"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret})
 
     def _req(self, method, url, **kw):
         r = None

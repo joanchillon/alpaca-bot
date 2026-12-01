@@ -1,0 +1,112 @@
+"""
+Historical data from Alpaca, cached on disk (GitHub Actions keeps the cache between runs).
+
+Raw prices never go into the repo (Alpaca's data terms); only backtest results do.
+"""
+
+import os
+import pickle
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from alpaca_api import Alpaca, iso  # noqa: E402
+
+CACHE = os.environ.get("BT_CACHE", os.path.expanduser("~/.btcache"))
+ET = "America/New_York"
+
+
+def _path(kind, sym):
+    return os.path.join(CACHE, kind, sym.replace("/", "_") + ".pkl")
+
+
+def _load(kind, sym):
+    p = _path(kind, sym)
+    if os.path.exists(p):
+        with open(p, "rb") as f:
+            return pickle.load(f)
+    return None
+
+
+def _save(kind, sym, df):
+    p = _path(kind, sym)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "wb") as f:
+        pickle.dump(df, f)
+
+
+def _frame(rows):
+    if not rows:
+        return pd.DataFrame(columns=["o", "h", "l", "c", "v"])
+    df = pd.DataFrame(rows).set_index("t").sort_index()
+    df = df[~df.index.duplicated(keep="last")]
+    return df[["o", "h", "l", "c", "v"]].astype("float64")
+
+
+class Data:
+    def __init__(self, api=None):
+        self.api = api or Alpaca(feed="sip")
+        self.end = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+
+    def _fetch(self, kind, symbols, timeframe, start, fetch):
+        """Fetch only what's missing from the cache (new symbols in full, old ones from their last bar)."""
+        out = {}
+        todo = {}
+        for s in symbols:
+            df = _load(kind, s)
+            if df is not None and len(df):
+                out[s] = df
+                last = df.index[-1].to_pydatetime()
+                if last < self.end - timedelta(days=3):
+                    todo.setdefault(last + timedelta(minutes=1), []).append(s)
+            else:
+                todo.setdefault(start, []).append(s)
+        for since, syms in todo.items():
+            for i in range(0, len(syms), 20):
+                chunk = syms[i:i + 20]
+                t0 = time.time()
+                raw = fetch(chunk, timeframe, since, self.end)
+                for s in chunk:
+                    new = _frame(raw.get(s, []))
+                    df = pd.concat([out[s], new]) if s in out else new
+                    df = df[~df.index.duplicated(keep="last")].sort_index()
+                    out[s] = df
+                    _save(kind, s, df)
+                print(f"  {kind}: {len(chunk)} symbols from {since:%Y-%m-%d} in {time.time() - t0:.0f}s", flush=True)
+        return out
+
+    def daily(self, symbols, start=datetime(2015, 1, 1, tzinfo=timezone.utc)):
+        def fetch(chunk, tf, since, end):
+            return self.api.stock_bars(chunk, tf, since, end)
+        d = self._fetch("day", symbols, "1Day", start, fetch)
+        for s, df in d.items():
+            if len(df):
+                df.index = df.index.tz_convert(ET).normalize().tz_localize(None)
+        return d
+
+    def intraday(self, symbols, start=datetime(2019, 1, 1, tzinfo=timezone.utc)):
+        """5 minute bars, regular session only, index in New York time."""
+        def fetch(chunk, tf, since, end):
+            return self.api.stock_bars(chunk, tf, since, end)
+        d = self._fetch("5min", symbols, "5Min", start, fetch)
+        out = {}
+        for s, df in d.items():
+            if not len(df):
+                continue
+            x = df.copy()
+            x.index = x.index.tz_convert(ET).tz_localize(None)
+            t = x.index.hour * 60 + x.index.minute
+            out[s] = x[(t >= 570) & (t < 960)]
+        return out
+
+    def crypto_hourly(self, symbols, start=datetime(2021, 1, 1, tzinfo=timezone.utc)):
+        def fetch(chunk, tf, since, end):
+            return self.api.crypto_bars(chunk, tf, since)
+        d = self._fetch("crypto1h", symbols, "1Hour", start, fetch)
+        for s, df in d.items():
+            if len(df):
+                df.index = df.index.tz_convert("UTC").tz_localize(None)
+        return d
