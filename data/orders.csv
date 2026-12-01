@@ -1,3 +1,5 @@
 time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-01 22:09:17,crypto,BTC/USD,buy,,5000.0,,"hourly uptrend (20h EMA above 50h, price above 200h)",64aee487-9b0e-4d0b-9746-fa8609f7122b,pending_new
 2026-12-01 22:09:17,crypto,SOL/USD,buy,,5000.0,,"hourly uptrend (20h EMA above 50h, price above 200h)",fb985efa-8895-46e5-92fd-13e35763dde8,pending_new
+2026-12-01 23:24:49,crypto,BTCUSD,sell all,0.081192466,,,closed below its 10 day low,8ea12673-db4e-4a99-8d42-e374a07eefed,pending_new
+2026-12-01 23:24:49,crypto,SOLUSD,sell all,66.974657433,,,closed below its 10 day low,a059d81d-40ef-4fa5-854f-b80c2a035575,pending_new
