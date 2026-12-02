@@ -64,6 +64,10 @@ class Alpaca:
     def clock(self):
         return self._req("GET", f"{self.base}/v2/clock")
 
+    def calendar(self, start, end):
+        """Trading days between two dates (inclusive), as a list of {date, open, close}."""
+        return self._req("GET", f"{self.base}/v2/calendar", params={"start": str(start), "end": str(end)})
+
     def positions(self):
         return self._req("GET", f"{self.base}/v2/positions")
 

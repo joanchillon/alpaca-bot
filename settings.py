@@ -81,6 +81,13 @@ EOD_WINDOW = ((15, 25), (15, 57))
 CRYPTO_UNIVERSE = ["BTC/USD", "ETH/USD", "SOL/USD"]
 CRYPTO_ENTRY_DAYS = 20
 CRYPTO_EXIT_DAYS = 10
+# Crash buying (lab round 3): leveraged crypto traders get force liquidated in sharp drops and the
+# buyers on the other side earn the bounce. A coin down 8%+ in 4 hours: buy one slot, sell 48 hours later
+# (or keep it if the Turtle rule turns it into a trend position). 2021-2026, entry at the next hour,
+# after 0.6% fees: +3.9% a trade, 55 trades, same before and after 2023, every threshold 7% to 10% worked.
+CRASH_DROP = -0.08
+CRASH_HOURS = 4
+CRASH_HOLD_HOURS = 48
 
 # ---------------------------------------------------------------- options
 # The wheel: sell cash secured puts; if assigned, sell covered calls on the
@@ -106,6 +113,15 @@ CALM_RATIO = 0.6
 CALM_HOLD_DAYS = 20
 CALM_SPIKE_PCTL = 0.8
 CALM_LOOKBACK = 30
+
+# Pension rebalancing (lab round 3): when bonds (TLT) beat stocks (SPY) by 2%+ so far in the month,
+# big funds must buy stocks before month end to get back to their mix. With 4 trading days left,
+# hold SPY until the last day's close. Uses the calm money (idle about two thirds of the time).
+# 2016-2026: SPY gained 1.23% on average in those 4 days (1.28% before 2023, 1.11% after) vs
+# -0.09% when stocks had beaten bonds. 3.2%/yr invested only 5% of the time.
+PENSION_ON = True
+PENSION_DAYS_LEFT = 4
+PENSION_GAP = 0.02
 
 # ---------------------------------------------------------------- overnight (lab, Dec 2026)
 # At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's

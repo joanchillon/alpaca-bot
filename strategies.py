@@ -273,9 +273,23 @@ def daily_closes_utc(bars, now):
     return [c for d, c in sorted(by_day.items()) if d < today]
 
 
+def crash_signal(hourly, now):
+    """(drop, bar time) when the last finished hour closed CRASH_DROP or more below the close CRASH_HOURS earlier."""
+    done = [b for b in hourly if b["t"] + timedelta(hours=1) <= now]
+    if len(done) <= S.CRASH_HOURS:
+        return None
+    last = done[-1]
+    if now - (last["t"] + timedelta(hours=1)) > timedelta(minutes=70):      # stale data: never act on it
+        return None
+    drop = last["c"] / done[-1 - S.CRASH_HOURS]["c"] - 1
+    return (drop, last["t"]) if drop <= S.CRASH_DROP else None
+
+
 def crypto(ctx):
     bars = ctx.api.crypto_bars(S.CRYPTO_UNIVERSE, "1Hour", ctx.now - timedelta(days=120))
     mine = ctx.positions_of("crypto")
+    crash = ctx.state.setdefault("crypto_crash", {})            # symbol -> sell time (crash buys)
+    last_sig = ctx.state.setdefault("crypto_crash_signal", {})   # symbol -> last signal bar time
     n = len(S.CRYPTO_UNIVERSE)
     for sym in S.CRYPTO_UNIVERSE:
         key = sym.replace("/", "")
@@ -283,13 +297,29 @@ def crypto(ctx):
         state = crypto_state(closes)
         if state is None:
             continue
+        if key in crash:
+            if key not in mine and not ctx.has_open_order(key):
+                crash.pop(key)                                   # sold elsewhere
+            elif ctx.now >= datetime.fromisoformat(crash[key]):
+                crash.pop(key)
+                if state != "in":
+                    ctx.close("crypto", key, f"crash bounce: {S.CRASH_HOLD_HOURS} hours are up")
+            continue
+        slot = math.floor(min(ctx.available("crypto"), ctx.equity * S.ALLOC["crypto"] / n) * 100) / 100
         if key in mine and state == "out":
             ctx.close("crypto", key, f"closed below its {S.CRYPTO_EXIT_DAYS} day low")
         elif key not in mine and state == "in" and not ctx.paused and not ctx.has_open_order(key):
-            notional = math.floor(min(ctx.available("crypto"), ctx.equity * S.ALLOC["crypto"] / n) * 100) / 100
-            if notional >= 10:
-                ctx.buy("crypto", sym, notional=notional, est_price=closes[-1], time_in_force="gtc",
+            if slot >= 10:
+                ctx.buy("crypto", sym, notional=slot, est_price=closes[-1], time_in_force="gtc",
                         reason=f"in a {S.CRYPTO_ENTRY_DAYS} day breakout trend")
+        elif key not in mine and not ctx.paused and not ctx.has_open_order(key):
+            sig = crash_signal(bars.get(sym, []), ctx.now)
+            prev = last_sig.get(key)
+            if sig and (not prev or sig[1] - datetime.fromisoformat(prev) >= timedelta(hours=S.CRASH_HOLD_HOURS)):
+                last_sig[key] = sig[1].isoformat()
+                if slot >= 10 and ctx.buy("crypto", sym, notional=slot, est_price=bars[sym][-1]["c"],
+                                          time_in_force="gtc", reason=f"crash: {sig[0]:.1%} in {S.CRASH_HOURS} hours"):
+                    crash[key] = (ctx.now + timedelta(hours=S.CRASH_HOLD_HOURS)).isoformat()
 
 
 # ======================================================================= options wheel
@@ -421,27 +451,58 @@ def calm_should_hold(closes):
     return any(sig[i] and not sig[i - 1] for i in range(n - S.CALM_HOLD_DAYS, n))
 
 
+def pension_check(ctx, closes_spy, closes_tlt_by_day):
+    """Hold SPY through month end when bonds beat stocks this month (funds must rebalance into stocks).
+    Returns True while that hold is on. Decided once, with PENSION_DAYS_LEFT trading days left."""
+    if not S.PENSION_ON:
+        return False
+    today = ctx.now_et.date()
+    month = today.strftime("%Y-%m")
+    p = ctx.state.setdefault("pension", {})
+    month_end = (today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    days = [d["date"] for d in ctx.api.calendar(today, month_end)]
+    left = len([d for d in days if d > str(today)])
+    if left == S.PENSION_DAYS_LEFT and p.get("checked") != month:
+        p["checked"] = month
+        first = today.replace(day=1)
+        spy_prev = [c for d, c in closes_spy if d < first]
+        tlt_prev = [c for d, c in closes_tlt_by_day if d < first]
+        if spy_prev and tlt_prev:
+            gap = (closes_spy[-1][1] / spy_prev[-1] - 1) - (closes_tlt_by_day[-1][1] / tlt_prev[-1] - 1)
+            p["last_gap"] = round(gap, 4)
+            if gap < -S.PENSION_GAP:
+                p["month"] = month
+    return p.get("month") == month and left >= 1
+
+
 def calm(ctx):
     if not ctx.market_open or not ctx.due("calm", S.EOD_WINDOW):
         return
     sym = S.CALM_SYMBOL
     today = ctx.now_et.date()
-    bars = ctx.api.stock_bars([sym], "1Day", ctx.now - timedelta(days=600)).get(sym, [])
-    last = ctx.api.latest_prices([sym]).get(sym)
-    closes = [b["c"] for b in bars if b["t"].astimezone(ctx.et).date() < today]
-    if not last or len(closes) < 300:
+    bars = ctx.api.stock_bars([sym, "TLT"], "1Day", ctx.now - timedelta(days=600))
+    last = ctx.api.latest_prices([sym, "TLT"])
+    by_day = {}
+    for s in (sym, "TLT"):
+        rows = [(b["t"].astimezone(ctx.et).date(), b["c"]) for b in bars.get(s, []) if b["t"].astimezone(ctx.et).date() < today]
+        if last.get(s):
+            rows.append((today, last[s]))                # latest price stands in for today's close
+        by_day[s] = rows
+    closes = [c for _, c in by_day[sym]]
+    if not last.get(sym) or len(closes) < 300:
         return
-    closes.append(last)                          # decisions near the close: latest price stands in for today's close
-    hold = calm_should_hold(closes)
+    storm = calm_should_hold(closes)
+    pension = pension_check(ctx, by_day[sym], by_day["TLT"])
+    hold = storm or pension
     mine = ctx.positions_of("calm")
     if mine and not hold:
-        ctx.close("calm", sym, f"{S.CALM_HOLD_DAYS} days since the storm calmed")
+        ctx.close("calm", sym, "hold period over")
     elif hold and not mine and not ctx.paused and not ctx.has_open_order(sym):
         price = closes[-1]
         qty = math.floor(min(ctx.available("calm"), ctx.equity * S.ALLOC["calm"]) / price)
         if qty >= 1:
-            ctx.buy("calm", sym, qty=qty, est_price=price, reason="volatility storm has calmed down")
+            why = "volatility storm has calmed down" if storm else "month end: funds must buy stocks back (bonds beat stocks)"
+            ctx.buy("calm", sym, qty=qty, est_price=price, reason=why)
     ctx.mark_done("calm")
-
 
 ALL = [("daily", daily), ("swing", swing), ("calm", calm), ("crypto", crypto), ("options", wheel)]
