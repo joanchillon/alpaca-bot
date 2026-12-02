@@ -46,7 +46,23 @@ jobs:
           LIVE: ${{ vars.LIVE || 'false' }}
           BOT_DATA_DIR: data
           ALERT_FILE: /tmp/bot_alert.md
+          HEALTH_FILE: /tmp/bot_health.md
         run: python bot.py
+
+      - name: Email strategy warnings (each problem once)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f /tmp/bot_health.md ]; then
+            n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title Alpaca strategy check" --json number --jq '.[0].number // empty')
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file /tmp/bot_health.md
+            else
+              { cat /tmp/bot_health.md; echo; echo "New problems are added here as comments. Close this issue once handled."; echo "@${{ github.repository_owner }}"; } > /tmp/hbody.md
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "Alpaca strategy check" --body-file /tmp/hbody.md
+            fi
+          fi
 
       - name: Email an alert on errors (once until the issue is closed)
         if: always()

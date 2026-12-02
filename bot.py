@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import settings as S
+import health
 import sheet_data
 import strategies
 from alpaca_api import Alpaca
@@ -53,6 +54,19 @@ def append_csv(name, header, rows):
     if not rows:
         return
     path = os.path.join(DATA, name)
+    if os.path.exists(path):
+        with open(path) as f:
+            old = list(csv.reader(f))
+        if old and old[0] != header:              # columns changed: rewrite old rows under the new header
+            n_old = len(old[0])
+            fixed = []
+            for r in old[1:]:
+                d = dict(zip(old[0], r[:n_old]))
+                fixed.append([d.get(h, "") for h in header])
+            with open(path, "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(header)
+                w.writerows(fixed)
     new = not os.path.exists(path)
     with open(path, "a", newline="") as f:
         w = csv.writer(f)
@@ -267,6 +281,7 @@ def main(now=None):
 
     state["owned"] = dict(OWNED)
     state.setdefault("start_equity", 100000.0)      # the paper account's starting balance
+    server_seen = ""
     try:
         pos = ctx.api.positions()
         with open(os.path.join(DATA, "positions.csv"), "w", newline="") as f:
@@ -275,7 +290,6 @@ def main(now=None):
             for p in pos:
                 w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
                             p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
-        server_seen = ""
         try:
             for w in ctx.api.watchlists():
                 if w["name"].startswith("server "):
@@ -286,6 +300,13 @@ def main(now=None):
     except Exception as e:
         errors.append(f"sheet files: {e}")
 
+    warnings = []
+    try:
+        warnings = health.new_alerts(state, health.check(ctx, owner_of, os.path.join(DATA, "fills.csv"), server_seen,
+                                                         float(state["start_equity"])))
+    except Exception as e:
+        errors.append(f"health check: {e}")
+
     with open(state_path, "w") as f:
         json.dump(state, f, indent=1, sort_keys=True)
 
@@ -293,6 +314,12 @@ def main(now=None):
     if errors and alert:
         with open(alert, "w") as f:
             f.write("errors\n" + "\n".join(f"* {e}" for e in errors) + "\n")
+    health_file = os.environ.get("HEALTH_FILE")
+    if warnings and health_file:
+        with open(health_file, "w") as f:
+            f.write("Strategy check\n\n" + "\n".join(f"* {w}" for w in warnings) + "\n")
+    for w in warnings:
+        print("HEALTH:", w)
     return 0
 
 

@@ -64,6 +64,7 @@ def main():
     night = Overnight(api=trader.api, busy=lambda: set(trader.plan))
     started = datetime.now(ET)
     last_beat = 0
+    failed = {}                                   # part name -> last time it raised an error
     while True:
         now = datetime.now(ET)
         if time.time() - last_beat > 600:
@@ -72,7 +73,9 @@ def main():
                     log("new code on GitHub, restarting to load it")
                     return 0
             try:
-                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC v{version()}")
+                recent = sorted(k for k, t in failed.items() if time.time() - t < 3600)
+                err = f" ERR {','.join(recent)}" if recent else ""
+                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC v{version()}{err}")
                 last_beat = time.time()
             except Exception as e:
                 log(f"heartbeat failed: {e}")
@@ -80,11 +83,12 @@ def main():
             log("nightly restart to pick up new code")
             return 0
         waits = []
-        for part in (trader, momo, night):
+        for name, part in (("day", trader), ("momo", momo), ("overnight", night)):
             try:
                 waits.append(part.step())
             except Exception:
                 traceback.print_exc()
+                failed[name] = time.time()
                 waits.append(30)
         time.sleep(min(waits))
 

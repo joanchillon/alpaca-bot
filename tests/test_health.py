@@ -1,0 +1,59 @@
+import os
+import sys
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import health  # noqa: E402
+
+ET = ZoneInfo("America/New_York")
+
+
+class Ctx:
+    def __init__(self, now, positions, market_open, state=None, log=None):
+        self.now = now
+        self.now_et = now.astimezone(ET)
+        self.positions = positions
+        self.market_open = market_open
+        self.state = state or {}
+        self.log = log or []
+
+
+OWN = {"IWM": "overnight", "QQQ": "momo", "AAPL": "daily", "BTCUSD": "crypto"}
+
+
+def owner(s, ac=""):
+    return OWN.get(s, "manual")
+
+
+def test_flags_problems(tmp_path):
+    fills = tmp_path / "fills.csv"
+    fills.write_text("time_utc,strategy,symbol,side,qty,price,value,order_id\n"
+                     "2026-12-03 15:00:00,daily,AAPL,buy,100,190,19000,x\n")
+    now = datetime(2026, 12, 4, 16, 0, tzinfo=timezone.utc)        # 11:00 New York, market open
+    pos = {"IWM": {"market_value": "5000"}, "AAPL": {"market_value": "12000"}}
+    ctx = Ctx(now, pos, True, log=[["2026-12-04 16:00:00", "calm", "SPY", "buy", 1, "", "", "", "", "error: 403"]])
+    found = dict(health.check(ctx, owner, str(fills), "2026-12-04 15:00 vabc"))
+    text = " ".join(found.values())
+    assert "daily has lost $7,000" in text
+    assert "still holding IWM after the open" in text
+    assert "order for SPY failed" in text
+    assert "not checked in" in text
+    state = {}
+    assert len(health.new_alerts(state, list(found.items()))) == 4
+    assert health.new_alerts(state, list(found.items())) == []       # once only
+
+
+def test_quiet_when_fine(tmp_path):
+    now = datetime(2026, 12, 4, 16, 0, tzinfo=timezone.utc)
+    ctx = Ctx(now, {"AAPL": {"market_value": "19500"}}, True)
+    fills = tmp_path / "f.csv"
+    fills.write_text("time_utc,strategy,symbol,side,qty,price,value,order_id\n2026-12-03 15:00:00,daily,AAPL,buy,100,190,19000,x\n")
+    assert health.check(ctx, owner, str(fills), "2026-12-04 15:55 vabc") == []
+
+
+def test_server_errors():
+    t, errs = health.parse_seen("2026-12-04 15:55 vabc ERR momo,overnight")
+    assert t.hour == 15 and errs == ["momo", "overnight"]
