@@ -1,0 +1,132 @@
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "server"))
+sys.path.insert(0, os.path.join(ROOT, "backtest"))
+
+import momentum as M  # noqa: E402
+import engine as E  # noqa: E402
+
+ET = ZoneInfo("America/New_York")
+
+
+def test_decide_rules():
+    assert M.decide(None, 101, 100.5, 99.5, 100) == "enter_long"
+    assert M.decide(None, 99, 100.5, 99.5, 100) == "enter_short"
+    assert M.decide(None, 100, 100.5, 99.5, 100) is None
+    assert M.decide("long", 100.8, 100.5, 99.5, 100.9) == "exit"      # under VWAP
+    assert M.decide("long", 101, 100.5, 99.5, 100.9) is None
+    assert M.decide("short", 99.6, 100.5, 99.5, 99.0) == "exit"       # back over the lower band
+    assert M.bands(100, 99, 0.01) == (101.0, 99 * 0.99)
+
+
+def test_live_rule_matches_backtest():
+    """Same prices through the live decide() and the backtest engine give the same trades."""
+    rng = np.random.default_rng(7)
+    days = pd.bdate_range("2025-01-01", periods=40)
+    idx, rows, dc, p = [], [], [], 100.0
+    for d in days:
+        ts = pd.date_range(d + pd.Timedelta(minutes=570), periods=78, freq="5min")
+        c = p * np.exp(np.cumsum(rng.normal(0.0002, 0.002, 78)))
+        o = np.r_[p * (1 + rng.normal(0, 0.003)), c[:-1]]
+        p = c[-1]
+        dc.append(c[-1])
+        idx += list(ts)
+        rows += list(zip(o, np.maximum(o, c) * 1.0005, np.minimum(o, c) * 0.9995, c, rng.integers(1000, 5000, 78)))
+    df5 = pd.DataFrame(rows, columns=list("ohlcv"), index=pd.DatetimeIndex(idx)).astype(float)
+    daily = pd.DataFrame({"o": dc, "h": dc, "l": dc, "c": dc, "v": 1.0}, index=days)
+    _, bt = E.noise_momentum(df5, daily, {"short": True, "slip": 0})
+    bt_days = {(r.date, r.side, r.entry_bar) for r in bt.itertuples()}
+
+    live = set()
+    for di in range(15, len(days)):
+        hist = []
+        for k in range(di - 14, di):
+            g = df5[df5.index.normalize() == days[k]]
+            hist.append({"open": g["o"].iloc[0], "closes": dict(enumerate(g["c"]))})
+        sigma = M.noise_sigma(hist)
+        g = df5[df5.index.normalize() == days[di]]
+        o0, prev = g["o"].iloc[0], dc[di - 1]
+        state = None
+        for j in M.CHECK_BARS:
+            sub = g.iloc[:j + 1]
+            vwap = ((sub.h + sub.l + sub.c) / 3 * sub.v).sum() / sub.v.sum()
+            up, lo = M.bands(o0, prev, sigma[j])
+            a = M.decide(state, g["c"].iloc[j], up, lo, vwap)
+            if a == "exit":
+                state = None
+            elif a in ("enter_long", "enter_short"):
+                state = "long" if a == "enter_long" else "short"
+                live.add((days[di], state, j))
+    bt_days = {t for t in bt_days if t[0] >= days[15]}
+    assert live == bt_days and len(live) > 3
+
+
+class FakeApi:
+    def __init__(self):
+        self.t = None
+        self.submitted, self.closed, self.pos = [], [], []
+
+    def account(self):
+        return {"equity": "100000"}
+
+    def clock(self):
+        et = self.t.astimezone(ET)
+        return {"is_open": (et.hour, et.minute) >= (9, 30) and et.hour < 16,
+                "next_close": et.replace(hour=16, minute=0, second=0).isoformat()}
+
+    def positions(self):
+        return self.pos
+
+    def latest_prices(self, syms):
+        return {s: 40.0 for s in syms}
+
+    def stock_bars(self, syms, tf, start, end=None):
+        out = []
+        if tf == "1Day":
+            for i in range(30):
+                out.append({"t": datetime(2026, 11, 1, 5, tzinfo=timezone.utc) + timedelta(days=i),
+                            "o": 500, "h": 505, "l": 495, "c": 500 + (i % 3), "v": 1e6})
+            return {"QQQ": out}
+        day0 = datetime(2026, 11, 10, tzinfo=ET).date()
+        for k in range(20):
+            d = day0 + timedelta(days=k)
+            if d.weekday() > 4:
+                continue
+            today = d == self.t.astimezone(ET).date()
+            for j in range(78):
+                t = datetime.combine(d, datetime.min.time(), ET) + timedelta(minutes=570 + 5 * j)
+                if t + timedelta(minutes=5) > self.t:
+                    break
+                px = 500 * (1 + (0.0004 * j if today else 0.001 * (j % 2)))   # today trends up hard
+                out.append({"t": t.astimezone(timezone.utc), "o": 500 if j == 0 else px, "h": px, "l": px, "c": px, "v": 1000})
+        return {"QQQ": [b for b in out if b["t"] >= start]}
+
+    def submit_order(self, **o):
+        self.submitted.append(o)
+        if o["side"] == "buy":
+            self.pos = [{"symbol": o["symbol"], "qty": o["qty"]}]
+        return {"id": "1"}
+
+    def close_position(self, s):
+        self.closed.append(s)
+        self.pos = []
+
+
+def test_full_day_goes_long_on_trend_and_closes_at_bell():
+    api = FakeApi()
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    for hm in [(9, 31), (10, 5, 30), (10, 35, 30), (15, 51)]:
+        api.t = datetime(2026, 11, 27, *hm, tzinfo=ET).astimezone(timezone.utc)
+        m.step()
+    buys = [o for o in api.submitted if o["side"] == "buy"]
+    assert len(buys) == 1 and buys[0]["symbol"] == "QQQ" and buys[0]["client_order_id"].startswith("momo-")
+    sells = [o for o in api.submitted if o["side"] == "sell"]
+    assert len(sells) == 1 and sells[0]["time_in_force"] == "cls"

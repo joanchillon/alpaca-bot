@@ -7,12 +7,14 @@ strategy owns a position. A symbol must not appear in two lists.
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
 ALLOC = {
-    "day": 0.15,         # runs on the Oracle server (server/daytrader.py), not in the 5 minute GitHub bot.
-                         # Unproven: 1 minute backtest ranged -15% to +5% a year; this is a paper experiment
-    "daily": 0.25,
-    "swing": 0.30,
-    "crypto": 0.12,
-    "options": 0.18,
+    "day": 0.10,         # stocks in play breakouts, on the Oracle server (server/daytrader.py).
+                         # Unproven: 1 minute backtest ranged -15% to +5% a year; a paper experiment
+    "momo": 0.15,        # QQQ intraday momentum, on the Oracle server (server/momentum.py).
+                         # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
+    "daily": 0.22,
+    "swing": 0.26,
+    "crypto": 0.10,
+    "options": 0.17,
 }
 
 # No leverage: the bot sets the account to 1x margin (cash only) and no shorting.
