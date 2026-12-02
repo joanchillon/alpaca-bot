@@ -1,19 +1,16 @@
 name: Alpaca bot
 
+# One run loops the bot every 5 minutes for almost 6 hours, then starts the next run itself.
+# The schedule below only restarts the loop if it ever stops.
 on:
   schedule:
-    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"   # every 5 minutes, off the busy round minutes
-  workflow_dispatch:          # "Run workflow" button, also in the GitHub phone app
-    inputs:
-      switch:
-        description: "run = normal, pause = stop new trades (exits still happen), resume = start again"
-        type: choice
-        options: [run, pause, resume]
-        default: run
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write             # saves data/ back to the repo
-  issues: write               # errors arrive as issues, which GitHub emails to you
+  issues: write               # problems arrive as issues, which GitHub emails to you
+  actions: write              # lets the loop start its next run
 
 concurrency:
   group: alpaca-bot
@@ -22,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
 
@@ -33,13 +30,7 @@ jobs:
 
       - run: pip install -q -r requirements.txt
 
-      - name: Pause switch
-        if: github.event.inputs.switch == 'pause' || github.event.inputs.switch == 'resume'
-        run: |
-          mkdir -p data
-          if [ "${{ github.event.inputs.switch }}" = "pause" ]; then echo "paused" > data/PAUSED.flag; else rm -f data/PAUSED.flag; fi
-
-      - name: Run bot once
+      - name: Run the bot every 5 minutes
         env:
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -47,46 +38,6 @@ jobs:
           BOT_DATA_DIR: data
           ALERT_FILE: /tmp/bot_alert.md
           HEALTH_FILE: /tmp/bot_health.md
-        run: python bot.py
-
-      - name: Email strategy warnings (each problem once)
-        if: always()
-        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ -f /tmp/bot_health.md ]; then
-            n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title Alpaca strategy check" --json number --jq '.[0].number // empty')
-            if [ -n "$n" ]; then
-              gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file /tmp/bot_health.md
-            else
-              { cat /tmp/bot_health.md; echo; echo "New problems are added here as comments. Close this issue once handled."; echo "@${{ github.repository_owner }}"; } > /tmp/hbody.md
-              gh issue create --repo "$GITHUB_REPOSITORY" --title "Alpaca strategy check" --body-file /tmp/hbody.md
-            fi
-          fi
-
-      - name: Email an alert on errors (once until the issue is closed)
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ -f /tmp/bot_alert.md ] || [ "${{ job.status }}" = "failure" ]; then
-            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title Alpaca bot alert" --json number --jq length)
-            if [ "$open" = "0" ]; then
-              { cat /tmp/bot_alert.md 2>/dev/null || echo "The run failed. Open the Actions tab for details."; echo; echo "Close this issue once it is fixed."; echo "@${{ github.repository_owner }}"; } > /tmp/body.md
-              gh issue create --repo "$GITHUB_REPOSITORY" --title "Alpaca bot alert" --body-file /tmp/body.md
-            fi
-          fi
-
-      - name: Save logs
-        if: always()
-        run: |
-          git config user.name "alpaca-bot"
-          git config user.email "alpaca-bot@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "No changes to save."
-          else
-            git commit -q -m "bot run $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull -q --rebase
-            git push -q
-          fi
+          LOOP_MINUTES: "345"
+        run: scripts/loop.sh

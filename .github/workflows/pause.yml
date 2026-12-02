@@ -1,0 +1,26 @@
+name: Pause switch
+
+on:
+  workflow_dispatch:
+    inputs:
+      switch:
+        description: "pause = stop new trades (exits still happen), resume = start again"
+        type: choice
+        options: [pause, resume]
+        default: pause
+
+permissions:
+  contents: write
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p data
+          if [ "${{ inputs.switch }}" = "pause" ]; then echo "paused" > data/PAUSED.flag; else rm -f data/PAUSED.flag; fi
+          git config user.name "alpaca-bot"
+          git config user.email "alpaca-bot@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || { git commit -q -m "pause switch: ${{ inputs.switch }}"; git pull -q --rebase; git push -q; }
