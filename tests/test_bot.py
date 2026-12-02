@@ -190,6 +190,9 @@ class FakeApi:
         return [{"id": "f1", "transaction_time": "2026-12-02T15:00:00Z", "symbol": "SPY", "side": "buy",
                  "qty": "10", "price": "600", "order_id": "o1"}]
 
+    def history_bars(self, syms, tf, start, now):
+        return self.stock_bars(syms, tf, start)
+
     def stock_bars(self, symbols, timeframe, start, end=None):
         out = {}
         for s in symbols:

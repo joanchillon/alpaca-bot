@@ -124,7 +124,7 @@ class DayTrader:
         held = {p["symbol"] for p in self.api.positions()}
         syms = [s for s in UNIVERSE if s not in held]
         try:
-            daily = self.api.stock_bars(syms, "1Day", self.now() - timedelta(days=45), self.now() - timedelta(minutes=20))
+            daily = self.api.history_bars(syms, "1Day", self.now() - timedelta(days=45), self.now())
         except AlpacaError:
             daily = {}
         self.atrs = {s: atr14(b) for s, b in daily.items()}

@@ -54,6 +54,9 @@ class Fake:
     def latest_prices(self, syms):
         return {s: 10.5 for s in syms}
 
+    def history_bars(self, syms, tf, start, now):
+        return self.stock_bars(syms, tf, start)
+
     def stock_bars(self, syms, tf, start, end=None):
         out = {}
         for s in syms:

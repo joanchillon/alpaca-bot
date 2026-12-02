@@ -94,6 +94,14 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
         if status.startswith("error") or status in ("rejected", "canceled_by_broker"):
             out.append((f"order-{row[0]}-{row[2]}", f"{row[1]}: order for {row[2]} failed ({status[:160]})."))
 
+    try:
+        for o in ctx.api.orders(status="closed", after=now - timedelta(minutes=20), nested=False):
+            if o.get("status") == "rejected":
+                who = str(o.get("client_order_id", "")).split("-")[0]
+                out.append((f"rejected-{o['id']}", f"{who}: {o['side']} order for {o['symbol']} was rejected by Alpaca."))
+    except Exception:
+        pass
+
     # 4. the Oracle server
     seen, errs = parse_seen(server_seen)
     if ctx.market_open and (seen is None or now - seen > timedelta(minutes=SERVER_SILENT_MIN)):

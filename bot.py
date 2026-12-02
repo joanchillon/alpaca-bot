@@ -303,7 +303,7 @@ def main(now=None):
                     server_seen = w["name"][len("server "):].replace(" UTC", "")
         except Exception:
             pass
-        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen)
+        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen, ctx.equity)
     except Exception as e:
         errors.append(f"sheet files: {e}")
 

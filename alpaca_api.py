@@ -2,7 +2,7 @@
 
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 import requests
@@ -45,8 +45,14 @@ class Alpaca:
     def _req(self, method, url, **kw):
         r = None
         for attempt in range(4):
-            r = self.s.request(method, url, timeout=30, **kw)
-            if r.status_code == 429 or r.status_code >= 500:
+            try:
+                r = self.s.request(method, url, timeout=30, **kw)
+            except (requests.ConnectionError, requests.Timeout):
+                if method != "GET" or attempt == 3:      # an order may have gone through: don't send it twice
+                    raise
+                time.sleep(2 * (attempt + 1))
+                continue
+            if r.status_code == 429 or (r.status_code >= 500 and method == "GET"):
                 time.sleep(2 * (attempt + 1))
                 continue
             break
@@ -146,12 +152,19 @@ class Alpaca:
             if not token:
                 return out
 
-    def stock_bars(self, symbols, timeframe, start, end=None):
+    def stock_bars(self, symbols, timeframe, start, end=None, feed=None):
         params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": iso(start),
-                  "limit": 10000, "feed": self.feed, "adjustment": "all"}
+                  "limit": 10000, "feed": feed or self.feed, "adjustment": "all"}
         if end:
             params["end"] = iso(end)
         return self._paged_bars(f"{DATA}/v2/stocks/bars", params)
+
+    def history_bars(self, symbols, timeframe, start, now):
+        """Bars from the full market (SIP) up to 16 minutes ago; the free plan allows that. Falls back to IEX."""
+        try:
+            return self.stock_bars(symbols, timeframe, start, now - timedelta(minutes=16), feed="sip")
+        except AlpacaError:
+            return self.stock_bars(symbols, timeframe, start, now - timedelta(minutes=16))
 
     def latest_prices(self, symbols):
         page = self._req("GET", f"{DATA}/v2/stocks/trades/latest",

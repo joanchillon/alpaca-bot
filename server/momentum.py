@@ -93,7 +93,7 @@ class Momentum:
 
     def prepare(self, today):
         start = self.now() - timedelta(days=40)
-        bars = self.api.stock_bars([SYMBOL], "5Min", start, self.now()).get(SYMBOL, [])
+        bars = self.api.history_bars([SYMBOL], "5Min", start, self.now()).get(SYMBOL, [])
         by_day = {}
         for b in bars:
             t = b["t"].astimezone(ET)
@@ -105,7 +105,7 @@ class Momentum:
                 d["closes"][j] = b["c"]
         days = [d for _, d in sorted(by_day.items()) if d["open"]]
         self.sigma = noise_sigma(days)
-        daily = self.api.stock_bars([SYMBOL], "1Day", start, self.now() - timedelta(minutes=20)).get(SYMBOL, [])
+        daily = self.api.history_bars([SYMBOL], "1Day", start, self.now()).get(SYMBOL, [])
         closes = [b["c"] for b in daily if b["t"].astimezone(ET).date() < today]
         self.prev_close = closes[-1] if closes else None
         rets = [b / a - 1 for a, b in zip(closes[-LOOKBACK - 1:-1], closes[-LOOKBACK:])]

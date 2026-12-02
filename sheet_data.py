@@ -115,7 +115,7 @@ def money(x):
     return round(x, 2)
 
 
-def main(data="data", now=None, start_equity=100000.0, server_seen=""):
+def main(data="data", now=None, start_equity=100000.0, server_seen="", equity_now=None):
     now = now or datetime.utcnow()
     fills = read(data, "fills.csv")
     positions = read(data, "positions.csv")
@@ -132,7 +132,7 @@ def main(data="data", now=None, start_equity=100000.0, server_seen=""):
     write(data, "trades_sheet.csv", ["Opened (UTC)", "Strategy", "Symbol", "What it is", "Qty", "Entry price",
                                      "Cost ($)", "Status", "Closed (UTC)", "Exit / now price", "Profit ($)", "Return"], rows)
 
-    bal = float(equity[-1]["equity"]) if equity else start_equity
+    bal = equity_now if equity_now is not None else (float(equity[-1]["equity"]) if equity else start_equity)
     week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M")
     past = [r for r in equity if r["time_utc"] <= week_ago]
     bal_week = float(past[-1]["equity"]) if past else start_equity

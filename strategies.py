@@ -99,7 +99,7 @@ def _daily_closes(ctx, symbols):
     key = ("daily_bars", tuple(symbols))
     if key in ctx.cache:
         return ctx.cache[key]
-    bars = ctx.api.stock_bars(symbols, "1Day", ctx.now - timedelta(days=420))
+    bars = ctx.api.history_bars(symbols, "1Day", ctx.now - timedelta(days=420), ctx.now)
     last = ctx.api.latest_prices(symbols)
     today = ctx.now_et.date()
     out = {}
@@ -512,7 +512,7 @@ def calm(ctx):
         return
     sym = S.CALM_SYMBOL
     today = ctx.now_et.date()
-    bars = ctx.api.stock_bars([sym, "TLT"], "1Day", ctx.now - timedelta(days=600))
+    bars = ctx.api.history_bars([sym, "TLT"], "1Day", ctx.now - timedelta(days=600), ctx.now)
     last = ctx.api.latest_prices([sym, "TLT"])
     by_day = {}
     for s in (sym, "TLT"):

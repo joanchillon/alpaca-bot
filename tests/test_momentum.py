@@ -88,6 +88,9 @@ class FakeApi:
     def latest_prices(self, syms):
         return {s: 40.0 for s in syms}
 
+    def history_bars(self, syms, tf, start, now):
+        return self.stock_bars(syms, tf, start)
+
     def stock_bars(self, syms, tf, start, end=None):
         out = []
         if tf == "1Day":

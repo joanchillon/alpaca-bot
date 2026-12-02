@@ -21,6 +21,9 @@ class FakeApi:
         nxt = self.day if not self.is_open else self.day + timedelta(days=1)
         return {"is_open": self.is_open, "next_open": datetime(nxt.year, nxt.month, nxt.day, 9, 30, tzinfo=ET).isoformat()}
 
+    def history_bars(self, syms, tf, start, now):
+        return self.stock_bars(syms, tf, start)
+
     def stock_bars(self, syms, tf, start, end):
         out = {}
         for s in syms:
