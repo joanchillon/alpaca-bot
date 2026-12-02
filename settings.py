@@ -11,10 +11,13 @@ ALLOC = {
                          # Unproven: 1 minute backtest ranged -15% to +5% a year; a paper experiment
     "momo": 0.15,        # QQQ intraday momentum, on the Oracle server (server/momentum.py).
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
-    "daily": 0.22,
-    "swing": 0.26,
+    "daily": 0.19,
+    "swing": 0.21,
     "crypto": 0.10,
     "options": 0.17,
+    "calm": 0.08,        # SPY after a volatility storm calms down (lab Dec 2026)
+    "overnight": 0.0,    # QQQM/IWM overnight after a weak close: borrows the day trading money,
+                         # which is idle every night (server/overnight.py). No money of its own.
 }
 
 # No leverage: the bot sets the account to 1x margin (cash only) and no shorting.
@@ -91,3 +94,25 @@ WHEEL_CALL_DELTA = 0.30
 WHEEL_TAKE_PROFIT = 0.50
 WHEEL_MIN_BID = 0.05
 WHEEL_WINDOW = ((10, 0), (15, 30))
+
+# ---------------------------------------------------------------- calm after the storm (lab, Dec 2026)
+# Hold SPY for 20 trading days once markets calm down after a volatility storm:
+# a storm = SPY's 20 day volatility was in its top 20% of the past year at some point
+# in the last 30 days; calm = the last 5 days' volatility under 60% of the 20 day volatility.
+# Backtest 2016-2026: 8.6%/yr invested only a third of the time, worst drop -19%,
+# 6.7%/yr before 2023 and 12.1%/yr after. Rules were fixed before testing.
+CALM_SYMBOL = "SPY"
+CALM_RATIO = 0.6
+CALM_HOLD_DAYS = 20
+CALM_SPIKE_PCTL = 0.8
+CALM_LOOKBACK = 30
+
+# ---------------------------------------------------------------- overnight (lab, Dec 2026)
+# At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's
+# range, buy it at the close and sell at the next open. Uses the day trading money (idle at night).
+# Backtest: the bottom 25% days earned about 6%/yr while invested only a fifth of the time;
+# days that closed strong earned almost nothing. Same pattern in QQQ, SPY and IWM, before and after 2023.
+OVERNIGHT_ON = True
+OVERNIGHT_SYMBOLS = {"QQQM": "QQQ", "IWM": "IWM"}    # what we buy: what we read the signal from
+OVERNIGHT_WEAK = 0.25
+OVERNIGHT_FUNDED_BY = ("day", "momo")

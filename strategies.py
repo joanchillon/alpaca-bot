@@ -387,4 +387,61 @@ def wheel(ctx):
 
 
 # day trading runs on the always-on server (server/daytrader.py); the old 5 minute version is kept but unused
-ALL = [("daily", daily), ("swing", swing), ("crypto", crypto), ("options", wheel)]
+def calm_should_hold(closes):
+    """True when a calm-after-the-storm entry happened within the last CALM_HOLD_DAYS closes (today included)."""
+    rets = [b / a - 1 for a, b in zip(closes[:-1], closes[1:])]
+
+    def sd(x):
+        m = sum(x) / len(x)
+        return (sum((v - m) ** 2 for v in x) / (len(x) - 1)) ** 0.5
+
+    n = len(rets)
+    need = 252 + 20 + S.CALM_LOOKBACK + S.CALM_HOLD_DAYS + 2
+    if n < need:
+        return False
+    v20 = {i: sd(rets[i - 19:i + 1]) for i in range(19, n)}
+    v5 = {i: sd(rets[i - 4:i + 1]) for i in range(4, n)}
+
+    def high_vol(i):
+        past = sorted(v20[k] for k in range(i - 251, i + 1) if k in v20)
+        if len(past) < 252:
+            return False
+        q = S.CALM_SPIKE_PCTL * (len(past) - 1)        # same interpolation as pandas quantile
+        lo = int(q)
+        thr = past[lo] + (past[min(lo + 1, len(past) - 1)] - past[lo]) * (q - lo)
+        return v20[i] > thr
+
+    hv = {i: high_vol(i) for i in range(n - S.CALM_HOLD_DAYS - S.CALM_LOOKBACK - 1, n)}
+
+    def signal(i):
+        storm = any(hv.get(k, False) for k in range(i - S.CALM_LOOKBACK + 1, i + 1))
+        return storm and v5[i] < S.CALM_RATIO * v20[i]
+
+    sig = {i: signal(i) for i in range(n - S.CALM_HOLD_DAYS - 1, n)}
+    return any(sig[i] and not sig[i - 1] for i in range(n - S.CALM_HOLD_DAYS, n))
+
+
+def calm(ctx):
+    if not ctx.market_open or not ctx.due("calm", S.EOD_WINDOW):
+        return
+    sym = S.CALM_SYMBOL
+    today = ctx.now_et.date()
+    bars = ctx.api.stock_bars([sym], "1Day", ctx.now - timedelta(days=600)).get(sym, [])
+    last = ctx.api.latest_prices([sym]).get(sym)
+    closes = [b["c"] for b in bars if b["t"].astimezone(ctx.et).date() < today]
+    if not last or len(closes) < 300:
+        return
+    closes.append(last)                          # decisions near the close: latest price stands in for today's close
+    hold = calm_should_hold(closes)
+    mine = ctx.positions_of("calm")
+    if mine and not hold:
+        ctx.close("calm", sym, f"{S.CALM_HOLD_DAYS} days since the storm calmed")
+    elif hold and not mine and not ctx.paused and not ctx.has_open_order(sym):
+        price = closes[-1]
+        qty = math.floor(min(ctx.available("calm"), ctx.equity * S.ALLOC["calm"]) / price)
+        if qty >= 1:
+            ctx.buy("calm", sym, qty=qty, est_price=price, reason="volatility storm has calmed down")
+    ctx.mark_done("calm")
+
+
+ALL = [("daily", daily), ("swing", swing), ("calm", calm), ("crypto", crypto), ("options", wheel)]

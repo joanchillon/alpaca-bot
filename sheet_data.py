@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 from indicators import parse_occ
 
-NAMES = {"day": "Day trading (stocks in play)", "momo": "Day trading (QQQ momentum)", "daily": "Daily dips", "swing": "Swing", "crypto": "Crypto",
+NAMES = {"day": "Day trading (stocks in play)", "momo": "Day trading (QQQ momentum)", "calm": "Calm after the storm", "overnight": "Overnight after weak close", "daily": "Daily dips", "swing": "Swing", "crypto": "Crypto",
          "options": "Options wheel", "manual": "Manual"}
 COINS = {"BTCUSD": "Bitcoin", "ETHUSD": "Ethereum", "SOLUSD": "Solana"}
 
@@ -161,7 +161,7 @@ def main(data="data", now=None, start_equity=100000.0, server_seen=""):
     for t in opened:
         per[t["strategy"]]["open"] += abs(t["exit"] * t["qty"]) * (100 if is_option(t["symbol"]) else 1)
     srows = []
-    for k in ["day", "momo", "daily", "swing", "crypto", "options"] + [k for k in per if k not in NAMES]:
+    for k in ["day", "momo", "overnight", "daily", "swing", "calm", "crypto", "options"] + [k for k in per if k not in NAMES]:
         s = per[k]
         srows.append([NAMES.get(k, k), s["n"], s["w"], s["n"] - s["w"], round(s["w"] / s["n"], 4) if s["n"] else "",
                       money(s["p"]), round(s["p"] / s["cost"], 4) if s["cost"] else "", money(s["open"])])

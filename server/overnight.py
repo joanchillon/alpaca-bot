@@ -1,0 +1,128 @@
+"""
+Overnight after a weak close (strategy lab, Dec 2026), on the always-on server.
+
+At 15:45 New York time, for each pair in OVERNIGHT_SYMBOLS (what we buy: what we read):
+if the signal fund sits in the bottom 25% of today's range so far, buy at the close
+(market on close order) and sell at the next open (market on open order).
+Money: the day trading budgets (day + momo), which are idle overnight, minus anything
+those two still hold at 15:45. Order ids start with "overnight-".
+"""
+
+import math
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import settings as S
+from alpaca_api import Alpaca, AlpacaError
+
+ET = ZoneInfo("America/New_York")
+DECIDE_FROM, DECIDE_UNTIL = time(15, 45, 20), time(15, 49, 0)     # closing orders are accepted until 15:50
+SELL_FROM, SELL_UNTIL = time(8, 0), time(9, 27)                    # opening orders until 9:28
+
+
+def log(*a):
+    print(datetime.now(ET).strftime("%Y-%m-%d %H:%M:%S"), "[overnight]", *a, flush=True)
+
+
+def range_position(bars):
+    """Where the last close sits in the day's range so far: 0 = at the low, 1 = at the high."""
+    if not bars:
+        return None
+    hi, lo = max(b["h"] for b in bars), min(b["l"] for b in bars)
+    if hi <= lo:
+        return None
+    return (bars[-1]["c"] - lo) / (hi - lo)
+
+
+class Overnight:
+    def __init__(self, api=None, clock=None, busy=lambda: set()):
+        self.api = api or Alpaca(feed="iex")
+        self.now = clock or (lambda: datetime.now(timezone.utc))
+        self.busy = busy                 # symbols the day trader is using today
+        self.day = None
+        self.decided = self.sold = self.checked = False
+
+    def cid(self, sym):
+        return f"overnight-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
+
+    def mine(self):
+        return {p["symbol"]: p for p in self.api.positions() if p["symbol"] in S.OVERNIGHT_SYMBOLS}
+
+    def budget(self):
+        acct = self.api.account()
+        total = float(acct["equity"]) * sum(S.ALLOC.get(k, 0) for k in S.OVERNIGHT_FUNDED_BY)
+        used = sum(abs(float(p.get("market_value") or 0)) for p in self.api.positions()
+                   if p["symbol"] in ("QQQ", "PSQ") or p["symbol"] in self.busy())
+        return max(0.0, min(total - used, float(acct.get("buying_power") or acct["cash"])))
+
+    def decide(self, today):
+        start = datetime.combine(today, time(9, 30), ET)
+        cutoff = datetime.combine(today, time(15, 45), ET)
+        signals = list(S.OVERNIGHT_SYMBOLS.values())
+        bars = self.api.stock_bars(signals, "5Min", start, self.now())
+        picks = []
+        for buy, read in S.OVERNIGHT_SYMBOLS.items():
+            today_bars = [b for b in bars.get(read, []) if b["t"].astimezone(ET).date() == today
+                          and b["t"] + timedelta(minutes=5) <= cutoff]
+            pos = range_position(today_bars)
+            log(f"{read}: {len(today_bars)} bars, position in range {pos if pos is None else round(pos, 2)}")
+            if pos is not None and len(today_bars) >= 60 and pos < S.OVERNIGHT_WEAK:
+                picks.append(buy)
+        if not picks:
+            return
+        held = set(self.mine()) | {o["symbol"] for o in self.api.open_orders()}
+        money = self.budget() / len(S.OVERNIGHT_SYMBOLS)
+        prices = self.api.latest_prices(picks)
+        for sym in picks:
+            px = prices.get(sym)
+            if sym in held or not px:
+                continue
+            qty = math.floor(money / px)
+            if qty >= 1:
+                self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="cls",
+                                      client_order_id=self.cid(sym))
+                log(f"closing buy {qty} {sym} (~${qty * px:,.0f}): weak close")
+
+    def sell(self, at_open):
+        for sym, p in self.mine().items():
+            qty = int(float(p["qty"]))
+            if qty < 1:
+                continue
+            if at_open:
+                self.api.submit_order(symbol=sym, qty=str(qty), side="sell", type="market", time_in_force="opg",
+                                      client_order_id=self.cid(sym))
+                log(f"opening sell {qty} {sym}")
+            else:
+                self.api.close_position(sym)
+                log(f"sold {sym} (missed the opening order)")
+
+    def step(self):
+        if not S.OVERNIGHT_ON:
+            return 60
+        now = self.now().astimezone(ET)
+        today = now.date()
+        if self.day != today:
+            self.day, self.decided, self.sold, self.checked = today, False, False, False
+        clock = self.api.clock()
+        opens_today = datetime.fromisoformat(clock["next_open"]).astimezone(ET).date() == today
+        if not clock["is_open"]:
+            if opens_today and not self.sold and SELL_FROM <= now.time() <= SELL_UNTIL:
+                self.sold = True
+                try:
+                    self.sell(at_open=True)
+                except AlpacaError as e:
+                    log(f"opening sell refused ({e.status}); will sell after the open")
+                    self.sold = False
+            return 30
+        t = now.time()
+        if not self.checked and time(9, 31) <= t < time(15, 0):     # the opening sell didn't happen (server was down)
+            self.checked = True
+            open_orders = {o["symbol"] for o in self.api.open_orders()}
+            if any(s not in open_orders for s in self.mine()):
+                self.sell(at_open=False)
+        if not self.decided and DECIDE_FROM <= t <= DECIDE_UNTIL:
+            self.decided = True
+            self.decide(today)
+        elif not self.decided and t > DECIDE_UNTIL:
+            self.decided = True
+        return 15

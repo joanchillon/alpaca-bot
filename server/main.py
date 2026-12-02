@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from daytrader import DayTrader, log  # noqa: E402
 from momentum import Momentum  # noqa: E402
+from overnight import Overnight  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 
@@ -60,6 +61,7 @@ def main():
     threading.Thread(target=keep_busy, daemon=True).start()
     trader = DayTrader()
     momo = Momentum(api=trader.api)
+    night = Overnight(api=trader.api, busy=lambda: set(trader.plan))
     started = datetime.now(ET)
     last_beat = 0
     while True:
@@ -78,7 +80,7 @@ def main():
             log("nightly restart to pick up new code")
             return 0
         waits = []
-        for part in (trader, momo):
+        for part in (trader, momo, night):
             try:
                 waits.append(part.step())
             except Exception:
