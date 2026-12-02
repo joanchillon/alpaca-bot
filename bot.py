@@ -290,6 +290,13 @@ def main(now=None):
             for p in pos:
                 w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
                             p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
+        with open(os.path.join(DATA, "open_orders.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["created_utc", "strategy", "symbol", "side", "type", "qty", "limit", "stop", "time_in_force", "status"])
+            for o in ctx.api.open_orders(nested=False):
+                w.writerow([str(o.get("created_at", ""))[:19], str(o.get("client_order_id", "")).split("-")[0], o["symbol"],
+                            o["side"], o.get("type"), o.get("qty"), o.get("limit_price") or "", o.get("stop_price") or "",
+                            o.get("time_in_force"), o.get("status")])
         try:
             for w in ctx.api.watchlists():
                 if w["name"].startswith("server "):

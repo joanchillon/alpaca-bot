@@ -351,6 +351,37 @@ def pick_contract(snapshots, kind, target_delta, price, min_strike=None, today=N
     return best[1:] if best else None
 
 
+def reprice_options(ctx, wait_min=45, step=0.10, max_tries=3):
+    """Option sells start at the middle price and may never fill. After 45 minutes unfilled,
+    lower the price 10%, up to 3 times a day (never under the minimum bid)."""
+    tries = ctx.state.setdefault("wheel_reprice", {})
+    if tries.get("date") != str(ctx.now_et.date()):
+        tries.clear()
+        tries["date"] = str(ctx.now_et.date())
+    for o in list(ctx.orders):
+        sym = o["symbol"]
+        if len(sym) <= 15 or o.get("side") != "sell" or o.get("type") != "limit" or float(o.get("filled_qty") or 0):
+            continue
+        try:
+            age = ctx.now - datetime.fromisoformat(o["created_at"].replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        limit = float(o.get("limit_price") or 0)
+        new = round(limit * (1 - step), 2)
+        if age < timedelta(minutes=wait_min) or tries.get(sym, 0) >= max_tries or new < S.WHEEL_MIN_BID:
+            continue
+        try:
+            ctx.api.cancel_order(o["id"])
+        except Exception:
+            continue
+        ctx.orders.remove(o)
+        _, _, kind, strike = parse_occ(sym)
+        tries[sym] = tries.get(sym, 0) + 1
+        ctx.option_order("options", sym, "sell", int(float(o["qty"])), limit=new,
+                         collateral=strike * 100 * int(float(o["qty"])) if kind == "put" else 0.0,
+                         reason=f"unfilled for {int(age.total_seconds() // 60)} min, price lowered to {new}")
+
+
 def wheel(ctx):
     if not ctx.market_open:
         return
@@ -364,6 +395,7 @@ def wheel(ctx):
                 ctx.option_order("options", sym, "buy", int(-qty),
                                  limit=round(max(float(p["current_price"]), 0.01) * 1.05 + 0.01, 2),
                                  reason="50% of premium earned, buying back")
+    reprice_options(ctx)
     if ctx.paused or level < 1 or not ctx.due("options", S.WHEEL_WINDOW):
         return
     today = ctx.now_et.date()

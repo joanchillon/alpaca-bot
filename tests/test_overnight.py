@@ -37,7 +37,7 @@ class FakeApi:
     def positions(self):
         return list(self.pos.values())
 
-    def open_orders(self):
+    def open_orders(self, nested=True):
         return []
 
     def latest_prices(self, syms):

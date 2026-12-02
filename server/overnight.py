@@ -84,9 +84,10 @@ class Overnight:
                 log(f"closing buy {qty} {sym} (~${qty * px:,.0f}): weak close")
 
     def sell(self, at_open):
+        selling = {o["symbol"] for o in self.api.open_orders(nested=False) if o["side"] == "sell"}
         for sym, p in self.mine().items():
             qty = int(float(p["qty"]))
-            if qty < 1:
+            if qty < 1 or sym in selling:
                 continue
             if at_open:
                 self.api.submit_order(symbol=sym, qty=str(qty), side="sell", type="market", time_in_force="opg",

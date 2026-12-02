@@ -48,10 +48,11 @@ def code_changed():
     """True when GitHub has newer code than what's running (systemd restarts us and pulls it)."""
     try:
         root = os.path.dirname(HERE)
-        local = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
-        remote = subprocess.run(["git", "-C", root, "ls-remote", "origin", "HEAD"], capture_output=True, text=True,
-                                timeout=30).stdout.split()
-        return bool(local and remote and remote[0] != local)
+        run = lambda *a: subprocess.run(["git", "-C", root, *a], capture_output=True, text=True, timeout=60)
+        if run("fetch", "-q", "origin").returncode != 0:
+            return False
+        diff = run("diff", "--name-only", "HEAD", "FETCH_HEAD").stdout.split()
+        return any(not f.startswith(("data/", "results/")) for f in diff)
     except Exception:
         return False
 

@@ -45,10 +45,10 @@ class Fake:
     def positions(self):
         return self.pos
 
-    def open_orders(self):
+    def open_orders(self, nested=True):
         return self.open
 
-    def orders(self, status="all", after=None):
+    def orders(self, status="all", after=None, nested=True):
         return []
 
     def latest_prices(self, syms):

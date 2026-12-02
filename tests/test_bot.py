@@ -172,7 +172,7 @@ class FakeApi:
     def positions(self):
         return self.pos
 
-    def open_orders(self):
+    def open_orders(self, nested=True):
         return []
 
     def submit_order(self, **o):

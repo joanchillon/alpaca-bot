@@ -148,6 +148,9 @@ class Momentum:
 
     def close_at_bell(self):
         state, pos = self.holding()
+        if state and any(o["symbol"] == pos["symbol"] and o["side"] == "sell" for o in self.api.open_orders(nested=False)):
+            log(f"closing sell for {pos['symbol']} already in")
+            return
         if state:
             self.api.submit_order(symbol=pos["symbol"], qty=str(int(float(pos["qty"]))), side="sell", type="market",
                                   time_in_force="cls", client_order_id=self.cid(pos["symbol"]))

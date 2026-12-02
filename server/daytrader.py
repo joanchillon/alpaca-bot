@@ -94,7 +94,11 @@ class DayTrader:
         return f"day-{kind}-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
 
     def my_orders(self):
-        return [o for o in self.api.open_orders() if str(o.get("client_order_id", "")).startswith("day-")]
+        out = []
+        for o in self.api.open_orders(nested=False):       # legs listed on their own, so stop losses show up
+            if str(o.get("client_order_id", "")).startswith("day-") or o["symbol"] in self.plan:
+                out.append(o)
+        return out
 
     def my_positions(self):
         syms = {o["symbol"] for o in self.my_orders()} | set(self.plan)
@@ -203,7 +207,7 @@ class DayTrader:
                 self.api.cancel_order(o["id"])
             except AlpacaError:
                 pass
-        _time.sleep(1)
+        _time.sleep(2)
         for p in self.api.positions():
             if p["symbol"] in self.plan:
                 try:
@@ -212,10 +216,28 @@ class DayTrader:
                 except AlpacaError as e:
                     log(f"could not sell {p['symbol']}: {e}")
 
+    def realized_today(self):
+        """Profit of today's closed day trades, from filled 'day-' orders and the sells that closed them."""
+        start = datetime.combine(self.day or self.now().astimezone(ET).date(), time(0, 0), ET)
+        flow = {}
+        for o in self.api.orders(status="closed", after=start, nested=False):
+            if o["symbol"] not in self.plan or not float(o.get("filled_qty") or 0):
+                continue
+            v = float(o["filled_qty"]) * float(o.get("filled_avg_price") or 0)
+            flow[o["symbol"]] = flow.get(o["symbol"], 0) + (v if o["side"] == "sell" else -v)
+        held = {p["symbol"] for p in self.api.positions()}
+        return sum(v for s, v in flow.items() if s not in held)
+
     def loss_limit_hit(self):
+        if _time.time() - getattr(self, "_ll_checked", 0) < 60:
+            return False
+        self._ll_checked = _time.time()
         mine = [p for p in self.api.positions() if p["symbol"] in self.plan]
-        pl = sum(float(p.get("unrealized_pl") or 0) for p in mine)
-        return pl < -DAILY_LOSS_LIMIT * self.budget()
+        pl = sum(float(p.get("unrealized_pl") or 0) for p in mine) + self.realized_today()
+        if pl < -DAILY_LOSS_LIMIT * self.budget():
+            log(f"daily loss limit hit ({pl:,.0f}): no new entries today")
+            return True
+        return False
 
     # ------------------------------------------------------------ main step
     def step(self):

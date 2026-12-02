@@ -49,3 +49,40 @@ def test_pension():
     assert strategies.pension_check(ctx, spy, tlt_up) is False
     ctx2 = Ctx(date(2026, 11, 23), days)
     assert strategies.pension_check(ctx2, spy, [(date(2026, 10, 30), 100.0), (date(2026, 11, 23), 100.0)]) is False
+
+
+def test_reprice_options():
+    from datetime import datetime, timezone
+    import bot
+    import strategies as st
+
+    class Api:
+        def __init__(self):
+            self.cancelled, self.sent = [], []
+
+        def cancel_order(self, i):
+            self.cancelled.append(i)
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            return {"id": "new", "status": "new"}
+
+    class C(bot.Ctx):
+        def __init__(self):
+            self.api = Api()
+            self.now = datetime(2026, 12, 3, 17, 0, tzinfo=timezone.utc)
+            self.now_et = self.now.astimezone(bot.ET)
+            self.state, self.log, self.new_orders, self.orders = {}, [], [], []
+            from collections import defaultdict
+            self.spent = defaultdict(float)
+            self.cash = 50000.0
+
+    ctx = C()
+    old = {"id": "a", "symbol": "SOFI270108P00012500", "side": "sell", "type": "limit", "qty": "1", "filled_qty": "0",
+           "limit_price": "0.35", "created_at": "2026-12-03T16:00:00Z"}
+    young = dict(old, id="b", symbol="BAC270108P00040000", created_at="2026-12-03T16:50:00Z")
+    ctx.orders = [old, young]
+    st.reprice_options(ctx)
+    assert ctx.api.cancelled == ["a"]
+    assert ctx.api.sent[0]["limit_price"] == "0.32" and ctx.api.sent[0]["symbol"] == "SOFI270108P00012500"
+    assert ctx.spent["options"] == 1250

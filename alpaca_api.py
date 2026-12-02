@@ -71,11 +71,12 @@ class Alpaca:
     def positions(self):
         return self._req("GET", f"{self.base}/v2/positions")
 
-    def open_orders(self):
-        return self._req("GET", f"{self.base}/v2/orders", params={"status": "open", "limit": 500, "nested": "true"})
+    def open_orders(self, nested=True):
+        return self._req("GET", f"{self.base}/v2/orders",
+                         params={"status": "open", "limit": 500, "nested": "true" if nested else "false"})
 
-    def orders(self, status="all", after=None, limit=500):
-        params = {"status": status, "limit": limit, "nested": "true", "direction": "asc"}
+    def orders(self, status="all", after=None, limit=500, nested=True):
+        params = {"status": status, "limit": limit, "nested": "true" if nested else "false", "direction": "asc"}
         if after:
             params["after"] = iso(after)
         return self._req("GET", f"{self.base}/v2/orders", params=params)

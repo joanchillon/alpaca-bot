@@ -115,6 +115,9 @@ class FakeApi:
             self.pos = [{"symbol": o["symbol"], "qty": o["qty"]}]
         return {"id": "1"}
 
+    def open_orders(self, nested=True):
+        return []
+
     def close_position(self, s):
         self.closed.append(s)
         self.pos = []
