@@ -7,11 +7,11 @@ strategy owns a position. A symbol must not appear in two lists.
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
 ALLOC = {
-    "day": 0.25,
-    "daily": 0.20,
-    "swing": 0.25,
+    "day": 0.0,          # off: the original rule made nothing in the backtest; a better one is being tested
+    "daily": 0.25,
+    "swing": 0.30,
     "crypto": 0.15,
-    "options": 0.15,
+    "options": 0.20,
 }
 
 # No leverage: the bot sets the account to 1x margin (cash only) and no shorting.
@@ -33,26 +33,39 @@ DAY_ENTRY_END = (14, 30)
 DAY_EXIT_AT = (15, 45)
 
 # ---------------------------------------------------------------- daily
-# Buy sharp 1 to 2 day dips in ETFs that are in a long term uptrend (RSI(2)
-# below 10, price above the 200 day average). Sell on the bounce.
-DAILY_UNIVERSE = ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLK", "XLV", "XLI", "XLY", "XLP", "XLU"]
-DAILY_MAX_POSITIONS = 4
-DAILY_RSI_BUY = 10
-DAILY_MAX_HOLD_DAYS = 7
-DAILY_STOP = 0.10            # emergency exit if down 10% from entry
+# Connors RSI(2) dip buying on large US stocks (Dec 2026 backtest, 2016-2026):
+# buy when RSI(2) < 5, the stock is above its 200 day average and SPY is above
+# its 200 day average; sell when it closes above its 5 day average. 10 slots,
+# lowest RSI first. No stop and no time limit (both tested worse).
+LARGE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "BRK.B", "AVGO", "TSLA", "LLY", "JPM", "V", "UNH",
+         "XOM", "MA", "JNJ", "PG", "HD", "COST", "ABBV", "MRK", "CVX", "ORCL", "WMT", "PEP",
+         "CRM", "NFLX", "AMD", "ADBE", "TMO", "LIN", "MCD", "ACN", "ABT", "DHR", "INTU",
+         "QCOM", "TXN", "PM", "IBM", "GE", "CAT", "AMGN", "DIS", "NOW", "ISRG", "AMAT", "CMCSA",
+         "UBER", "NEE", "SPGI", "GS", "LOW", "UNP", "RTX", "HON", "BKNG", "COP", "BLK", "SYK",
+         "MS", "ELV", "PLD", "MDT", "C", "SCHW", "LMT", "DE", "TJX", "ADP", "BA", "GILD", "MMC", "CB",
+         "SBUX", "MDLZ", "BMY", "MU", "PANW", "ADI", "SO", "DUK", "MO", "CVS", "ZTS", "FDX", "TGT",
+         "USB", "GM", "PYPL", "EMR", "NKE", "MMM", "AXP", "KLAC", "LRCX", "REGN", "VRTX", "CI", "BX",
+         "INTC", "PFE", "VZ", "F"]
+DAILY_UNIVERSE = LARGE
+DAILY_MAX_POSITIONS = 10
+DAILY_RSI_BUY = 5
+DAILY_MAX_HOLD_DAYS = 0      # 0 = no time limit
+DAILY_STOP = 0               # 0 = no stop
+DAILY_SPY_FILTER = True
 
 # ---------------------------------------------------------------- swing
-# Trend following: buy a 55 day closing high when the 50 day average is above
-# the 200 day average. Exit on a 20 day low or a 3x ATR trailing stop.
-SWING_UNIVERSE = ["JPM", "COST", "LLY", "AVGO", "NFLX", "CAT", "UNH", "HD", "V", "MA",
-                  "ORCL", "CRM", "WMT", "XOM", "GE", "ADBE", "TMO", "ISRG", "NOW", "UBER"]
-SWING_MAX_POSITIONS = 5
+# Turtle style trend following on the same large stocks: buy a 55 day closing
+# high while SPY is above its 200 day average, sell on a 20 day closing low.
+# 10 slots, strongest 3 month momentum first.
+SWING_UNIVERSE = LARGE
+SWING_MAX_POSITIONS = 10
 SWING_ENTRY_DAYS = 55
 SWING_EXIT_DAYS = 20
-SWING_ATR_STOP = 3.0
+SWING_ATR_STOP = 0           # 0 = off (tested worse)
+SWING_SPY_FILTER = True
 
 # Daily and swing decisions are made once a day, near the close (New York time).
-EOD_WINDOW = ((15, 30), (15, 55))
+EOD_WINDOW = ((15, 25), (15, 57))
 
 # ---------------------------------------------------------------- crypto
 # Turtle rule on daily closes (UTC days): buy when a coin closes above its
@@ -66,7 +79,8 @@ CRYPTO_EXIT_DAYS = 10
 # ---------------------------------------------------------------- options
 # The wheel: sell cash secured puts; if assigned, sell covered calls on the
 # shares. Buy back early once 50% of the premium is earned.
-WHEEL_UNIVERSE = ["F", "SOFI", "BAC", "T", "INTC", "PFE", "KO", "VZ", "CSCO", "WFC"]
+# F, INTC, PFE and VZ were dropped: their real option prices (2024-2026) paid less than the backtest assumed.
+WHEEL_UNIVERSE = ["SOFI", "BAC", "T", "KO", "CSCO", "WFC"]
 WHEEL_MIN_DTE = 21
 WHEEL_MAX_DTE = 45
 WHEEL_PUT_DELTA = 0.25

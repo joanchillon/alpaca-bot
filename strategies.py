@@ -96,6 +96,9 @@ def day_trade(ctx):
 
 def _daily_closes(ctx, symbols):
     """Daily bars with today's bar set to the latest price (decisions are made near the close)."""
+    key = ("daily_bars", tuple(symbols))
+    if key in ctx.cache:
+        return ctx.cache[key]
     bars = ctx.api.stock_bars(symbols, "1Day", ctx.now - timedelta(days=420))
     last = ctx.api.latest_prices(symbols)
     today = ctx.now_et.date()
@@ -111,7 +114,15 @@ def _daily_closes(ctx, symbols):
                 p = last[sym]
                 b.append({"t": ctx.now, "o": p, "h": p, "l": p, "c": p, "v": 0})
         out[sym] = b
+    ctx.cache[key] = out
     return out
+
+
+def spy_uptrend(ctx):
+    """SPY's latest price above its 200 day average (entries only happen when it is)."""
+    closes = [b["c"] for b in _daily_closes(ctx, ["SPY"]).get("SPY", [])]
+    s200 = sma(closes, 200)
+    return bool(s200 and closes[-1] > s200)
 
 
 def daily_exit(closes, entry_price, held_days):
@@ -119,9 +130,9 @@ def daily_exit(closes, entry_price, held_days):
     s5 = sma(closes, 5)
     if s5 and c > s5:
         return "closed above 5 day average"
-    if held_days >= S.DAILY_MAX_HOLD_DAYS:
+    if S.DAILY_MAX_HOLD_DAYS and held_days >= S.DAILY_MAX_HOLD_DAYS:
         return f"held {held_days} days"
-    if entry_price and c < entry_price * (1 - S.DAILY_STOP):
+    if S.DAILY_STOP and entry_price and c < entry_price * (1 - S.DAILY_STOP):
         return "emergency stop"
     return None
 
@@ -154,11 +165,11 @@ def daily(ctx):
     for sym in list(entries):
         if sym not in mine:
             entries.pop(sym)
-    if not ctx.paused:
+    if not ctx.paused and (not S.DAILY_SPY_FILTER or spy_uptrend(ctx)):
         slots = S.DAILY_MAX_POSITIONS - len(ctx.positions_of("daily"))
         cands = []
         for sym in S.DAILY_UNIVERSE:
-            if sym in mine or ctx.has_open_order(sym):
+            if sym in ctx.positions or ctx.has_open_order(sym):
                 continue
             closes = [b["c"] for b in data.get(sym, [])]
             r = daily_entry(closes)
@@ -179,11 +190,10 @@ def _trading_days_between(bars, since, et):
 
 def swing_entry(bars):
     closes = [b["c"] for b in bars]
-    if len(closes) < 201:
+    if len(closes) < max(S.SWING_ENTRY_DAYS + 1, 65):
         return None
-    s50, s200 = sma(closes, 50), sma(closes, 200)
     high = max(closes[-S.SWING_ENTRY_DAYS - 1:-1])
-    if closes[-1] > high and s50 > s200:
+    if closes[-1] > high:
         return closes[-1] / closes[-64] - 1 if len(closes) > 64 else 0   # 3 month momentum, for ranking
     return None
 
@@ -193,7 +203,7 @@ def swing_exit(bars, peak):
     low = min(closes[-S.SWING_EXIT_DAYS - 1:-1])
     if closes[-1] < low:
         return f"{S.SWING_EXIT_DAYS} day low"
-    a = atr(bars, 14)
+    a = atr(bars, 14) if S.SWING_ATR_STOP else None
     if a and closes[-1] < peak - S.SWING_ATR_STOP * a:
         return "ATR trailing stop"
     return None
@@ -217,11 +227,11 @@ def swing(ctx):
     for sym in list(peaks):
         if sym not in mine:
             peaks.pop(sym)
-    if not ctx.paused:
+    if not ctx.paused and (not S.SWING_SPY_FILTER or spy_uptrend(ctx)):
         slots = S.SWING_MAX_POSITIONS - len(ctx.positions_of("swing"))
         cands = []
         for sym in S.SWING_UNIVERSE:
-            if sym in mine or ctx.has_open_order(sym):
+            if sym in ctx.positions or ctx.has_open_order(sym):
                 continue
             m = swing_entry(data.get(sym, []))
             if m is not None:
@@ -231,7 +241,7 @@ def swing(ctx):
             slot = min(ctx.available("swing"), ctx.equity * S.ALLOC["swing"] / S.SWING_MAX_POSITIONS)
             qty = math.floor(slot / price)
             if qty >= 1 and ctx.buy("swing", sym, qty=qty, est_price=price,
-                                    reason=f"{S.SWING_ENTRY_DAYS} day high, uptrend, 3 month momentum {m:+.0%}"):
+                                    reason=f"{S.SWING_ENTRY_DAYS} day closing high, 3 month momentum {m:+.0%}"):
                 peaks[sym] = price
     ctx.mark_done("swing")
 

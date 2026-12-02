@@ -31,8 +31,9 @@ def test_indicators():
 
 
 def test_universes_do_not_overlap():
-    all_syms = S.DAY_UNIVERSE + S.DAILY_UNIVERSE + S.SWING_UNIVERSE + S.CRYPTO_UNIVERSE + S.WHEEL_UNIVERSE
-    assert len(all_syms) == len(set(all_syms))
+    fixed = S.CRYPTO_UNIVERSE + S.WHEEL_UNIVERSE
+    assert len(fixed) == len(set(fixed))
+    assert not set(fixed) & set(S.DAILY_UNIVERSE + S.SWING_UNIVERSE + S.DAY_UNIVERSE)
     assert sum(S.ALLOC.values()) <= 1.0001
 
 
@@ -73,12 +74,25 @@ def test_orb_ignores_unfinished_bar():
 
 def test_daily_rules():
     up = [100 + i * 0.5 for i in range(220)]
-    dip = up[:-2] + [up[-3] - 3, up[-3] - 6]
+    dip = up[:-2] + [up[-3] - 4, up[-3] - 12]
     assert st.daily_entry(dip) is not None
     assert st.daily_entry(up) is None
     assert st.daily_exit(up, 100, 1) == "closed above 5 day average"
-    assert st.daily_exit(dip, dip[-1], 8) == "held 8 days"
-    assert st.daily_exit(dip, dip[-1] * 1.2, 1) == "emergency stop"
+    assert st.daily_exit(dip, dip[-1], 30) is None            # no time limit and no stop (backtested worse)
+    assert st.daily_exit(dip, dip[-1] * 1.5, 1) is None
+
+
+def test_live_rsi_matches_backtest():
+    import numpy as np
+    import pandas as pd
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backtest"))
+    import engine as E
+    from indicators import rsi
+    rng = np.random.default_rng(2)
+    c = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.02, 300))))
+    bt = E.rsi(c, 2)
+    for end in (250, 280, 300):
+        assert abs(rsi(list(c[:end]), 2) - bt.iloc[end - 1]) < 0.5
 
 
 def test_swing_rules():
@@ -193,20 +207,30 @@ class FakeApi:
         return {f"{underlying}{exp}P00011000": {"latestQuote": {"bp": 0.30, "ap": 0.34}, "greeks": {"delta": -0.25}}}
 
 
-def _run(now, **kw):
+def _run(now, state=None, alloc=None, **kw):
     import bot
+    import json
+    old = dict(S.ALLOC)
+    if alloc:
+        S.ALLOC.update(alloc)
     with tempfile.TemporaryDirectory() as d:
+        if state:
+            json.dump(state, open(os.path.join(d, "state.json"), "w"))
         bot.DATA = d
         fake = FakeApi(now, **kw)
         bot.Alpaca = lambda live=False: fake
-        bot.main(now)
+        try:
+            bot.main(now)
+        finally:
+            S.ALLOC.clear()
+            S.ALLOC.update(old)
         files = os.listdir(d)
         return fake, files
 
 
 def test_full_run_entries():
     now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)   # day trading window
-    fake, files = _run(now)
+    fake, files = _run(now, alloc={"day": 0.2})
     assert fake.config == {"max_margin_multiplier": "1", "no_shorting": True}
     day = [o for o in fake.submitted if o["client_order_id"].startswith("day-")]
     assert len(day) == S.DAY_MAX_POSITIONS and all(o["order_class"] == "bracket" for o in day)
@@ -219,7 +243,7 @@ def test_full_run_end_of_day():
     now = datetime(2026, 12, 2, 15, 47, tzinfo=ET).astimezone(timezone.utc)
     held = [{"symbol": "AAPL", "qty": "10", "avg_entry_price": "220", "market_value": "2230", "asset_class": "us_equity",
              "current_price": "223"}]
-    fake, _ = _run(now, positions=held)
+    fake, _ = _run(now, positions=held, state={"owned": {"AAPL": "day"}}, alloc={"day": 0.2})
     assert "AAPL" in fake.closed                                  # day trade flattened
     daily = [o for o in fake.submitted if o["client_order_id"].startswith("daily-")]
     assert 0 < len(daily) <= S.DAILY_MAX_POSITIONS

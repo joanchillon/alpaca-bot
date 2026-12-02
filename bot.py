@@ -23,11 +23,15 @@ from indicators import parse_occ
 ET = ZoneInfo("America/New_York")
 DATA = os.environ.get("BOT_DATA_DIR", "data")
 
+# Fixed owners: symbols only one strategy ever trades. Daily and swing share a list, so
+# for those the bot remembers who bought what (OWNED, saved in state.json).
 OWNER = {}
-for _name, _syms in (("day", S.DAY_UNIVERSE), ("daily", S.DAILY_UNIVERSE), ("swing", S.SWING_UNIVERSE),
-                     ("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE)):
+for _name, _syms in (("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE)):
     for _s in _syms:
         OWNER[_s.replace("/", "")] = _name
+SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
+SHARED.update({s: "day" for s in S.DAY_UNIVERSE if s not in SHARED})
+OWNED = {}
 
 
 def norm(symbol):
@@ -37,7 +41,8 @@ def norm(symbol):
 def owner_of(symbol, asset_class=""):
     if asset_class == "us_option" or len(symbol) > 15 and symbol[-9] in "CP" and symbol[-8:].isdigit():
         return "options"
-    return OWNER.get(norm(symbol), "manual")
+    s = norm(symbol)
+    return OWNER.get(s) or OWNED.get(s) or SHARED.get(s, "manual")
 
 
 def append_csv(name, header, rows):
@@ -64,6 +69,7 @@ class Ctx:
         self.positions = {norm(p["symbol"]): p for p in api.positions()}
         self.orders = api.open_orders()
         self.spent = defaultdict(float)
+        self.cache = {}
         self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
         self.log = []
 
@@ -139,6 +145,7 @@ class Ctx:
         self.spent[strategy] += cost
         self.cash -= cost
         self.new_orders.append(res)
+        OWNED[norm(symbol)] = strategy
         self._record(strategy, symbol, "buy", qty, notional, "", reason, res.get("id", ""), res.get("status", ""))
         return True
 
@@ -172,6 +179,7 @@ class Ctx:
         self._record(strategy, symbol, "sell all", self.positions.get(symbol, {}).get("qty", ""), "", "", reason,
                      res.get("id", ""), res.get("status", ""))
         self.positions.pop(symbol, None)
+        OWNED.pop(symbol, None)
         return True
 
 
@@ -213,7 +221,12 @@ def main(now=None):
         except Exception as e:
             errors.append(f"account setup: {e}")
 
+    OWNED.clear()
+    OWNED.update(state.get("owned", {}))
     ctx = Ctx(api, now, state, paused)
+    for sym in list(OWNED):                      # forget positions that are gone (stopped out, sold elsewhere)
+        if sym not in ctx.positions and not ctx.has_open_order(sym):
+            OWNED.pop(sym)
     print(f"{now:%Y-%m-%d %H:%M} UTC  equity {ctx.equity:,.2f}  cash {ctx.cash:,.2f}  "
           f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
     for name, fn in strategies.ALL:
@@ -239,6 +252,7 @@ def main(now=None):
         append_csv("equity.csv", EQUITY_HEADER,
                    [[now.strftime("%Y-%m-%d %H:%M"), ctx.equity, float(ctx.account["cash"])] + [by[k] for k in S.ALLOC]])
 
+    state["owned"] = dict(OWNED)
     state.setdefault("start_equity", ctx.equity)
     try:
         pos = ctx.api.positions()
