@@ -7,9 +7,9 @@ strategy owns a position. A symbol must not appear in two lists.
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
 ALLOC = {
-    "day": 0.0,          # off: the original rule made nothing in the backtest; a better one is being tested
-    "daily": 0.25,
-    "swing": 0.30,
+    "day": 0.0,          # off: no day trading rule survived 1 minute tests with a 5 minute bot (Dec 2026)
+    "daily": 0.30,
+    "swing": 0.35,
     "crypto": 0.15,
     "options": 0.20,
 }
