@@ -1,5 +1,6 @@
 Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return on money used,Open now ($)
-Day trading,0,0,0,,0.0,,0.0
+Day trading (stocks in play),0,0,0,,0.0,,0.0
+Day trading (QQQ momentum),0,0,0,,0.0,,0.0
 Daily dips,0,0,0,,0.0,,0.0
 Swing,0,0,0,,0.0,,0.0
 Crypto,2,0,2,0.0,-97.57,-0.01,0.0
