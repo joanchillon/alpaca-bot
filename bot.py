@@ -253,7 +253,7 @@ def main(now=None):
                    [[now.strftime("%Y-%m-%d %H:%M"), ctx.equity, float(ctx.account["cash"])] + [by[k] for k in S.ALLOC]])
 
     state["owned"] = dict(OWNED)
-    state.setdefault("start_equity", ctx.equity)
+    state.setdefault("start_equity", 100000.0)      # the paper account's starting balance
     try:
         pos = ctx.api.positions()
         with open(os.path.join(DATA, "positions.csv"), "w", newline="") as f:

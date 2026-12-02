@@ -53,7 +53,19 @@ def build_trades(fills, positions, now):
     book = defaultdict(deque)          # sym -> lots: dict(qty signed, px, time, strategy)
     done = []
     mult = lambda s: 100 if is_option(s) else 1
+    # one row per order: partial fills of the same order are merged at their average price
+    merged = {}
     for f in sorted(fills, key=lambda r: r["time_utc"]):
+        key = f.get("order_id") or (f["time_utc"], f["symbol"], f["side"])
+        m = merged.get(key)
+        q, px = float(f["qty"]), float(f["price"])
+        if m is None:
+            merged[key] = dict(f, qty=q, price=px)
+        else:
+            tot = m["qty"] + q
+            m["price"] = (m["price"] * m["qty"] + px * q) / tot
+            m["qty"] = tot
+    for f in sorted(merged.values(), key=lambda r: r["time_utc"]):
         sym = f["symbol"].replace("/", "")
         q = float(f["qty"]) * (1 if f["side"] == "buy" else -1)
         px = float(f["price"])
@@ -153,7 +165,7 @@ def main(data="data", now=None, start_equity=100000.0):
         srows.append([NAMES.get(k, k), s["n"], s["w"], s["n"] - s["w"], round(s["w"] / s["n"], 4) if s["n"] else "",
                       money(s["p"]), round(s["p"] / s["cost"], 4) if s["cost"] else "", money(s["open"])])
     write(data, "info_strategies.csv", ["Strategy", "Trades closed", "Won", "Lost", "Win rate", "Profit ($)",
-                                        "Return per trade $", "Open now ($)"], srows)
+                                        "Return on money used", "Open now ($)"], srows)
 
     by_day = {}
     for r in equity:

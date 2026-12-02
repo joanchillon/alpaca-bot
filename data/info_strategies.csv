@@ -1,6 +1,6 @@
-Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return per trade $,Open now ($)
+Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return on money used,Open now ($)
 Day trading,0,0,0,,0.0,,0.0
 Daily dips,0,0,0,,0.0,,0.0
 Swing,0,0,0,,0.0,,0.0
-Crypto,6,0,6,0.0,-97.57,-0.01,0.0
+Crypto,2,0,2,0.0,-97.57,-0.01,0.0
 Options wheel,0,0,0,,0.0,,0.0
