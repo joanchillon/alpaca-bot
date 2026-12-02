@@ -274,7 +274,14 @@ def main(now=None):
             for p in pos:
                 w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
                             p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
-        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]))
+        server_seen = ""
+        try:
+            for w in ctx.api.watchlists():
+                if w["name"].startswith("server "):
+                    server_seen = w["name"][len("server "):].replace(" UTC", "")
+        except Exception:
+            pass
+        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen)
     except Exception as e:
         errors.append(f"sheet files: {e}")
 

@@ -163,6 +163,12 @@ class FakeApi:
     def clock(self):
         return {"is_open": self.is_open}
 
+    def watchlists(self):
+        return [{"id": "w", "name": "server 2026-12-02 06:10 UTC"}]
+
+    def get_order(self, oid):
+        return {"client_order_id": "daily-SPY-1"}
+
     def positions(self):
         return self.pos
 

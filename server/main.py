@@ -38,8 +38,15 @@ def main():
     threading.Thread(target=keep_busy, daemon=True).start()
     trader = DayTrader()
     started = datetime.now(ET)
+    last_beat = 0
     while True:
         now = datetime.now(ET)
+        if time.time() - last_beat > 600:
+            try:
+                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC")
+                last_beat = time.time()
+            except Exception as e:
+                log(f"heartbeat failed: {e}")
         if now.hour == 2 and (now - started).total_seconds() > 3 * 3600:
             log("nightly restart to pick up new code")
             return 0

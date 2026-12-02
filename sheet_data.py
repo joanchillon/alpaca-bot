@@ -115,7 +115,7 @@ def money(x):
     return round(x, 2)
 
 
-def main(data="data", now=None, start_equity=100000.0):
+def main(data="data", now=None, start_equity=100000.0, server_seen=""):
     now = now or datetime.utcnow()
     fills = read(data, "fills.csv")
     positions = read(data, "positions.csv")
@@ -148,6 +148,7 @@ def main(data="data", now=None, start_equity=100000.0):
         ["Win rate", round(won / len(done), 4) if done else ""],
         ["Open positions", len(opened)],
         ["Updated (UTC)", now.strftime("%Y-%m-%d %H:%M")],
+        ["Day trading server last seen (UTC)", server_seen or "not yet"],
     ])
 
     per = defaultdict(lambda: {"n": 0, "w": 0, "p": 0.0, "cost": 0.0, "open": 0.0})

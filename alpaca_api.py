@@ -79,6 +79,16 @@ class Alpaca:
     def get_order(self, order_id):
         return self._req("GET", f"{self.base}/v2/orders/{order_id}")
 
+    def watchlists(self):
+        return self._req("GET", f"{self.base}/v2/watchlists")
+
+    def heartbeat(self, name):
+        """Store a short status in a watchlist name (the only free-text slot the account has)."""
+        for w in self.watchlists():
+            if w["name"].startswith("server "):
+                return self._req("PUT", f"{self.base}/v2/watchlists/{w['id']}", json={"name": name, "symbols": []})
+        return self._req("POST", f"{self.base}/v2/watchlists", json={"name": name, "symbols": []})
+
     def submit_order(self, **order):
         return self._req("POST", f"{self.base}/v2/orders", json=order)
 
