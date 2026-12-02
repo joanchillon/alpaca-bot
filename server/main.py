@@ -7,6 +7,7 @@ Entry point on the Oracle server (run by systemd, restarted automatically).
 """
 
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -33,6 +34,18 @@ def keep_busy():
         time.sleep(3300)
 
 
+def code_changed():
+    """True when GitHub has newer code than what's running (systemd restarts us and pulls it)."""
+    try:
+        root = os.path.dirname(HERE)
+        local = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
+        remote = subprocess.run(["git", "-C", root, "ls-remote", "origin", "HEAD"], capture_output=True, text=True,
+                                timeout=30).stdout.split()
+        return bool(local and remote and remote[0] != local)
+    except Exception:
+        return False
+
+
 def main():
     log("server started")
     threading.Thread(target=keep_busy, daemon=True).start()
@@ -42,6 +55,10 @@ def main():
     while True:
         now = datetime.now(ET)
         if time.time() - last_beat > 600:
+            if not trader.placed or trader.flat:       # never restart in the middle of a trading day
+                if code_changed():
+                    log("new code on GitHub, restarting to load it")
+                    return 0
             try:
                 trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC")
                 last_beat = time.time()
