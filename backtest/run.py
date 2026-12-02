@@ -75,6 +75,8 @@ def main():
         need_daily |= set(U.ETFS) | set(U.LARGE)
     if "swing" in req:
         need_daily |= set(U.LARGE)
+    if "intraday" in req:
+        need_daily |= {"SPY", "QQQ"} | set(U.LARGE)
     if "orb" in req or "orb1m" in req:
         need_daily |= set(U.ORB)
     if "wheel" in req:
@@ -103,12 +105,16 @@ def main():
             t.to_csv(os.path.join(OUT, f"trades_{strategy}_{variant}.csv"), index=False, float_format="%.5g")
         return m
 
-    for strategy in ("daily", "swing", "orb", "orb1m", "crypto", "wheel"):
+    for strategy in ("daily", "swing", "orb", "orb1m", "intraday", "crypto", "wheel"):
         if strategy not in req:
             continue
         print(f"{strategy}...", flush=True)
         results, dailies = {}, {}
         try:
+            if strategy == "intraday":
+                etf5 = D.intraday(["SPY", "QQQ"])
+                need_eod = any(v.get("kind") == "eod_reversal" for v in req[strategy].values())
+                large5 = D.intraday(U.LARGE) if need_eod else {}
             if strategy == "orb1m":
                 intraday = D.intraday(U.ORB)
                 prep = E.orb_prepare(intraday, daily)
@@ -141,6 +147,14 @@ def main():
                     else:
                         sub = prep
                     r, t = E.orb(sub, spy, pp)
+                elif strategy == "intraday":
+                    sym = p.get("symbol", "SPY")
+                    if p["kind"] == "noise":
+                        r, t = E.noise_momentum(etf5[sym], daily[sym], p)
+                    elif p["kind"] == "last_half":
+                        r, t = E.last_half_hour(etf5[sym], daily[sym], p)
+                    elif p["kind"] == "eod_reversal":
+                        r, t = E.eod_reversal(large5, daily, spy, p)
                 elif strategy == "orb1m":
                     cand = E.orb_candidates(prep, p)
                     r, t = E.orb_1min(cand, minutes, spy, p)

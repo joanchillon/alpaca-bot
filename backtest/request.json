@@ -1,14 +1,19 @@
 {
-  "round": 3,
-  "orb1m": {
-    "top10_worstcase":        {"top_n": 10, "stop": 0.1, "delay": 0, "entry_bar": "low", "keep_trades": true},
-    "top10_bestcase":         {"top_n": 10, "stop": 0.1, "delay": 0, "entry_bar": "close"},
-    "top10_late5":            {"top_n": 10, "stop": 0.1, "delay": 5, "entry_bar": "low", "keep_trades": true},
-    "top10_late10":           {"top_n": 10, "stop": 0.1, "delay": 10, "entry_bar": "low"},
-    "top10_stop05":           {"top_n": 10, "stop": 0.05, "delay": 0, "entry_bar": "low"},
-    "top10_stop20":           {"top_n": 10, "stop": 0.2, "delay": 0, "entry_bar": "low"},
-    "top10_late5_slip10bp":   {"top_n": 10, "stop": 0.1, "delay": 5, "entry_bar": "low", "slip": 0.001},
-    "top5_worstcase":         {"top_n": 5, "stop": 0.1, "delay": 0, "entry_bar": "low"},
-    "top20_worstcase":        {"top_n": 20, "stop": 0.1, "delay": 0, "entry_bar": "low"}
+  "round": 4,
+  "intraday": {
+    "noise_spy_long":          {"kind": "noise", "symbol": "SPY", "keep_trades": true},
+    "noise_spy_longshort":     {"kind": "noise", "symbol": "SPY", "short": true, "keep_trades": true},
+    "noise_spy_long_vol3":     {"kind": "noise", "symbol": "SPY", "vol": 0.03},
+    "noise_spy_long_stopbar":  {"kind": "noise", "symbol": "SPY", "stop_every_bar": true},
+    "noise_spy_long_band12":   {"kind": "noise", "symbol": "SPY", "band": 1.2},
+    "noise_spy_long_slip5bp":  {"kind": "noise", "symbol": "SPY", "slip": 0.0005},
+    "noise_qqq_long":          {"kind": "noise", "symbol": "QQQ", "keep_trades": true},
+    "noise_qqq_longshort":     {"kind": "noise", "symbol": "QQQ", "short": true},
+    "lasthalf_spy":            {"kind": "last_half", "symbol": "SPY", "keep_trades": true},
+    "lasthalf_spy_longshort":  {"kind": "last_half", "symbol": "SPY", "short": true},
+    "lasthalf_spy_r12":        {"kind": "last_half", "symbol": "SPY", "use_r12": true},
+    "lasthalf_qqq":            {"kind": "last_half", "symbol": "QQQ"},
+    "eod_reversal_10":         {"kind": "eod_reversal", "top_n": 10, "keep_trades": true},
+    "eod_reversal_5_drop2":    {"kind": "eod_reversal", "top_n": 5, "min_drop": 0.02}
   }
 }

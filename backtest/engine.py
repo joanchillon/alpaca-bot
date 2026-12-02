@@ -609,3 +609,125 @@ def orb_1min(cand, minutes, spy, p):
     t["weight"] = np.minimum(p.get("risk", 0.01) / t["stop_pct"], 1.0 / p["top_n"])
     t["contrib"] = t["weight"] * t["ret"]
     return t.groupby("date")["contrib"].sum().reindex(dates).fillna(0.0), t
+
+
+# =========================================================================== more intraday strategies (5 min bars)
+
+def _session(df5):
+    days, m = _day_matrix(df5)
+    return days, m
+
+
+def noise_momentum(df5, daily, p):
+    """
+    Zarattini, Aziz & Barbon (2024) SPY intraday momentum, on 5 minute bars.
+    Noise area at each time of day = average absolute move from the open over the last 14 days.
+    At every :00 and :30 from 10:00, go long if price is above the upper bound (short via an
+    inverse fund if p['short']), exit when price falls back under max(upper bound, VWAP), flat
+    at the close. Position size targets p['vol'] daily volatility, capped at 1x (no leverage).
+    """
+    days, m = _session(df5)
+    o, h, l, c, v = (m[k] for k in "ohlcv")
+    n = len(days)
+    open_ = o[:, 0]
+    move = np.abs(c / open_[:, None] - 1)
+    sigma = pd.DataFrame(move).rolling(p.get("lookback", 14)).mean().shift().to_numpy()
+    prev_c = daily["c"].shift().reindex(days).to_numpy()
+    dret = daily["c"].pct_change()
+    dvol = dret.rolling(14).std().shift().reindex(days).to_numpy()
+    upper = np.maximum(open_, prev_c)[:, None] * (1 + p.get("band", 1.0) * sigma)
+    lower = np.minimum(open_, prev_c)[:, None] * (1 - p.get("band", 1.0) * sigma)
+    tp = (h + l + c) / 3
+    vwap = np.nancumsum(tp * v, axis=1) / np.nancumsum(v, axis=1)
+    checks = set(range(6, 78, 6)) if p.get("every", 30) == 30 else set(range(6, 78))   # 10:00, 10:30 ...
+    last = 77
+    slip = p.get("slip", 0.0002)
+    rets, trades = np.zeros(n), []
+    for d in range(n):
+        if np.isnan(sigma[d]).all() or np.isnan(prev_c[d]) or np.isnan(dvol[d]) or dvol[d] <= 0:
+            continue
+        size = min(p.get("vol", 0.02) / dvol[d], p.get("max_size", 1.0))
+        pos, entry, eb, pnl = 0, 0.0, 0, 0.0
+        for j in range(6, last + 1):
+            px = c[d, j]
+            if np.isnan(px):
+                continue
+            if pos == 1 and (px < max(upper[d, j], vwap[d, j]) and (j in checks or p.get("stop_every_bar"))):
+                r = px * (1 - slip) / (entry * (1 + slip)) - 1
+                pnl += size * r
+                trades.append({"date": days[d], "side": "long", "entry_bar": eb, "exit_bar": j, "ret": r})
+                pos = 0
+            elif pos == -1 and (px > min(lower[d, j], vwap[d, j]) and (j in checks or p.get("stop_every_bar"))):
+                r = entry * (1 - slip) / (px * (1 + slip)) - 1
+                pnl += size * r
+                trades.append({"date": days[d], "side": "short", "entry_bar": eb, "exit_bar": j, "ret": r})
+                pos = 0
+            if pos == 0 and j in checks and j < last - 1:
+                if px > upper[d, j]:
+                    pos, entry, eb = 1, px, j
+                elif p.get("short") and px < lower[d, j]:
+                    pos, entry, eb = -1, px, j
+        if pos != 0:
+            px = c[d, last] if not np.isnan(c[d, last]) else c[d, ~np.isnan(c[d])][-1]
+            r = (px * (1 - slip) / (entry * (1 + slip)) - 1) if pos == 1 else (entry * (1 - slip) / (px * (1 + slip)) - 1)
+            pnl += size * r
+            trades.append({"date": days[d], "side": "long" if pos == 1 else "short", "entry_bar": eb, "exit_bar": last, "ret": r})
+        rets[d] = pnl
+    return pd.Series(rets, index=days), pd.DataFrame(trades)
+
+
+def last_half_hour(df5, daily, p):
+    """
+    Gao, Han, Li & Zhou (2018): if the return from yesterday's close to 10:00 is positive,
+    buy at 15:30 and sell at the close (short via inverse fund if p['short'] and negative).
+    """
+    days, m = _session(df5)
+    c = m["c"]
+    prev_c = daily["c"].shift().reindex(days).to_numpy()
+    first = c[:, 5] / prev_c - 1                 # 10:00 bar close
+    r12 = c[:, 71] / c[:, 65] - 1                # 15:00 to 15:30
+    entry, exit_ = c[:, 71], c[:, 77]            # 15:30 close, 16:00 close
+    slip = p.get("slip", 0.0002)
+    rets, trades = np.zeros(len(days)), []
+    for d in range(len(days)):
+        if np.isnan(first[d]) or np.isnan(entry[d]) or np.isnan(exit_[d]):
+            continue
+        sig = first[d] + (r12[d] if p.get("use_r12") else 0)
+        if abs(first[d]) < p.get("min_move", 0):
+            continue
+        if sig > 0:
+            r = exit_[d] * (1 - slip) / (entry[d] * (1 + slip)) - 1
+            side = "long"
+        elif p.get("short") and sig < 0:
+            r = entry[d] * (1 - slip) / (exit_[d] * (1 + slip)) - 1
+            side = "short"
+        else:
+            continue
+        rets[d] = r
+        trades.append({"date": days[d], "side": side, "first": first[d], "ret": r})
+    return pd.Series(rets, index=days), pd.DataFrame(trades)
+
+
+def eod_reversal(intraday, daily, spy, p):
+    """
+    End of day reversal: at 15:30 buy the N large stocks that fell the most since the open,
+    sell at the close. Long only.
+    """
+    rows = []
+    for s, df5 in intraday.items():
+        days, m = _session(df5)
+        c, o = m["c"], m["o"]
+        r_day = c[:, 71] / o[:, 0] - 1
+        r_last = c[:, 77] / c[:, 71] - 1
+        for d in range(len(days)):
+            if not np.isnan(r_day[d]) and not np.isnan(r_last[d]) and c[d, 71] > 5:
+                rows.append((days[d], s, r_day[d], r_last[d]))
+    df = pd.DataFrame(rows, columns=["date", "symbol", "r_day", "r_last"])
+    if p.get("min_drop"):
+        df = df[df["r_day"] < -p["min_drop"]]
+    pick = df.sort_values(["date", "r_day"]).groupby("date").head(p["top_n"])
+    slip = p.get("slip", 0.0003)
+    pick = pick.assign(ret=(1 + pick["r_last"]) * (1 - slip) / (1 + slip) - 1)
+    r = pick.groupby("date")["ret"].mean() * (pick.groupby("date").size() / p["top_n"])
+    dates = spy.index[spy.index >= df["date"].min()]
+    return r.reindex(dates).fillna(0.0), pick
