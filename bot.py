@@ -32,6 +32,7 @@ for _name, _syms in (("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE
 SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
 SHARED.update({s: "day" for s in S.DAY_UNIVERSE if s not in SHARED})
 OWNED = {}
+DAY_SYMS = set()          # symbols with live orders from the server's day trader ("day-" order ids)
 
 
 def norm(symbol):
@@ -42,6 +43,8 @@ def owner_of(symbol, asset_class=""):
     if asset_class == "us_option" or len(symbol) > 15 and symbol[-9] in "CP" and symbol[-8:].isdigit():
         return "options"
     s = norm(symbol)
+    if s in DAY_SYMS:
+        return "day"
     return OWNER.get(s) or OWNED.get(s) or SHARED.get(s, "manual")
 
 
@@ -68,6 +71,8 @@ class Ctx:
         self.market_open = bool(api.clock()["is_open"])
         self.positions = {norm(p["symbol"]): p for p in api.positions()}
         self.orders = api.open_orders()
+        DAY_SYMS.clear()
+        DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
         self.spent = defaultdict(float)
         self.cache = {}
         self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
@@ -197,7 +202,14 @@ def record_fills(api, state):
             continue
         qty, price = float(f["qty"]), float(f["price"])
         mult = 100 if owner_of(f["symbol"]) == "options" and len(norm(f["symbol"])) > 15 else 1
-        rows.append([f["transaction_time"][:19].replace("T", " "), owner_of(f["symbol"]), f["symbol"], f["side"],
+        who = owner_of(f["symbol"])
+        if who not in ("crypto", "options") and f.get("order_id"):
+            try:                       # the order id says which strategy placed it ("day-", "daily-", ...)
+                cid = str(api.get_order(f["order_id"]).get("client_order_id", ""))
+                who = cid.split("-")[0] if cid.split("-")[0] in S.ALLOC else who
+            except Exception:
+                pass
+        rows.append([f["transaction_time"][:19].replace("T", " "), who, f["symbol"], f["side"],
                      qty, price, round(qty * price * mult, 2), f.get("order_id", "")])
     if fills:
         state["last_fill_time"] = fills[-1]["transaction_time"]

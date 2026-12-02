@@ -1,0 +1,55 @@
+"""
+Entry point on the Oracle server (run by systemd, restarted automatically).
+
+- runs the day trader all day, every day
+- keeps the machine busy for a few minutes each hour so Oracle doesn't mark it idle
+- exits once a night so systemd restarts it and picks up new code from GitHub
+"""
+
+import os
+import sys
+import threading
+import time
+import traceback
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+
+from daytrader import DayTrader, log  # noqa: E402
+
+ET = ZoneInfo("America/New_York")
+
+
+def keep_busy():
+    """About 5 minutes of CPU work every hour (Oracle reclaims Always Free machines that look idle)."""
+    while True:
+        end = time.time() + 300
+        x = 0
+        while time.time() < end:
+            x = (x * 1103515245 + 12345) % 2147483648
+        time.sleep(3300)
+
+
+def main():
+    log("server started")
+    threading.Thread(target=keep_busy, daemon=True).start()
+    trader = DayTrader()
+    started = datetime.now(ET)
+    while True:
+        now = datetime.now(ET)
+        if now.hour == 2 and (now - started).total_seconds() > 3 * 3600:
+            log("nightly restart to pick up new code")
+            return 0
+        try:
+            wait = trader.step()
+        except Exception:
+            traceback.print_exc()
+            wait = 30
+        time.sleep(wait)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

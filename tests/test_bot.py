@@ -232,8 +232,8 @@ def test_full_run_entries():
     now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)   # day trading window
     fake, files = _run(now, alloc={"day": 0.2})
     assert fake.config == {"max_margin_multiplier": "1", "no_shorting": True}
-    day = [o for o in fake.submitted if o["client_order_id"].startswith("day-")]
-    assert len(day) == S.DAY_MAX_POSITIONS and all(o["order_class"] == "bracket" for o in day)
+    # day trading lives on the server now; the 5 minute bot never places day trades
+    assert not [o for o in fake.submitted if o["client_order_id"].startswith("day-")]
     crypto = [o for o in fake.submitted if o["client_order_id"].startswith("crypto-")]
     assert len(crypto) == 3 and all(float(o["notional"]) <= 100000 * S.ALLOC["crypto"] / 3 + 0.01 for o in crypto)
     assert {"orders.csv", "fills.csv", "equity.csv", "state.json"} <= set(files)
@@ -244,7 +244,7 @@ def test_full_run_end_of_day():
     held = [{"symbol": "AAPL", "qty": "10", "avg_entry_price": "220", "market_value": "2230", "asset_class": "us_equity",
              "current_price": "223"}]
     fake, _ = _run(now, positions=held, state={"owned": {"AAPL": "day"}}, alloc={"day": 0.2})
-    assert "AAPL" in fake.closed                                  # day trade flattened
+    assert "AAPL" not in fake.closed                              # the server closes its own day trades
     daily = [o for o in fake.submitted if o["client_order_id"].startswith("daily-")]
     assert 0 < len(daily) <= S.DAILY_MAX_POSITIONS
     cost = sum(int(o["qty"]) * 218 for o in daily)

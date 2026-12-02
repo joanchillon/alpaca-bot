@@ -386,4 +386,5 @@ def wheel(ctx):
     ctx.mark_done("options")
 
 
-ALL = [("day", day_trade), ("daily", daily), ("swing", swing), ("crypto", crypto), ("options", wheel)]
+# day trading runs on the always-on server (server/daytrader.py); the old 5 minute version is kept but unused
+ALL = [("daily", daily), ("swing", swing), ("crypto", crypto), ("options", wheel)]

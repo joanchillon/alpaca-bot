@@ -7,11 +7,12 @@ strategy owns a position. A symbol must not appear in two lists.
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
 ALLOC = {
-    "day": 0.0,          # off: no day trading rule survived 1 minute tests with a 5 minute bot (Dec 2026)
-    "daily": 0.30,
-    "swing": 0.35,
-    "crypto": 0.15,
-    "options": 0.20,
+    "day": 0.15,         # runs on the Oracle server (server/daytrader.py), not in the 5 minute GitHub bot.
+                         # Unproven: 1 minute backtest ranged -15% to +5% a year; this is a paper experiment
+    "daily": 0.25,
+    "swing": 0.30,
+    "crypto": 0.12,
+    "options": 0.18,
 }
 
 # No leverage: the bot sets the account to 1x margin (cash only) and no shorting.
