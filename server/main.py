@@ -35,6 +35,14 @@ def keep_busy():
         time.sleep(3300)
 
 
+def version():
+    try:
+        return subprocess.run(["git", "-C", os.path.dirname(HERE), "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True, timeout=30).stdout.strip()
+    except Exception:
+        return "?"
+
+
 def code_changed():
     """True when GitHub has newer code than what's running (systemd restarts us and pulls it)."""
     try:
@@ -62,7 +70,7 @@ def main():
                     log("new code on GitHub, restarting to load it")
                     return 0
             try:
-                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC")
+                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC v{version()}")
                 last_beat = time.time()
             except Exception as e:
                 log(f"heartbeat failed: {e}")
