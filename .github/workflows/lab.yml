@@ -2,6 +2,9 @@ name: Lab
 
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        default: lab.py
 
 permissions:
   contents: write
@@ -30,7 +33,7 @@ jobs:
         env:
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python backtest/lab.py
+        run: python backtest/${{ inputs.script }}
       - name: Save market data cache
         if: always()
         uses: actions/cache/save@v4
