@@ -72,8 +72,9 @@ def pick_filter(spread, min_gap=0.004):
 
 
 def stock_features(daily, syms, spy, member):
-    c = pd.DataFrame({s: daily[s]["c"] for s in syms}).reindex(spy.index)
-    v = pd.DataFrame({s: daily[s]["v"] for s in syms}).reindex(spy.index)
+    col = lambda s, k: daily[s][k][~daily[s].index.duplicated()].reindex(spy.index).astype(float)
+    c = pd.DataFrame({s: col(s, "c") for s in syms})
+    v = pd.DataFrame({s: col(s, "v") for s in syms}).replace(0, np.nan)
     sc = spy["c"]
     r1 = sc.pct_change()
     v20 = r1.rolling(20).std()
