@@ -1,5 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-03T14:35:07,d9508b05,CMCSA,sell,stop,40,,24.88,day,new
 2026-12-03T14:35:07,6a7038a7,NET,sell,stop,2,,375.64,day,new
 2026-12-03T14:35:07,c2ef5308,LIN,sell,stop,1,,521.4,day,new
 2026-12-03T14:35:07,79de2b40,TXN,sell,stop,3,,286.51,day,new
-2026-12-03T14:35:07,day,CMCSA,buy,stop,40,,24.95,day,new
