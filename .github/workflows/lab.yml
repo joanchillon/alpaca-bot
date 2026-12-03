@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q requests pandas numpy
+      - run: pip install -q requests pandas numpy tabulate
       - name: Restore market data cache
         uses: actions/cache/restore@v4
         with:

@@ -87,6 +87,8 @@ def daily_portfolio(data, spy, p):
                 cond &= c < f["sma5"]
             if p.get("spy_filter"):
                 cond &= spy_ok
+            if p.get("member") is not None:          # point in time index membership (no survivorship)
+                cond &= p["member"][s].reindex(dates).fillna(False).astype(bool) if s in p["member"] else False
             f["entry"] = cond
             f["score"] = f["rsi"]                      # lowest RSI first
         elif kind == "breakout":
@@ -98,15 +100,35 @@ def daily_portfolio(data, spy, p):
                 cond &= c.rolling(50).mean() > f["sma200"]
             if p.get("spy_filter"):
                 cond &= spy_ok
+            if p.get("member") is not None:
+                cond &= p["member"][s].reindex(dates).fillna(False).astype(bool) if s in p["member"] else False
             f["entry"] = cond
             f["score"] = -(c / c.shift(63) - 1)        # strongest 3 month momentum first
         elif kind == "momentum":
             f["mom"] = c.shift(21) / c.shift(252) - 1   # 12 month return skipping the last month
             f["above"] = c > c.rolling(100).mean()
+        f["gone"] = pd.Series(dates > df["c"].last_valid_index(), index=dates) if df["c"].notna().any() else True
         feats[s] = f
 
     syms = list(feats)
     C = pd.DataFrame({s: feats[s]["c"] for s in syms})
+    # fast row access: one array per feature (days x symbols) instead of slow DataFrame.iloc per symbol per day
+    jidx = {s: j for j, s in enumerate(syms)}
+    keys = set().union(*(feats[s].columns for s in syms)) if syms else set()
+    A = {k: np.column_stack([feats[s][k].to_numpy(dtype=float) if k in feats[s] else np.full(len(dates), np.nan)
+                             for s in syms]) for k in keys}
+
+    class _Row:
+        __slots__ = ("i", "j")
+
+        def __init__(self, i, j):
+            self.i, self.j = i, j
+
+        def __getitem__(self, k):
+            v = A[k][self.i, self.j]
+            return False if k in ("ok", "entry", "gone", "above") and v != v else v
+
+    row = lambda i, s: _Row(i, jidx[s])
     equity = 1.0
     cash = 1.0
     pos = {}   # sym -> dict(shares, entry, date, peak, i)
@@ -118,8 +140,14 @@ def daily_portfolio(data, spy, p):
         # ------- exits
         if kind != "momentum":
             for s in list(pos):
-                f = feats[s].iloc[i]
+                f = row(i, s)
                 if not f["ok"]:
+                    if f["gone"]:                      # delisted or bought out: out at the last price
+                        ps = pos[s]
+                        cash += ps["shares"] * ps["last"] * (1 - slip)
+                        trades.append({**ps["rec"], "exit_date": d, "exit": ps["last"], "why": "delisted",
+                                       "days": i - ps["i"], "ret": ps["last"] * (1 - slip) / (ps["entry"] * (1 + slip)) - 1})
+                        del pos[s]
                     continue
                 ps = pos[s]
                 c = f["c"]
@@ -152,13 +180,13 @@ def daily_portfolio(data, spy, p):
                 ranked = []
                 if spy_ok.iloc[i] or not p.get("spy_filter"):
                     for s in syms:
-                        f = feats[s].iloc[i]
+                        f = row(i, s)
                         if f["ok"] and f["above"] and not np.isnan(f["mom"]):
                             ranked.append((f["mom"], s))
                     ranked.sort(reverse=True)
                 keep = {s for _, s in ranked[:slots]}
                 for s in list(pos):
-                    if s not in keep and feats[s].iloc[i]["ok"]:
+                    if s not in keep and row(i, s)["ok"]:
                         ps = pos[s]
                         c = px[s]
                         cash += ps["shares"] * c * (1 - slip)
@@ -174,7 +202,7 @@ def daily_portfolio(data, spy, p):
                     if size <= 0 or np.isnan(c):
                         continue
                     pos[s] = {"shares": size / (c * (1 + slip)), "entry": c, "i": i, "peak": c, "last": c,
-                              "rec": {"date": d, "symbol": s, "entry_px": c, "score": feats[s].iloc[i]["mom"],
+                              "rec": {"date": d, "symbol": s, "entry_px": c, "score": row(i, s)["mom"],
                                       "spy_up": bool(spy_ok.iloc[i])}}
                     cash -= size
         # ------- entries
@@ -183,7 +211,7 @@ def daily_portfolio(data, spy, p):
             for s in syms:
                 if s in pos:
                     continue
-                f = feats[s].iloc[i]
+                f = row(i, s)
                 if f["ok"] and f["entry"]:
                     cands.append((f["score"], s, f))
             cands.sort(key=lambda x: x[0])
