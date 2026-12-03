@@ -368,9 +368,12 @@ def main():
             return None
 
     pit = lambda n: series.get(f"{n} | 100 most traded S&P members at the time")
+    r_sw, _ = E.daily_portfolio(uni_pit, spy, {**SWING, "member": top100, "trend": True, "spy_exit": True})
+    series["Swing live rules | 100 most traded"] = r_sw[r_sw.index >= "2016-01-01"]
     live = {
         "Daily dips (no survivorship)": pit("Daily dips"),
-        "Swing (no survivorship)": pit("Swing"),
+        "Swing (no survivorship)": series["Swing live rules | 100 most traded"],
+        "IBS mean reversion (SPY)": load("daily_lab9.csv", "IBS mean reversion (SPY)"),
         "Calm after the storm": load("daily_lab.csv", "08 calm after the storm"),
         "Overnight weak close (QQQ)": load("daily_lab2.csv", "QQQ weak close < 25%"),
         "QQQ momentum": load("daily_intraday.csv", "noise_qqq_longshort"),
@@ -477,9 +480,9 @@ def main():
 
     # ---------------------------------------------------------------- 6
     md += ["## 6. Everything together (live money shares, rebalanced daily)", ""]
-    shares = {"Daily dips (no survivorship)": 0.17, "Swing (no survivorship)": 0.19, "Calm after the storm": 0.03,
-              "Options wheel (model)": 0.17, "QQQ momentum": 0.15, "Crypto trend + crash buying": 0.10,
-              "Pension month end (long)": 0.12}
+    shares = {"Daily dips (no survivorship)": 0.14, "Swing (no survivorship)": 0.19, "Calm after the storm": 0.03,
+              "Options wheel (model)": 0.10, "QQQ momentum": 0.15, "Crypto trend + crash buying": 0.10,
+              "Pension month end (long)": 0.12, "IBS mean reversion (SPY)": 0.10}
     parts = {k: live[k] for k in shares if live.get(k) is not None}
     df = pd.DataFrame(parts).fillna(0)
     df = df[df.index >= "2016-01-01"]
