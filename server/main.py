@@ -12,7 +12,7 @@ import sys
 import threading
 import time
 import traceback
-from datetime import datetime
+from datetime import datetime, time as dtime
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,7 +69,10 @@ def main():
     while True:
         now = datetime.now(ET)
         if time.time() - last_beat > 600:
-            if not trader.placed or trader.flat:       # never restart in the middle of a trading day
+            # new code is loaded only in quiet hours: never during the trading day or around the close
+            # (closing and opening orders), weekends any time
+            quiet = now.weekday() >= 5 or now.time() < dtime(7, 50) or now.time() > dtime(16, 10)
+            if quiet:
                 if code_changed():
                     log("new code on GitHub, restarting to load it")
                     return 0
