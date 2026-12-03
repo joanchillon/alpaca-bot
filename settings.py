@@ -194,7 +194,7 @@ import os as _os
 if _os.environ.get("BOT_PROFILE") == "day2":
     ALLOC = {k: 0.0 for k in ALLOC}
     # Up to 2x the money (the account's limit). The last four failed the backtests: here only to collect data.
-    ALLOC.update({"day": 0.5, "momo": 0.4, "spym": 0.3, "gap": 0.3, "lunch": 0.25, "pmbo": 0.25})
+    ALLOC.update({"day": 0.5, "momo": 0.4, "spym": 0.3, "gap": 0.3, "lunch": 0.15, "pmbo": 0.15, "trend": 0.2})
     OVERNIGHT_ON = False
     SWEEP_ON = False
     CRISIS_ON = False

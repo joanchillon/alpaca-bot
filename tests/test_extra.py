@@ -84,3 +84,17 @@ def test_pm_breakout(monkeypatch):
     api = Api(open_px=100.0, last=102.0)                 # morning high 101
     at(X.PMBreakout, api, 13, 30)
     assert api.orders and api.orders[0]["symbol"] == "XLK"
+
+
+def test_trend_day(monkeypatch):
+    setup(monkeypatch)
+    monkeypatch.setattr(X.S, "ALLOC", {"trend": 0.2})
+
+    class Up(Api):
+        def stock_bars(self, syms, tf, start, end):
+            t0 = datetime(DAY.year, DAY.month, DAY.day, 9, 30, tzinfo=ET)
+            return {s: [{"t": t0 + timedelta(minutes=5 * i), "o": 100 + i * 0.05, "h": 100.1 + i * 0.05,
+                         "l": 99.9 + i * 0.05, "c": 100 + i * 0.05, "v": 1000} for i in range(42)] for s in syms}
+    api = Up(open_px=100, last=102)
+    at(X.TrendDay, api, 13, 1)
+    assert api.orders and api.orders[0]["symbol"] == "QQQM"

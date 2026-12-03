@@ -170,3 +170,31 @@ class PMBreakout(Base):
                 self.sell(pos, "back to the morning midpoint")
         elif not self.entered and not (lunch and max(b["h"] for b in lunch) > hi) and px > hi:
             self.buy("XLK", f"broke the morning high {hi}")
+
+
+class TrendDay(Base):
+    """Lab 10 'afternoon trend day' (the best new idea, QQQ only, 5.9%/yr, Sharpe 0.68, positive before and after 2023):
+    at 13:00, QQQ up 0.5%+ from the open and above VWAP -> hold QQQM to the close; down 0.5%+ and below VWAP ->
+    hold SQQQ (3x inverse) at a third of the money, which is about the same exposure."""
+    key, symbols = "trend", ("QQQM", "SQQQ")
+    THR = 0.005
+
+    def tick(self, t, pos):
+        if self.entered or pos or not (time(13, 0, 10) <= t < time(13, 5)):
+            return
+        self.entered = True
+        bars = self.today_bars("QQQ", until=time(13, 0))
+        if len(bars) < 40:
+            return
+        vol = sum(b.get("v", 0) for b in bars) or 1
+        vwap = sum((b["h"] + b["l"] + b["c"]) / 3 * b.get("v", 0) for b in bars) / vol
+        p, o = bars[-1]["c"], bars[0]["o"]
+        move = p / o - 1
+        if move > self.THR and p > vwap:
+            self.buy("QQQM", f"QQQ up {move:.2%} and above VWAP at 13:00")
+        elif move < -self.THR and p < vwap:
+            self.scale = 1 / 3
+            self.buy("SQQQ", f"QQQ down {move:.2%} and below VWAP at 13:00 (a third, 3x fund)")
+
+    def money(self):
+        return super().money() * getattr(self, "scale", 1.0)

@@ -23,7 +23,7 @@ from daytrader import DayTrader, log  # noqa: E402
 from momentum import Momentum  # noqa: E402
 from overnight import Overnight  # noqa: E402
 from ibs import IBS  # noqa: E402
-from extra import GapFade, LunchDip, PMBreakout  # noqa: E402
+from extra import GapFade, LunchDip, PMBreakout, TrendDay  # noqa: E402
 import settings as S  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
@@ -69,7 +69,8 @@ def main():
     night = Overnight(api=trader.api, busy=lambda: set(trader.plan))
     ibs = IBS(api=trader.api)
     extras = [("spym", Momentum(api=trader.api, symbol="SPY", inverse="SH", key="spym")),
-              ("gap", GapFade(api=trader.api)), ("lunch", LunchDip(api=trader.api)), ("pmbo", PMBreakout(api=trader.api))]
+              ("gap", GapFade(api=trader.api)), ("lunch", LunchDip(api=trader.api)), ("pmbo", PMBreakout(api=trader.api)),
+              ("trend", TrendDay(api=trader.api))]
     extras = [(n, p) for n, p in extras if S.ALLOC.get(n, 0) > 0]      # only in the day trading account
     started = datetime.now(ET)
     last_beat = 0
