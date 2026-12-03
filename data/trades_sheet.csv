@@ -1,6 +1,12 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,288.66,0.2,0.0002
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,53376.27,122.64,0.0376
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,53376.27,-1.4,-0.114
+2026-12-03 14:37,Day trading (stocks in play),PANW,PANW shares,2.0,462.015,924.03,Open,,465.5,6.97,0.0075
+2026-12-03 14:37,Day trading (stocks in play),CRWD,CRWD shares,3.0,270.9967,812.99,Open,,272.0,3.01,0.0037
+2026-12-03 14:36,Day trading (stocks in play),HOOD,HOOD shares,14.0,71.0479,994.67,Open,,71.22,2.41,0.0024
+2026-12-03 14:36,Day trading (stocks in play),ACN,ACN shares,4.0,232.98,931.92,Open,,232.57,-1.64,-0.0018
+2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,523.13,0.77,0.0015
+2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,288.57,-0.07,-0.0001
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,53490.259,129.87,0.0398
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,53490.259,-1.37,-0.1121
+2026-12-03 14:38,Day trading (stocks in play),CRM,CRM shares,5.0,172.86,864.3,Lost,2026-12-03 14:39,171.5,-6.8,-0.0079
 2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.081192,60242.84,4891.26,Lost,2026-12-01 23:25,59510.603,-59.45,-0.0122
 2026-12-01 22:09,Crypto,SOLUSD,Solana,66.974657,73.0199,4890.48,Lost,2026-12-01 23:25,72.4507,-38.12,-0.0078

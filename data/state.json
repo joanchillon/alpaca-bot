@@ -12,9 +12,9 @@
  },
  "last_equity_hour": "2026-12-03 14",
  "last_fill_ids": [
-  "20261203093535841::1b0fd9a8-3a46-4381-9da7-ac09691d193a"
+  "20261203093911063::b2b234eb-a78d-4110-8a6c-a7912cf2d51b"
  ],
- "last_fill_time": "2026-12-03T14:35:35.841442Z",
+ "last_fill_time": "2026-12-03T14:39:11.063902Z",
  "last_options": "2026-12-02",
  "owned": {
   "BTCUSD": "crypto"
