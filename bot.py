@@ -218,10 +218,16 @@ def record_fills(api, state):
         qty, price = float(f["qty"]), float(f["price"])
         mult = 100 if owner_of(f["symbol"]) == "options" and len(norm(f["symbol"])) > 15 else 1
         who = owner_of(f["symbol"])
+        sym = norm(f["symbol"])
         if who not in ("crypto", "options", "momo", "calm", "overnight") and f.get("order_id"):
             try:                       # the order id says which strategy placed it ("day-", "daily-", ...)
                 cid = str(api.get_order(f["order_id"]).get("client_order_id", ""))
-                who = cid.split("-")[0] if cid.split("-")[0] in S.ALLOC else who
+                if cid.split("-")[0] in S.ALLOC:
+                    who = cid.split("-")[0]
+                    if f["side"] == "buy":
+                        OWNED[sym] = who           # remember the buyer: stop losses and closes have no prefix
+                elif sym in OWNED:
+                    who = OWNED[sym]               # a stop loss leg or a close: credit the buyer
             except Exception:
                 pass
         rows.append([f["transaction_time"][:19].replace("T", " "), who, f["symbol"], f["side"],
@@ -250,6 +256,10 @@ def main(now=None):
 
     OWNED.clear()
     OWNED.update(state.get("owned", {}))
+    try:                                         # first, so sells are credited to whoever bought
+        record_fills(api, state)
+    except Exception as e:
+        errors.append(f"fills: {e}")
     ctx = Ctx(api, now, state, paused)
     for sym in list(OWNED):                      # forget positions that are gone (stopped out, sold elsewhere)
         if sym not in ctx.positions and not ctx.has_open_order(sym):
@@ -264,11 +274,6 @@ def main(now=None):
         except Exception as e:
             traceback.print_exc()
             errors.append(f"{name}: {e}")
-
-    try:
-        record_fills(api, state)
-    except Exception as e:
-        errors.append(f"fills: {e}")
 
     append_csv("orders.csv", ORDER_HEADER, ctx.log)
     hour = now.strftime("%Y-%m-%d %H")

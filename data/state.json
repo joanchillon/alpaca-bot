@@ -17,7 +17,11 @@
  "last_fill_time": "2026-12-03T16:40:49.637725Z",
  "last_options": "2026-12-03",
  "owned": {
-  "BTCUSD": "crypto"
+  "BTCUSD": "crypto",
+  "LIN": "day",
+  "TXN": "day",
+  "NET": "day",
+  "CMCSA": "day"
  },
  "start_equity": 100000.0,
  "wheel_reprice": {
