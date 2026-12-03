@@ -21,7 +21,7 @@ import settings as S
 TEST_START = "2026-12-02"
 # half of each strategy's backtest worst drop, as a share of its money
 LOSS_LIMIT = {"daily": 0.06, "swing": 0.10, "calm": 0.10, "crypto": 0.20, "options": 0.12,
-              "momo": 0.06, "overnight": 0.08, "day": 0.05}
+              "momo": 0.06, "overnight": 0.08, "day": 0.05, "ibs": 0.13}
 SERVER_SILENT_MIN = 30
 
 

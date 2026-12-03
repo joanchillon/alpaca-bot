@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from daytrader import DayTrader, log  # noqa: E402
 from momentum import Momentum  # noqa: E402
 from overnight import Overnight  # noqa: E402
+from ibs import IBS  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 
@@ -63,6 +64,7 @@ def main():
     trader = DayTrader()
     momo = Momentum(api=trader.api)
     night = Overnight(api=trader.api, busy=lambda: set(trader.plan))
+    ibs = IBS(api=trader.api)
     started = datetime.now(ET)
     last_beat = 0
     failed = {}                                   # part name -> last time it raised an error
@@ -87,7 +89,7 @@ def main():
             log("nightly restart to pick up new code")
             return 0
         waits = []
-        for name, part in (("day", trader), ("momo", momo), ("overnight", night)):
+        for name, part in (("day", trader), ("momo", momo), ("overnight", night), ("ibs", ibs)):
             try:
                 waits.append(part.step())
             except Exception:

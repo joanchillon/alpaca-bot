@@ -31,7 +31,7 @@ DATA = os.environ.get("BOT_DATA_DIR", "data")
 OWNER = {}
 for _name, _syms in (("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE), ("momo", ["QQQ", "PSQ"]),
                      ("calm", [S.CALM_SYMBOL]), ("overnight", list(S.OVERNIGHT_SYMBOLS)),
-                     ("sweep", [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS))):
+                     ("sweep", [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS)), ("ibs", [S.IBS_BUY])):
     for _s in _syms:
         OWNER[_s.replace("/", "")] = _name
 SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
@@ -258,7 +258,7 @@ def record_fills(api, state):
         mult = 100 if owner_of(f["symbol"]) == "options" and len(norm(f["symbol"])) > 15 else 1
         who = owner_of(f["symbol"])
         sym = norm(f["symbol"])
-        if who not in ("crypto", "options", "momo", "calm", "overnight") and f.get("order_id"):
+        if who not in ("crypto", "options", "momo", "calm", "overnight", "ibs", "sweep") and f.get("order_id"):
             try:                       # the order id says which strategy placed it ("day-", "daily-", ...)
                 cid = str(api.get_order(f["order_id"]).get("client_order_id", ""))
                 if cid.split("-")[0] in S.ALLOC:

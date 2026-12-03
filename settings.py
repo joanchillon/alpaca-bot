@@ -11,11 +11,12 @@ ALLOC = {
                          # Unproven: 1 minute backtest ranged -15% to +5% a year; a paper experiment
     "momo": 0.15,        # QQQ intraday momentum, on the Oracle server (server/momentum.py).
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
-    "daily": 0.17,
+    "daily": 0.14,
     "swing": 0.19,
     "crypto": 0.10,
-    "options": 0.17,
+    "options": 0.10,
     "calm": 0.12,        # SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
+    "ibs": 0.10,         # IBS mean reversion on the S&P 500 (server/ibs.py), lab 9 (Dec 3)
     "overnight": 0.0,    # QQQM/IWM overnight after a weak close: borrows the day trading money,
                          # which is idle every night (server/overnight.py). No money of its own.
 }
@@ -140,7 +141,7 @@ CALM_SHARE = 0.03
 # It is sold back whenever a strategy needs the money. Moves only when the gap is over 3% of the account.
 SWEEP_ON = True
 SWEEP_SYMBOL = "SGOV"
-SWEEP_KEEP_FOR = ("day", "momo", "crypto", "options")
+SWEEP_KEEP_FOR = ("day", "momo", "crypto", "options", "ibs")
 SWEEP_BUFFER = 0.03
 SWEEP_STEP = 0.03
 SWEEP_WINDOW = ((15, 52), (15, 58))
@@ -152,6 +153,14 @@ CRISIS_ON = True
 CRISIS_ASSETS = ["TLT", "IEF", "GLD", "UUP", "SH", "DBC"]
 CRISIS_LOOKBACK = 126
 CRISIS_BENCH = "BIL"
+
+# ---------------------------------------------------------------- IBS mean reversion (lab 9, Dec 3)
+# A famous published rule ("internal bar strength"): buy the S&P 500 at the close when it closes near the day's low,
+# sell at a close near the day's high. Signal from SPY at 15:45, trades IVV (SPY is the pension sleeve's).
+IBS_SIGNAL = "SPY"
+IBS_BUY = "IVV"
+IBS_BUY_BELOW = 0.2
+IBS_SELL_ABOVE = 0.8
 
 # ---------------------------------------------------------------- overnight (lab, Dec 2026)
 # At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's
