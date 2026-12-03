@@ -12,13 +12,12 @@
  },
  "last_equity_hour": "2026-12-03 19",
  "last_fill_ids": [
-  "20261203140342122::d87797e6-fd4e-4061-82c6-6f88b1cd0d7d"
+  "20261203142523448::2fe43f3d-dc72-46d2-b666-3d0346d8c3a3"
  ],
- "last_fill_time": "2026-12-03T19:03:42.122773Z",
+ "last_fill_time": "2026-12-03T19:25:23.448425Z",
  "last_options": "2026-12-03",
  "owned": {
   "BTCUSD": "crypto",
-  "CMCSA": "day",
   "LIN": "day",
   "NET": "day",
   "TXN": "day"
