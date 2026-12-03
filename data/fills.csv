@@ -36,3 +36,5 @@ time_utc,strategy,symbol,side,qty,price,value,order_id
 2026-12-03 16:05:24,momo,QQQ,buy,5.0,673.86,3369.3,8d063413-a497-430a-9a45-b260cffeae39
 2026-12-03 16:05:26,momo,QQQ,buy,5.0,674.1,3370.5,8d063413-a497-430a-9a45-b260cffeae39
 2026-12-03 16:40:49,options,SOFI270115P00012000,sell_short,1.0,0.34,34.0,1519abbc-cc81-42c0-87c4-ebede4e7c5aa
+2026-12-03 17:05:23,momo,QQQ,sell,1.0,674.07,674.07,5ec854ac-9b8e-4a41-a2c0-bdb08e2998c4
+2026-12-03 17:05:24,momo,QQQ,sell,14.0,674.08,9437.12,5ec854ac-9b8e-4a41-a2c0-bdb08e2998c4
