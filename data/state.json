@@ -15,23 +15,19 @@
  "last_daily": "2026-12-03",
  "last_equity_hour": "2026-12-03 20",
  "last_fill_ids": [
-  "20261203152655095::b1ad1e14-ebdd-4a2d-a3e0-a4d29da098d3"
+  "20261203154512447::9f79954a-018a-4a49-a95e-159895a0589f"
  ],
- "last_fill_time": "2026-12-03T20:26:55.09511Z",
+ "last_fill_time": "2026-12-03T20:45:12.447868Z",
  "last_options": "2026-12-03",
  "last_swing": "2026-12-03",
  "owned": {
   "BTCUSD": "crypto",
   "EMR": "swing",
-  "LIN": "day",
-  "NET": "day",
-  "PANW": "swing",
   "PG": "swing",
   "REGN": "swing",
   "SPY": "calm",
   "TGT": "swing",
-  "TSLA": "swing",
-  "TXN": "day"
+  "TSLA": "swing"
  },
  "pension": {},
  "start_equity": 100000.0,
