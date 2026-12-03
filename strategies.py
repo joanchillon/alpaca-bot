@@ -222,7 +222,12 @@ def swing(ctx):
     peaks = ctx.state.setdefault("swing_peaks", {})
     mine = ctx.positions_of("swing")
     data = _daily_closes(ctx, S.SWING_UNIVERSE)
+    market_up = spy_uptrend(ctx)
     for sym, pos in mine.items():
+        if getattr(S, "SWING_SPY_EXIT", False) and not market_up:
+            ctx.close("swing", sym, "SPY below its 200 day average")
+            peaks.pop(sym, None)
+            continue
         bars = data.get(sym, [])
         if len(bars) < 22:
             continue
@@ -234,13 +239,18 @@ def swing(ctx):
     for sym in list(peaks):
         if sym not in mine:
             peaks.pop(sym)
-    if not ctx.paused and (not S.SWING_SPY_FILTER or spy_uptrend(ctx)):
+    if not ctx.paused and (not S.SWING_SPY_FILTER or market_up):
         slots = S.SWING_MAX_POSITIONS - len(ctx.positions_of("swing"))
         cands = []
         for sym in S.SWING_UNIVERSE:
             if sym in ctx.positions or ctx.has_open_order(sym):
                 continue
             m = swing_entry(data.get(sym, []))
+            if m is not None and getattr(S, "SWING_STOCK_TREND", False):
+                closes = [b["c"] for b in data[sym]]
+                s50, s200 = sma(closes, 50), sma(closes, 200)
+                if not (s50 and s200 and s50 > s200):
+                    m = None
             if m is not None:
                 cands.append((m, sym, data[sym][-1]["c"]))
         cands.sort(reverse=True)

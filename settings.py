@@ -70,6 +70,10 @@ SWING_ENTRY_DAYS = 55
 SWING_EXIT_DAYS = 20
 SWING_ATR_STOP = 0           # 0 = off (tested worse)
 SWING_SPY_FILTER = True
+# Lab 7 (S&P 500 as it was each day, 2016-2026): 14.1%/yr instead of 9.3%, Sharpe 0.83 vs 0.57, better before and
+# after 2023, 2022 -5% instead of -12%, with these two classic trend rules:
+SWING_STOCK_TREND = True     # only buy stocks whose 50 day average is above their 200 day average
+SWING_SPY_EXIT = True        # sell every swing position when SPY closes below its 200 day average
 
 # Daily and swing decisions are made once a day, near the close (New York time).
 EOD_WINDOW = ((15, 25), (15, 57))
