@@ -1,0 +1,31 @@
+name: Day trading account check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+        run: |
+          python - <<'PY'
+          from alpaca_api import Alpaca
+          a = Alpaca()
+          acct = a.account()
+          print("status", acct["status"], "equity", acct["equity"], "multiplier", acct.get("multiplier"),
+                "daytrading buying power", acct.get("daytrading_buying_power"), "shorting", acct.get("shorting_enabled"))
+          print("positions", len(a.positions()), "open orders", len(a.open_orders()))
+          for w in a.watchlists():
+              print("watchlist", w["name"])
+          PY
