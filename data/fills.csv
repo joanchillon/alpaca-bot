@@ -40,3 +40,5 @@ time_utc,strategy,symbol,side,qty,price,value,order_id
 2026-12-03 17:05:24,momo,QQQ,sell,14.0,674.08,9437.12,5ec854ac-9b8e-4a41-a2c0-bdb08e2998c4
 2026-12-03 17:35:20,momo,QQQ,buy,7.0,673.93,4717.51,14309c9f-dc63-4e4f-8d0e-a8fd2ec01dce
 2026-12-03 17:35:22,momo,QQQ,buy,8.0,673.97,5391.76,14309c9f-dc63-4e4f-8d0e-a8fd2ec01dce
+2026-12-03 18:05:23,momo,QQQ,sell,2.0,673.98,1347.96,764dcce4-1a2f-4182-9150-e797de79d3d7
+2026-12-03 18:05:23,momo,QQQ,sell,13.0,673.95,8761.35,764dcce4-1a2f-4182-9150-e797de79d3d7
