@@ -28,3 +28,5 @@ time_utc,strategy,symbol,side,qty,price,value,order_id
 2026-12-03 14:41:44,daily,ACN,sell,1.0,231.73,231.73,9069c85d-a98e-4639-9f6a-799b2b633236
 2026-12-03 14:41:45,daily,ACN,sell,2.0,231.73,463.46,9069c85d-a98e-4639-9f6a-799b2b633236
 2026-12-03 14:43:55,manual,HOOD,sell,14.0,70.51,987.14,48df5cf2-6328-4246-a649-d83696914bf8
+2026-12-03 14:46:46,daily,PANW,sell,1.0,458.51,458.51,9af91cba-5e99-468b-afd8-bdc838bbfb76
+2026-12-03 14:46:47,daily,PANW,sell,1.0,458.51,458.51,9af91cba-5e99-468b-afd8-bdc838bbfb76
