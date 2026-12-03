@@ -31,7 +31,7 @@ DATA = os.environ.get("BOT_DATA_DIR", "data")
 OWNER = {}
 for _name, _syms in (("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE), ("momo", ["QQQ", "PSQ"]),
                      ("calm", [S.CALM_SYMBOL]), ("overnight", list(S.OVERNIGHT_SYMBOLS)),
-                     ("sweep", [S.SWEEP_SYMBOL])):
+                     ("sweep", [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS))):
     for _s in _syms:
         OWNER[_s.replace("/", "")] = _name
 SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
@@ -88,8 +88,8 @@ class Ctx:
         self.real_cash = max(float(self.account["cash"]), 0.0)
         self.market_open = bool(api.clock()["is_open"])
         self.positions = {norm(p["symbol"]): p for p in api.positions()}
-        sw = self.positions.get(S.SWEEP_SYMBOL)
-        self.sweep_value = float(sw["market_value"]) if sw else 0.0
+        self.sweep_value = sum(float(self.positions[s]["market_value"]) for s in [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS)
+                               if s in self.positions)
         self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
         self.orders = api.open_orders()
         DAY_SYMS.clear()
@@ -193,19 +193,23 @@ class Ctx:
         return True
 
     def raise_cash(self, need):
-        """Sell enough of the T-bill fund for a purchase (market hours only)."""
+        """Sell enough of the T-bill fund (then the crisis sleeve) for a purchase (market hours only)."""
         if not self.market_open:
             return
-        sym = S.SWEEP_SYMBOL
-        px = float(self.positions[sym].get("current_price") or 100)
-        held = int(float(self.positions[sym]["qty"]))
-        qty = min(held, math.ceil(need * 1.01 / px) + 1)
-        if qty < 1:
-            return
-        if self.sell("sweep", sym, qty, f"cash for a purchase (${need:,.0f})"):
-            time.sleep(2)
-            self.real_cash = max(float(self.api.account()["cash"]), 0.0)
-            self.sweep_value = max(0.0, self.sweep_value - qty * px)
+        left = need * 1.01
+        for sym in [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS):
+            if left <= 0 or sym not in self.positions:
+                continue
+            px = float(self.positions[sym].get("current_price") or 0)
+            held = int(float(self.positions[sym]["qty"]))
+            if px <= 0 or held < 1:
+                continue
+            qty = min(held, math.ceil(left / px))
+            if self.sell("sweep", sym, qty, f"cash for a purchase (${need:,.0f})"):
+                left -= qty * px
+                self.sweep_value = max(0.0, self.sweep_value - qty * px)
+        time.sleep(2)
+        self.real_cash = max(float(self.api.account()["cash"]), 0.0)
 
     def sell(self, strategy, symbol, qty, reason):
         """Sell part of a position (market order)."""

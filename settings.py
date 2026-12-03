@@ -139,6 +139,14 @@ SWEEP_KEEP_FOR = ("day", "momo", "crypto", "options")
 SWEEP_BUFFER = 0.03
 SWEEP_STEP = 0.03
 SWEEP_WINDOW = ((15, 52), (15, 58))
+# Crisis sleeve on the idle cash (lab round 5): on the first sweep of each month, of the idle money, 1/6 goes into
+# each of these that beat T-bills over the last 126 trading days; the rest stays in SGOV. These are the things
+# that tend to rise in a crash (bonds, gold, the dollar, commodities, inverse S&P). 2007-2026: +26.5% in 2008,
+# +7.7% in 2022, about 2%/yr in normal years; the whole bot 12.0%/yr instead of 11.5%, smaller drops.
+CRISIS_ON = True
+CRISIS_ASSETS = ["TLT", "IEF", "GLD", "UUP", "SH", "DBC"]
+CRISIS_LOOKBACK = 126
+CRISIS_BENCH = "BIL"
 
 # ---------------------------------------------------------------- overnight (lab, Dec 2026)
 # At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's
@@ -150,3 +158,6 @@ OVERNIGHT_SYMBOLS = {"QQQM": "QQQ", "IWM": "IWM"}    # what we buy: what we read
 OVERNIGHT_WEAK = None      # None = every night. Lab round 4: from the 1990s on, holding every night beat
                            # only after weak closes (QQQ 8.0% vs 4.1%/yr, Sharpe 0.62 vs 0.56). Was 0.25.
 OVERNIGHT_FUNDED_BY = ("day", "momo")
+# Lab round 5: only hold overnight while SPY is above its 200 day average. From the 1990s: QQQ worst drop -22%
+# instead of -36%, same return; it sat out 2008.
+OVERNIGHT_SPY_FILTER = True

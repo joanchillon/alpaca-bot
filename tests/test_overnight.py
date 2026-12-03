@@ -16,6 +16,7 @@ class FakeApi:
     def __init__(self, day, weak):
         self.day, self.weak = day, weak
         self.orders, self.pos, self.is_open, self.closed = [], {}, True, []
+        self.spy = 200.0
 
     def clock(self):
         nxt = self.day if not self.is_open else self.day + timedelta(days=1)
@@ -34,6 +35,10 @@ class FakeApi:
             out[s] = bars
         return out
 
+    def history_bars(self, syms, tf, start, now):
+        return {"SPY": [{"t": datetime(2026, 1, 1, tzinfo=ET) + timedelta(days=i), "c": 100.0 + i * 0.1}
+                        for i in range(250)]} if "SPY" in syms else {}
+
     def account(self):
         return {"equity": "100000", "cash": "50000", "buying_power": "50000"}
 
@@ -44,7 +49,7 @@ class FakeApi:
         return []
 
     def latest_prices(self, syms):
-        return {s: 100.0 for s in syms}
+        return {s: (self.spy if s == "SPY" else 100.0) for s in syms}
 
     def submit_order(self, **o):
         self.orders.append(o)
@@ -101,3 +106,11 @@ def test_every_night_buys_both(monkeypatch):
     run(api, 15, 46)
     assert sorted(o["symbol"] for o in api.orders) == ["IWM", "QQQM"]
     assert all(o["time_in_force"] == "cls" for o in api.orders)
+
+
+def test_no_overnight_in_a_downtrend(monkeypatch):
+    monkeypatch.setattr(O.S, "OVERNIGHT_WEAK", None)
+    api = FakeApi(datetime(2026, 12, 3).date(), weak=set())
+    api.spy = 90.0                                   # far below its 200 day average
+    run(api, 15, 46)
+    assert api.orders == []

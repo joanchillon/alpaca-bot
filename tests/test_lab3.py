@@ -110,7 +110,7 @@ def test_sweep_parks_and_returns_cash():
             self.api = Api()
             self.now = datetime(2026, 12, 3, 20, 54, tzinfo=timezone.utc)      # 15:54 New York
             self.now_et = self.now.astimezone(bot.ET)
-            self.state, self.log, self.new_orders, self.orders = {}, [], [], []
+            self.state, self.log, self.new_orders, self.orders = {"crisis": {"month": "2026-12"}}, [], [], []
             self.spent = defaultdict(float)
             self.equity, self.real_cash, self.market_open, self.paused = 100000.0, cash, True, False
             self.positions = {"SGOV": {"qty": str(held), "market_value": str(held * 100), "current_price": "100"}} if held else {}
@@ -127,3 +127,45 @@ def test_sweep_parks_and_returns_cash():
     c = C(keep + 1000, 300)                      # small gap: leave it alone
     st.sweep(c)
     assert c.api.sent == []
+
+
+def test_crisis_sleeve_monthly_split():
+    from collections import defaultdict
+    import bot
+    import settings as S
+    import strategies as st
+
+    class Api:
+        def __init__(self):
+            self.sent = []
+
+        def latest_prices(self, syms):
+            return {s: 100.0 for s in syms}
+
+        def history_bars(self, syms, tf, start, now):
+            g = {"TLT": 1.0005, "GLD": 1.0005, "BIL": 1.0001}
+            return {s: [{"c": 100 * g.get(s, 0.999) ** i} for i in range(200)] for s in syms}
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            return dict(o, id="x", status="new")
+
+    class C(bot.Ctx):
+        def __init__(self):
+            self.api = Api()
+            self.now = datetime(2026, 12, 3, 20, 54, tzinfo=timezone.utc)
+            self.now_et = self.now.astimezone(bot.ET)
+            self.state, self.log, self.new_orders, self.orders = {}, [], [], []
+            self.spent = defaultdict(float)
+            keep = 100000 * (sum(S.ALLOC[k] for k in S.SWEEP_KEEP_FOR) + S.SWEEP_BUFFER)
+            self.equity, self.real_cash, self.market_open, self.paused = 100000.0, keep + 30000, True, False
+            self.positions, self.sweep_value = {}, 0.0
+            self.cash = self.real_cash
+
+    c = C()
+    st.sweep(c)
+    buys = {o["symbol"]: int(o["qty"]) for o in c.api.sent if o["side"] == "buy"}
+    # TLT and GLD beat T-bills (BIL rises 0.05%/day too, so they must rise faster): only if strictly above
+    assert set(buys) == {"TLT", "GLD", "SGOV"}
+    assert buys["TLT"] == buys["GLD"] == 49          # 1/6 of the ~29.9k idle money each, at $100
+    assert c.state["crisis"]["month"] == "2026-12"

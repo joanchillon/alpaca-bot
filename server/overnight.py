@@ -55,7 +55,19 @@ class Overnight:
                    if p["symbol"] in ("QQQ", "PSQ") or p["symbol"] in self.busy())
         return max(0.0, min(total - used, float(acct.get("buying_power") or acct["cash"])))
 
+    def spy_uptrend(self, today):
+        bars = self.api.history_bars(["SPY"], "1Day", self.now() - timedelta(days=330), self.now()).get("SPY", [])
+        closes = [b["c"] for b in bars if b["t"].astimezone(ET).date() < today]
+        last = self.api.latest_prices(["SPY"]).get("SPY")
+        if len(closes) < 199 or not last:
+            return True                              # no data: don't block
+        closes = closes[-199:] + [last]
+        return last > sum(closes) / len(closes)
+
     def decide(self, today):
+        if getattr(S, "OVERNIGHT_SPY_FILTER", False) and not self.spy_uptrend(today):
+            log("SPY below its 200 day average: no overnight holds")
+            return
         start = datetime.combine(today, time(9, 30), ET)
         cutoff = datetime.combine(today, time(15, 45), ET)
         signals = list(S.OVERNIGHT_SYMBOLS.values())

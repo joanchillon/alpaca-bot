@@ -541,24 +541,78 @@ def calm(ctx):
             ctx.buy("calm", sym, qty=qty, est_price=price, reason=why)
     ctx.mark_done("calm")
 
+def crisis_members(ctx):
+    """Crisis assets whose last 126 trading day return beats T-bills."""
+    syms = list(S.CRISIS_ASSETS) + [S.CRISIS_BENCH]
+    bars = ctx.api.history_bars(syms, "1Day", ctx.now - timedelta(days=260), ctx.now)
+    ret = {}
+    for s in syms:
+        c = [b["c"] for b in bars.get(s, [])]
+        if len(c) > S.CRISIS_LOOKBACK:
+            ret[s] = c[-1] / c[-1 - S.CRISIS_LOOKBACK] - 1
+    bench = ret.get(S.CRISIS_BENCH, 0.0)
+    return [s for s in S.CRISIS_ASSETS if s in ret and ret[s] > bench], ret
+
+
 def sweep(ctx):
-    """Park cash no strategy needs soon in a T-bill ETF; bring it back when cash runs low. Runs last, near the close."""
+    """Idle cash: the crisis sleeve (rebalanced on the first sweep of each month) plus SGOV T-bills for the rest.
+    Daily, SGOV takes up the changes in idle cash; runs last, near the close."""
     if not S.SWEEP_ON or not ctx.market_open or not ctx.due("sweep", S.SWEEP_WINDOW):
         return
     sym = S.SWEEP_SYMBOL
     keep = ctx.equity * (sum(S.ALLOC.get(k, 0) for k in S.SWEEP_KEEP_FOR) + S.SWEEP_BUFFER)
-    gap = ctx.real_cash - keep
-    price = ctx.api.latest_prices([sym]).get(sym)
-    if not price:
+    gap = ctx.real_cash - keep                      # + means idle cash to put away, - means cash needed back
+    assets = [sym] + (list(S.CRISIS_ASSETS) if S.CRISIS_ON else [])
+    prices = ctx.api.latest_prices(assets)
+    if not prices.get(sym):
         return
-    held = int(float(ctx.positions[sym]["qty"])) if sym in ctx.positions else 0
+    held = {s: int(float(ctx.positions[s]["qty"])) for s in assets if s in ctx.positions}
+    value = {s: held[s] * prices.get(s, 0) for s in held}
+    month = ctx.now_et.strftime("%Y-%m")
+    st = ctx.state.setdefault("crisis", {})
+
+    if S.CRISIS_ON and st.get("month") != month and not ctx.paused:
+        # monthly: split all the idle money (current sleeve + today's gap) between the trending crisis assets and SGOV
+        total = max(0.0, sum(value.values()) + gap)
+        members, rets = crisis_members(ctx)
+        st.update({"month": month, "members": members, "returns": {k: round(v, 4) for k, v in rets.items()}})
+        target = {s: (total / len(S.CRISIS_ASSETS) if s in members else 0.0) for s in S.CRISIS_ASSETS}
+        for s in S.CRISIS_ASSETS:                      # sells first, so the buys have the cash
+            px = prices.get(s)
+            want = math.floor(target[s] / px) if px else 0
+            if held.get(s, 0) > want:
+                ctx.sell("sweep", s, held[s] - want, "crisis sleeve: monthly rebalance")
+                gap += (held[s] - want) * px
+        for s in S.CRISIS_ASSETS:
+            px = prices.get(s)
+            want = math.floor(target[s] / px) if px else 0
+            if want > held.get(s, 0) and not ctx.has_open_order(s):
+                qty = want - held.get(s, 0)
+                ctx.buy("sweep", s, qty=qty, est_price=px, reason="crisis sleeve: trending up vs T-bills")
+                gap -= qty * px
+        # the rest of the idle money goes to SGOV
+        want = math.floor(max(0.0, total - sum(target.values())) / prices[sym])
+        h = held.get(sym, 0)
+        if want > h:
+            ctx.buy("sweep", sym, qty=want - h, est_price=prices[sym], reason="idle cash to T-bills")
+        elif h > want:
+            ctx.sell("sweep", sym, h - want, "T-bills to the crisis sleeve")
+        ctx.mark_done("sweep")
+        return
+
+    # other days: SGOV absorbs the change, only when it is over 3% of the account
     if gap > ctx.equity * S.SWEEP_STEP and not ctx.paused and not ctx.has_open_order(sym):
-        qty = math.floor(gap / price)
+        qty = math.floor(gap / prices[sym])
         if qty >= 1:
-            ctx.buy("sweep", sym, qty=qty, est_price=price, reason=f"idle cash to T-bills (${qty * price:,.0f})")
-    elif gap < -ctx.equity * S.SWEEP_STEP and held:
-        qty = min(held, math.ceil(-gap / price))
-        ctx.sell("sweep", sym, qty, "back to cash: strategies need it")
+            ctx.buy("sweep", sym, qty=qty, est_price=prices[sym], reason=f"idle cash to T-bills (${qty * prices[sym]:,.0f})")
+    elif gap < -ctx.equity * S.SWEEP_STEP:
+        need = -gap
+        for s in assets:                               # SGOV first, then the crisis assets
+            if need <= 0 or not held.get(s) or not prices.get(s):
+                continue
+            qty = min(held[s], math.ceil(need / prices[s]))
+            ctx.sell("sweep", s, qty, "back to cash: strategies need it")
+            need -= qty * prices[s]
     ctx.mark_done("sweep")
 
 
