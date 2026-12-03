@@ -1,5 +1,21 @@
 {
  "configured": true,
+ "crisis": {
+  "members": [
+   "UUP",
+   "SH"
+  ],
+  "month": "2026-12",
+  "returns": {
+   "BIL": 0.0185,
+   "DBC": 0.002,
+   "GLD": -0.1664,
+   "IEF": -0.0197,
+   "SH": 0.0408,
+   "TLT": -0.0435,
+   "UUP": 0.0788
+  }
+ },
  "crypto_crash": {
   "BTCUSD": "2026-12-05T13:00:03.767025+00:00"
  },
@@ -19,15 +35,19 @@
  ],
  "last_fill_time": "2026-12-03T20:45:12.447868Z",
  "last_options": "2026-12-03",
+ "last_sweep": "2026-12-03",
  "last_swing": "2026-12-03",
  "owned": {
   "BTCUSD": "crypto",
   "EMR": "swing",
   "PG": "swing",
   "REGN": "swing",
+  "SGOV": "sweep",
+  "SH": "sweep",
   "SPY": "calm",
   "TGT": "swing",
-  "TSLA": "swing"
+  "TSLA": "swing",
+  "UUP": "sweep"
  },
  "pension": {},
  "start_equity": 100000.0,
