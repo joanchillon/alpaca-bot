@@ -1,15 +1,21 @@
 {
  "configured": true,
- "crypto_crash": {},
- "crypto_crash_signal": {},
+ "crypto_crash": {
+  "BTCUSD": "2026-12-05T13:00:03.767025+00:00"
+ },
+ "crypto_crash_signal": {
+  "BTCUSD": "2026-12-03T12:00:00+00:00"
+ },
  "crypto_sold": {},
  "health_alerted": {},
- "last_equity_hour": "2026-12-03 12",
+ "last_equity_hour": "2026-12-03 13",
  "last_fill_ids": [
   "20261201182501599::effa8c30-ee54-45db-a62c-ba0ff9251040"
  ],
  "last_fill_time": "2026-12-01T23:25:01.599923Z",
  "last_options": "2026-12-02",
- "owned": {},
+ "owned": {
+  "BTCUSD": "crypto"
+ },
  "start_equity": 100000.0
 }

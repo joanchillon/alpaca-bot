@@ -4,3 +4,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-01 23:24:49,crypto,BTCUSD,sell all,0.081192466,,,closed below its 10 day low,8ea12673-db4e-4a99-8d42-e374a07eefed,pending_new
 2026-12-01 23:24:49,crypto,SOLUSD,sell all,66.974657433,,,closed below its 10 day low,a059d81d-40ef-4fa5-854f-b80c2a035575,pending_new
 2026-12-02 18:21:24,options,SOFI270108P00012500,sell option,1,,0.35,"cash secured put 12.5 strike, 37 days, 28% a year",30775678-68c9-4970-b4fe-4d4602c71a94,pending_new
+2026-12-03 13:00:03,crypto,BTC/USD,buy,,3328.45,,crash: -8.1% in 4 hours,9a3dc577-8032-4f75-89e8-cdaaa1a2a48e,pending_new
