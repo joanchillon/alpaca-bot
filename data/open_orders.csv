@@ -1,4 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-03T15:00:58,options,SOFI270115P00012000,sell,limit,1,0.41,,day,new
 2026-12-03T14:35:07,c2ef5308,LIN,sell,stop,1,,521.4,day,new
 2026-12-03T14:35:07,79de2b40,TXN,sell,stop,3,,286.51,day,new
 2026-12-03T14:35:07,day,NET,buy,stop,2,,377.8,day,new
