@@ -17,5 +17,8 @@
  "owned": {
   "BTCUSD": "crypto"
  },
- "start_equity": 100000.0
+ "start_equity": 100000.0,
+ "wheel_reprice": {
+  "date": "2026-12-03"
+ }
 }
