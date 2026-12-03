@@ -170,7 +170,7 @@ class Momentum:
         if not self.prepared:
             self.prepare(today)
         close_et = datetime.fromisoformat(clock["next_close"]).astimezone(ET)
-        if not self.moc_sent and now >= close_et - timedelta(minutes=10):
+        if not self.moc_sent and now >= close_et - timedelta(minutes=12):   # Alpaca takes closing orders until 15:50
             try:
                 self.close_at_bell()
             except AlpacaError as e:          # too late for a closing order: sell now instead
@@ -183,7 +183,7 @@ class Momentum:
         for j in CHECK_BARS:
             bar_end = datetime.combine(today, time(9, 30), ET) + timedelta(minutes=5 * j + 5)
             if j not in self.done_checks and bar_end + timedelta(seconds=20) <= now < bar_end + timedelta(minutes=4) \
-                    and now < close_et - timedelta(minutes=10):
+                    and now < close_et - timedelta(minutes=12):
                 self.done_checks.add(j)
                 self.check(today, j)
             elif j not in self.done_checks and now >= bar_end + timedelta(minutes=4):
