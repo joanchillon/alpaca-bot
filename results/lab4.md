@@ -1,21 +1,21 @@
 # Lab round 4: a tougher backtest
 
-Run 2026-12-03 17:26 UTC
+Run 2026-12-03 17:54 UTC
 
 ## 1. Survivorship: the S&P 500 as it really was each day
 
-S&P 500 members since 2015: 745 tickers; Alpaca has prices for 737 (100% of member days). Missing ones are mostly old tickers that changed name; they slightly flatter the result still.
+S&P 500 members since 2015: 745 tickers; Alpaca has prices for 743 (100% of member days). Missing ones are mostly old tickers that changed name; they slightly flatter the result still.
 
 | strategy | stocks | CAGR | worst drop | Sharpe | before 2023 | 2023 on |
 |---|---|---|---|---|---|---|
 | Daily dips | today's 100 biggest (old test) | 7.7% | -12.8% | 0.76 | 5.8% | 11.1% |
-| Daily dips | 100 most traded S&P members at the time | 6.4% | -20.4% | 0.57 | 1.5% | 15.7% |
-| Daily dips | all S&P 500 members at the time | 2.6% | -23.1% | 0.26 | 2.8% | 2.2% |
+| Daily dips | 100 most traded S&P members at the time | 6.2% | -20.4% | 0.56 | 1.5% | 15.3% |
+| Daily dips | all S&P 500 members at the time | 2.7% | -23.4% | 0.27 | 3.0% | 2.1% |
 | Swing | today's 100 biggest (old test) | 14.3% | -20.1% | 0.88 | 16.4% | 10.7% |
-| Swing | 100 most traded S&P members at the time | 9.3% | -33.1% | 0.56 | 4.4% | 18.8% |
-| Swing | all S&P 500 members at the time | 6.7% | -33.1% | 0.43 | 2.6% | 14.7% |
+| Swing | 100 most traded S&P members at the time | 9.3% | -32.7% | 0.57 | 4.7% | 18.2% |
+| Swing | all S&P 500 members at the time | 6.7% | -33.1% | 0.43 | 2.6% | 14.4% |
 
-Not found on Alpaca (sample): BHGE, BK, BRCM, CCE, FI, JEC, PCP, WLTW
+Not found on Alpaca (sample): BRCM, PCP
 
 ## 2. Long history (free daily data, 1993 on)
 
@@ -52,8 +52,8 @@ Bootstrap: 2,000 alternative histories rebuilt from 20 day chunks of the real on
 
 | strategy | CAGR (real) | 5% worst case CAGR | median | 5% best | chance of losing money | bad case worst drop | deflated Sharpe |
 |---|---|---|---|---|---|---|---|
-| Daily dips (no survivorship) | 6.4% | 0.6% | 6.4% | 12.4% | 3% | -36% | 2% |
-| Swing (no survivorship) | 9.3% | -0.8% | 9.1% | 19.8% | 7% | -56% | 2% |
+| Daily dips (no survivorship) | 6.2% | 0.5% | 6.3% | 12.3% | 4% | -36% | 2% |
+| Swing (no survivorship) | 9.3% | -0.9% | 9.1% | 19.7% | 7% | -55% | 2% |
 | Calm after the storm | 8.6% | 3.8% | 8.6% | 13.8% | 0% | -22% | 78% |
 | Overnight weak close (QQQ) | 6.3% | 2.6% | 6.3% | 10.3% | 0% | -20% | 85% |
 | QQQ momentum | 6.2% | 2.2% | 6.3% | 10.8% | 0% | -16% | 13% |
@@ -65,43 +65,41 @@ Bootstrap: 2,000 alternative histories rebuilt from 20 day chunks of the real on
 
 | strategy | walk forward CAGR | Sharpe | fixed live settings CAGR | Sharpe | settings picked by year |
 |---|---|---|---|---|---|
-| Daily dips | 6.0% | 0.44 | 7.7% | 0.63 | 2019: rsi<5, 10 slots; 2020: rsi<5, 10 slots; 2021: rsi<15, 10 slots; 2022: rsi<15, 10 slots; 2023: rsi<5, 10 slots; 2024: rsi<10, 10 slots; 2025: rsi<10, 5 slots; 2026: rsi<10, 5 slots |
-| Swing | 3.1% | 0.25 | 8.4% | 0.49 | 2019: 40/20; 2020: 40/20; 2021: 100/50; 2022: 20/10; 2023: 20/10; 2024: 100/50; 2025: 100/50; 2026: 55/20 |
+| Daily dips | 5.8% | 0.43 | 7.6% | 0.62 | 2019: rsi<5, 10 slots; 2020: rsi<5, 10 slots; 2021: rsi<15, 10 slots; 2022: rsi<15, 10 slots; 2023: rsi<5, 10 slots; 2024: rsi<10, 10 slots; 2025: rsi<10, 5 slots; 2026: rsi<10, 5 slots |
+| Swing | 2.6% | 0.23 | 8.4% | 0.49 | 2019: 40/20; 2020: 40/20; 2021: 100/50; 2022: 20/10; 2023: 20/10; 2024: 100/50; 2025: 100/50; 2026: 55/20 |
 | Calm after the storm | 8.4% | 0.77 | 11.6% | 1.13 | 2019: ratio 0.7, hold 40; 2020: ratio 0.6, hold 40; 2021: ratio 0.6, hold 40; 2022: ratio 0.6, hold 40; 2023: ratio 0.6, hold 20; 2024: ratio 0.5, hold 10; 2025: ratio 0.5, hold 20; 2026: ratio 0.5, hold 40 |
 | Overnight (QQQ) | 6.0% | 0.53 | 6.4% | 0.80 | 2019: below 33%; 2020: every night; 2021: below 20%; 2022: below 20%; 2023: below 20%; 2024: below 50%; 2025: below 33%; 2026: every night |
 
 ## 5. Option fills: real prices vs the model (put leg, 2024 on)
 
-144 real puts. Profit per contract: real $-954 vs model $527. About -1.0%/yr real vs 0.5%/yr model on the cash set aside. Exits: {'50% profit': 128, 'expired': 11, 'assigned': 5}
+78 real puts. Profit per contract: real $1,436 vs model $1,766. About 2.0%/yr real vs 2.5%/yr model on the cash set aside. Exits: {'50% profit': 76, 'expired': 2}
 
 | symbol   |   trades |   real_profit |   model_profit |   real_prem |   model_prem |
 |:---------|---------:|--------------:|---------------:|------------:|-------------:|
 | BAC      |       19 |        256.3  |         278.69 |        0.22 |         0.24 |
 | CSCO     |       16 |        535.77 |         655.53 |        0.55 |         0.62 |
-| F        |       28 |       -135.56 |          39.11 |        0.06 |         0.14 |
-| INTC     |       24 |      -2311.14 |       -1429.63 |        1.43 |         1.91 |
 | KO       |       15 |        129.11 |         130.17 |        0.13 |         0.14 |
-| PFE      |       10 |         34.08 |          63.97 |        0.05 |         0.12 |
 | T        |       11 |         75.08 |          25.25 |        0.11 |         0.09 |
-| VZ       |        4 |         22.26 |          87.31 |        0.1  |         0.35 |
 | WFC      |       17 |        439.61 |         676.12 |        0.39 |         0.59 |
 
 
 ## 6. Everything together (live money shares, rebalanced daily)
 
-Without day trading (stocks in play, unproven) and with crypto only from 2021: CAGR 10.2%, worst drop -10.8%, Sharpe 1.11. SPY: 14.3%, -33.8%, 0.85.
-Bootstrap: 5% worst case 4.9%/yr, median 8.1%, 5% best 11.4%; bad case worst drop -17%.
+Includes T-bill interest on about 24% of the account kept idle (BIL, 2.1%/yr).
+Without day trading (stocks in play, unproven) and with crypto only from 2021: CAGR 11.5%, worst drop -14.6%, Sharpe 1.13. SPY: 14.3%, -33.8%, 0.85.
+Bootstrap: 5% worst case 5.3%/yr, median 9.2%, 5% best 13.0%; bad case worst drop -22%.
 
 Correlation between strategies (daily):
 
-|                              |   Daily dips (no survivorship) |   Swing (no survivorship) |   Calm after the storm |   Options wheel (model) |   QQQ momentum |   Crypto trend + crash buying |
-|:-----------------------------|-------------------------------:|--------------------------:|-----------------------:|------------------------:|---------------:|------------------------------:|
-| Daily dips (no survivorship) |                           1    |                      0.34 |                   0.18 |                    0.28 |          -0.07 |                          0.1  |
-| Swing (no survivorship)      |                           0.34 |                      1    |                   0.27 |                    0.32 |          -0.1  |                          0.1  |
-| Calm after the storm         |                           0.18 |                      0.27 |                   1    |                    0.44 |          -0.06 |                          0.12 |
-| Options wheel (model)        |                           0.28 |                      0.32 |                   0.44 |                    1    |           0    |                          0.16 |
-| QQQ momentum                 |                          -0.07 |                     -0.1  |                  -0.06 |                    0    |           1    |                          0.01 |
-| Crypto trend + crash buying  |                           0.1  |                      0.1  |                   0.12 |                    0.16 |           0.01 |                          1    |
+|                              |   Daily dips (no survivorship) |   Swing (no survivorship) |   Calm after the storm |   Options wheel (model) |   QQQ momentum |   Crypto trend + crash buying |   Pension month end (long) |
+|:-----------------------------|-------------------------------:|--------------------------:|-----------------------:|------------------------:|---------------:|------------------------------:|---------------------------:|
+| Daily dips (no survivorship) |                           1    |                      0.35 |                   0.18 |                    0.28 |          -0.07 |                          0.09 |                       0.11 |
+| Swing (no survivorship)      |                           0.35 |                      1    |                   0.27 |                    0.32 |          -0.1  |                          0.1  |                       0.09 |
+| Calm after the storm         |                           0.18 |                      0.27 |                   1    |                    0.44 |          -0.06 |                          0.12 |                       0.19 |
+| Options wheel (model)        |                           0.28 |                      0.32 |                   0.44 |                    1    |           0    |                          0.16 |                       0.21 |
+| QQQ momentum                 |                          -0.07 |                     -0.1  |                  -0.06 |                    0    |           1    |                          0.01 |                       0.04 |
+| Crypto trend + crash buying  |                           0.09 |                      0.1  |                   0.12 |                    0.16 |           0.01 |                          1    |                       0    |
+| Pension month end (long)     |                           0.11 |                      0.09 |                   0.19 |                    0.21 |           0.04 |                          0    |                       1    |
 
-Per year: 2016 6.6%, 2017 10.1%, 2018 1.7%, 2019 5.3%, 2020 12.5%, 2021 15.4%, 2022 -8.5%, 2023 15.0%, 2024 21.1%, 2025 12.5%, 2026 23.6%
+Per year: 2016 6.0%, 2017 11.5%, 2018 4.1%, 2019 8.4%, 2020 13.6%, 2021 20.6%, 2022 -9.5%, 2023 16.7%, 2024 25.3%, 2025 13.3%, 2026 19.6%
 
