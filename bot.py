@@ -183,6 +183,17 @@ class Ctx:
         self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, res.get("id", ""), res.get("status", ""))
         return True
 
+    def sell(self, strategy, symbol, qty, reason):
+        """Sell part of a position (market order)."""
+        try:
+            res = self.api.submit_order(symbol=norm(symbol), qty=str(qty), side="sell", type="market",
+                                        time_in_force="day", client_order_id=self._cid(strategy, symbol))
+        except Exception as e:
+            self._record(strategy, symbol, "sell", qty, "", "", reason, "", f"error: {e}")
+            return False
+        self._record(strategy, symbol, "sell", qty, "", "", reason, res.get("id", ""), res.get("status", ""))
+        return True
+
     def close(self, strategy, symbol, reason):
         symbol = norm(symbol)
         for o in [o for o in self.orders if norm(o["symbol"]) == symbol]:

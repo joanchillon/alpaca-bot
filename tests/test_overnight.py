@@ -60,7 +60,8 @@ def run(api, hh, mm):
     return bot
 
 
-def test_buys_only_weak_closes_at_the_close():
+def test_buys_only_weak_closes_at_the_close(monkeypatch):
+    monkeypatch.setattr(O.S, "OVERNIGHT_WEAK", 0.25)
     day = datetime(2026, 12, 3).date()
     api = FakeApi(day, weak={"IWM"})
     run(api, 15, 46)
@@ -92,3 +93,11 @@ def test_sells_at_the_open():
 def test_range_position():
     bars = [{"h": 11, "l": 9, "c": 10}, {"h": 10, "l": 8, "c": 8.5}]
     assert abs(O.range_position(bars) - 1 / 6) < 1e-9
+
+
+def test_every_night_buys_both(monkeypatch):
+    monkeypatch.setattr(O.S, "OVERNIGHT_WEAK", None)
+    api = FakeApi(datetime(2026, 12, 3).date(), weak=set())
+    run(api, 15, 46)
+    assert sorted(o["symbol"] for o in api.orders) == ["IWM", "QQQM"]
+    assert all(o["time_in_force"] == "cls" for o in api.orders)

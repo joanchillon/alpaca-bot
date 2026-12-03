@@ -525,15 +525,19 @@ def calm(ctx):
         return
     storm = calm_should_hold(closes)
     pension = pension_check(ctx, by_day[sym], by_day["TLT"])
-    hold = storm or pension
+    price = closes[-1]
+    share = max(S.PENSION_SHARE if pension else 0.0, S.CALM_SHARE if storm else 0.0)
+    target = math.floor(min(ctx.equity * share, ctx.equity * S.ALLOC["calm"]) / price)
     mine = ctx.positions_of("calm")
-    if mine and not hold:
+    held = int(float(mine[sym]["qty"])) if sym in mine else 0
+    why = "month end: funds must buy stocks back (bonds beat stocks)" if pension else "volatility storm has calmed down"
+    if held and target == 0:
         ctx.close("calm", sym, "hold period over")
-    elif hold and not mine and not ctx.paused and not ctx.has_open_order(sym):
-        price = closes[-1]
-        qty = math.floor(min(ctx.available("calm"), ctx.equity * S.ALLOC["calm"]) / price)
-        if qty >= 1:
-            why = "volatility storm has calmed down" if storm else "month end: funds must buy stocks back (bonds beat stocks)"
+    elif held > target and target > 0 and held - target >= max(1, 0.2 * held):
+        ctx.sell("calm", sym, held - target, "month end hold over, back to the smaller calm size")
+    elif target > held and not ctx.paused and not ctx.has_open_order(sym):
+        qty = min(target - held, math.floor(ctx.available("calm") / price))
+        if qty >= 1 and (held == 0 or qty >= 0.2 * target):
             ctx.buy("calm", sym, qty=qty, est_price=price, reason=why)
     ctx.mark_done("calm")
 

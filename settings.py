@@ -11,11 +11,11 @@ ALLOC = {
                          # Unproven: 1 minute backtest ranged -15% to +5% a year; a paper experiment
     "momo": 0.15,        # QQQ intraday momentum, on the Oracle server (server/momentum.py).
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
-    "daily": 0.19,
-    "swing": 0.21,
+    "daily": 0.17,
+    "swing": 0.19,
     "crypto": 0.10,
     "options": 0.17,
-    "calm": 0.08,        # SPY after a volatility storm calms down (lab Dec 2026)
+    "calm": 0.12,        # SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
     "overnight": 0.0,    # QQQM/IWM overnight after a weak close: borrows the day trading money,
                          # which is idle every night (server/overnight.py). No money of its own.
 }
@@ -122,6 +122,11 @@ CALM_LOOKBACK = 30
 PENSION_ON = True
 PENSION_DAYS_LEFT = 4
 PENSION_GAP = 0.02
+# Lab round 4 (Dec 3): pension held up from 2002 on (75 months, SPY +1.5% in those 4 days, almost surely not luck),
+# calm after the storm only made 4.3%/yr from 1994 and lost in 2000 to 2002 and 2008. So pension gets the whole
+# SPY sleeve and calm keeps a small part of the account.
+PENSION_SHARE = 0.12
+CALM_SHARE = 0.03
 
 # ---------------------------------------------------------------- overnight (lab, Dec 2026)
 # At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's
@@ -130,5 +135,6 @@ PENSION_GAP = 0.02
 # days that closed strong earned almost nothing. Same pattern in QQQ, SPY and IWM, before and after 2023.
 OVERNIGHT_ON = True
 OVERNIGHT_SYMBOLS = {"QQQM": "QQQ", "IWM": "IWM"}    # what we buy: what we read the signal from
-OVERNIGHT_WEAK = 0.25
+OVERNIGHT_WEAK = None      # None = every night. Lab round 4: from the 1990s on, holding every night beat
+                           # only after weak closes (QQQ 8.0% vs 4.1%/yr, Sharpe 0.62 vs 0.56). Was 0.25.
 OVERNIGHT_FUNDED_BY = ("day", "momo")

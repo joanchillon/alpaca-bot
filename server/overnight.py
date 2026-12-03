@@ -66,7 +66,7 @@ class Overnight:
                           and b["t"] + timedelta(minutes=5) <= cutoff]
             pos = range_position(today_bars)
             log(f"{read}: {len(today_bars)} bars, position in range {pos if pos is None else round(pos, 2)}")
-            if pos is not None and len(today_bars) >= 60 and pos < S.OVERNIGHT_WEAK:
+            if len(today_bars) >= 60 and (S.OVERNIGHT_WEAK is None or (pos is not None and pos < S.OVERNIGHT_WEAK)):
                 picks.append(buy)
         if not picks:
             return
@@ -81,7 +81,7 @@ class Overnight:
             if qty >= 1:
                 self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="cls",
                                       client_order_id=self.cid(sym))
-                log(f"closing buy {qty} {sym} (~${qty * px:,.0f}): weak close")
+                log(f"closing buy {qty} {sym} (~${qty * px:,.0f})")
 
     def sell(self, at_open):
         selling = {o["symbol"] for o in self.api.open_orders(nested=False) if o["side"] == "sell"}
