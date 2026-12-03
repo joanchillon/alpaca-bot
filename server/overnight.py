@@ -65,6 +65,10 @@ class Overnight:
         return last > sum(closes) / len(closes)
 
     def decide(self, today):
+        from switch import paused
+        if paused():
+            log("paused: no overnight buys")
+            return
         if getattr(S, "OVERNIGHT_SPY_FILTER", False) and not self.spy_uptrend(today):
             log("SPY below its 200 day average: no overnight holds")
             return

@@ -4,7 +4,7 @@ import math
 from datetime import date, datetime, time, timedelta
 
 import settings as S
-from indicators import atr, ema_series, parse_occ, rsi, sma
+from indicators import atr, parse_occ, rsi, sma
 
 
 def _t(hm):

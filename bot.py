@@ -163,8 +163,11 @@ class Ctx:
         else:
             order["qty"] = str(qty)
         cost = notional or qty * est_price
-        if cost > self.real_cash and self.sweep_value > 0:
-            self.raise_cash(cost - self.real_cash)
+        keep = 0.0 if strategy in S.SWEEP_KEEP_FOR or strategy == "sweep" else \
+            self.equity * (sum(S.ALLOC.get(k, 0) for k in S.SWEEP_KEEP_FOR))
+        short = cost - (self.real_cash - keep)          # leave the server's money (day, momo, ibs...) in cash
+        if short > 0 and self.sweep_value > 0:
+            self.raise_cash(min(short, self.sweep_value))
         try:
             res = self.api.submit_order(**order)
         except Exception as e:

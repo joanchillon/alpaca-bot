@@ -51,7 +51,8 @@ class IBS:
         log(f"{S.IBS_SIGNAL}: {len(bars)} bars, position in range {pos if pos is None else round(pos, 2)}, holding {qty}")
         if pos is None or len(bars) < 60 or pending:
             return
-        if qty == 0 and pos < S.IBS_BUY_BELOW:
+        from switch import paused
+        if qty == 0 and pos < S.IBS_BUY_BELOW and not paused():
             acct = self.api.account()
             money = min(float(acct["equity"]) * S.ALLOC.get("ibs", 0), float(acct.get("buying_power") or acct["cash"]))
             px = self.api.latest_prices([S.IBS_BUY]).get(S.IBS_BUY)

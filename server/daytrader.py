@@ -140,6 +140,11 @@ class DayTrader:
         log(f"prepared {len(self.atrs)} ATRs, {len(self.usual)} volume baselines")
 
     def place(self, today):
+        from switch import paused
+        if paused():
+            log("paused: no entries today")
+            self.placed = True
+            return
         budget = self.budget()
         if budget <= 0:
             log("day budget is 0, nothing to do")
