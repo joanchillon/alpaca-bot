@@ -1,10 +1,10 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.39,-5.0,-0.1471
-2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,379.44,1.88,0.0025
-2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,529.29,6.93,0.0133
-2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,292.5,11.72,0.0135
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,51235.817,-13.21,-0.004
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,51235.817,-1.83,-0.1495
+2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,382.485,7.97,0.0105
+2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,529.395,7.03,0.0135
+2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,292.565,11.92,0.0138
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,51235.6,-13.23,-0.0041
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,51235.6,-1.83,-0.1495
 2026-12-03 19:03,Day trading (stocks in play),CMCSA,CMCSA shares,40.0,24.95,998.0,Lost,2026-12-03 19:25,24.88,-2.8,-0.0028
 2026-12-03 17:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.9513,10109.27,Won,2026-12-03 18:05,673.954,0.04,0.0
 2026-12-03 16:05,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.95,10109.25,Won,2026-12-03 17:05,674.0793,1.94,0.0002
