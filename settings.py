@@ -1,4 +1,7 @@
 """
+FROZEN for the paper test from 2026-12-03 (git tag paper-test-v1) until the 2026-12-16 review:
+only bug fixes, no rule or money share changes.
+
 Every rule the bot follows, in one place. Change numbers here, not in the code.
 
 Each strategy trades its own list of symbols so the bot always knows which
