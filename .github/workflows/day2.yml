@@ -1,0 +1,36 @@
+name: Day trading account
+
+# Second Alpaca paper account: day trading only (stocks in play + QQQ momentum) at up to 2x the money.
+# One run keeps the day trading program alive for almost 6 hours, then starts the next run itself.
+on:
+  schedule:
+    - cron: "17 * * * *"          # only restarts the loop if it ever stops
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: day2
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Day trading program
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+          BOT_PROFILE: day2
+          NO_KEEP_BUSY: "1"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/day2_loop.sh

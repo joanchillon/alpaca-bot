@@ -60,7 +60,8 @@ def code_changed():
 
 def main():
     log("server started")
-    threading.Thread(target=keep_busy, daemon=True).start()
+    if not os.environ.get("NO_KEEP_BUSY"):          # Oracle needs it (idle machines get reclaimed); GitHub does not
+        threading.Thread(target=keep_busy, daemon=True).start()
     trader = DayTrader()
     momo = Momentum(api=trader.api)
     night = Overnight(api=trader.api, busy=lambda: set(trader.plan))

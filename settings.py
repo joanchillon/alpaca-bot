@@ -183,3 +183,17 @@ OVERNIGHT_SPY_FILTER = True
 # worst drop -12.9% vs -20.8%; uses 63% of the money on average.
 OVERNIGHT_FULL_BELOW = 0.25
 OVERNIGHT_ELSE_SIZE = 0.5
+
+
+# ================================================================ second paper account: day trading only
+# Runs from GitHub (workflow "Day trading account") with its own keys and BOT_PROFILE=day2.
+# Only stocks in play and QQQ momentum, each with the whole account: up to 2x the money during the day,
+# always flat by the close, so no overnight borrowing. Everything else off. The main account is unaffected.
+import os as _os
+if _os.environ.get("BOT_PROFILE") == "day2":
+    ALLOC = {k: 0.0 for k in ALLOC}
+    ALLOC.update({"day": 1.0, "momo": 1.0})
+    OVERNIGHT_ON = False
+    SWEEP_ON = False
+    CRISIS_ON = False
+    PENSION_ON = False
