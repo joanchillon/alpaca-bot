@@ -1,9 +1,9 @@
 Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return on money used,Open now ($)
-Day trading (stocks in play),5,0,5,0.0,-32.3,-0.0071,2169.44
-Day trading (QQQ momentum),0,0,0,,0.0,,0.0
+Day trading (stocks in play),5,0,5,0.0,-32.3,-0.0071,2183.23
+Day trading (QQQ momentum),0,0,0,,0.0,,10122.45
 Overnight after weak close,0,0,0,,0.0,,0.0
 Daily dips,0,0,0,,0.0,,0.0
 Swing,0,0,0,,0.0,,0.0
 Calm after the storm,0,0,0,,0.0,,0.0
-Crypto,2,0,2,0.0,-97.57,-0.01,3475.13
+Crypto,2,0,2,0.0,-97.57,-0.01,3496.38
 Options wheel,0,0,0,,0.0,,0.0
