@@ -8,3 +8,10 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-03 15:00:40,options,SOFI270115P00012000,sell option,1,,0.41,"cash secured put 12.0 strike, 43 days, 29% a year",6a9eca56-09b2-4cd5-be25-ca7365a12079,pending_new
 2026-12-03 15:50:40,options,SOFI270115P00012000,sell option,1,,0.37,"unfilled for 49 min, price lowered to 0.37",121508b5-deb4-4f27-8432-cd3c0082b2b7,pending_new
 2026-12-03 16:40:41,options,SOFI270115P00012000,sell option,1,,0.33,"unfilled for 49 min, price lowered to 0.33",1519abbc-cc81-42c0-87c4-ebede4e7c5aa,pending_new
+2026-12-03 20:26:50,swing,PANW,buy,4,,,"55 day closing high, 3 month momentum +40%",faffd69b-5e1d-4aca-9fee-5b8d012fb198,pending_new
+2026-12-03 20:26:50,swing,PG,buy,10,,,"55 day closing high, 3 month momentum +20%",7d3bd302-e5f4-493c-a506-f104ce08b678,pending_new
+2026-12-03 20:26:50,swing,REGN,buy,1,,,"55 day closing high, 3 month momentum +19%",66937996-6e3f-49ad-886d-3e4265141426,pending_new
+2026-12-03 20:26:50,swing,EMR,buy,11,,,"55 day closing high, 3 month momentum +14%",48e7b046-31b9-401d-969e-159c1c6dec13,pending_new
+2026-12-03 20:26:50,swing,TSLA,buy,4,,,"55 day closing high, 3 month momentum +13%",2ed052cc-32a0-4e12-803d-b5f3eb50483c,pending_new
+2026-12-03 20:26:50,swing,TGT,buy,10,,,"55 day closing high, 3 month momentum +8%",42445bc8-3a11-4840-9697-4eff03527222,pending_new
+2026-12-03 20:26:50,calm,SPY,buy,4,,,volatility storm has calmed down,cb290a0c-ec1b-49d8-a85a-34ab2de6f333,pending_new

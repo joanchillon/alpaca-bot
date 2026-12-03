@@ -1,10 +1,17 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.39,-5.0,-0.1471
-2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,379.09,1.18,0.0016
-2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,528.85,6.49,0.0124
-2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,293.945,16.06,0.0185
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,52608.7,73.92,0.0226
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,52608.7,-1.55,-0.1267
+2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,379.64,2.28,0.003
+2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,528.63,6.27,0.012
+2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,294.12,16.58,0.0192
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,52389.75,60.02,0.0184
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,52389.75,-1.6,-0.1304
+,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,170.37,-0.77,-0.0004
+,Swing,PANW,PANW shares,4.0,464.69,1858.76,Open,,464.41,-1.12,-0.0006
+,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,174.83,-0.22,-0.0001
+,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1000.655,-0.62,-0.0006
+,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,738.48,-0.12,-0.0
+,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,176.37,-0.3,-0.0002
+,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,425.05,-0.58,-0.0003
 2026-12-03 19:03,Day trading (stocks in play),CMCSA,CMCSA shares,40.0,24.95,998.0,Lost,2026-12-03 19:25,24.88,-2.8,-0.0028
 2026-12-03 17:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.9513,10109.27,Won,2026-12-03 18:05,673.954,0.04,0.0
 2026-12-03 16:05,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.95,10109.25,Won,2026-12-03 17:05,674.0793,1.94,0.0002
