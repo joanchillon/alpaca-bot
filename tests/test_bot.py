@@ -248,7 +248,8 @@ def test_full_run_entries():
     assert {"orders.csv", "fills.csv", "equity.csv", "state.json"} <= set(files)
 
 
-def test_full_run_end_of_day():
+def test_full_run_end_of_day(monkeypatch):
+    monkeypatch.setattr(S, "DAILY_SPY_MAX_ABOVE", None)      # the fake market rises steeply; test the rest here
     now = datetime(2026, 12, 2, 15, 47, tzinfo=ET).astimezone(timezone.utc)
     held = [{"symbol": "AAPL", "qty": "10", "avg_entry_price": "220", "market_value": "2230", "asset_class": "us_equity",
              "current_price": "223"}]

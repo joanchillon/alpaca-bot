@@ -125,6 +125,13 @@ def spy_uptrend(ctx):
     return bool(s200 and closes[-1] > s200)
 
 
+def spy_overheated(ctx):
+    """SPY more than DAILY_SPY_MAX_ABOVE above its 200 day average."""
+    closes = [b["c"] for b in _daily_closes(ctx, ["SPY"]).get("SPY", [])]
+    s200 = sma(closes, 200)
+    return bool(s200 and S.DAILY_SPY_MAX_ABOVE and closes[-1] > s200 * (1 + S.DAILY_SPY_MAX_ABOVE))
+
+
 def daily_exit(closes, entry_price, held_days):
     c = closes[-1]
     s5 = sma(closes, 5)
@@ -165,7 +172,7 @@ def daily(ctx):
     for sym in list(entries):
         if sym not in mine:
             entries.pop(sym)
-    if not ctx.paused and (not S.DAILY_SPY_FILTER or spy_uptrend(ctx)):
+    if not ctx.paused and (not S.DAILY_SPY_FILTER or spy_uptrend(ctx)) and not spy_overheated(ctx):
         slots = S.DAILY_MAX_POSITIONS - len(ctx.positions_of("daily"))
         cands = []
         for sym in S.DAILY_UNIVERSE:

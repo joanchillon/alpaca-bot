@@ -54,6 +54,7 @@ LARGE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "BRK.B", "AVGO", "TSLA
          "INTC", "PFE", "VZ", "F"]
 DAILY_UNIVERSE = LARGE
 DAILY_MAX_POSITIONS = 10
+DAILY_SPY_MAX_ABOVE = 0.12   # lab 6b: skip new dip buys when SPY is 12%+ above its 200 day average (10 to 15% all helped)
 DAILY_RSI_BUY = 5
 DAILY_MAX_HOLD_DAYS = 0      # 0 = no time limit
 DAILY_STOP = 0               # 0 = no stop
@@ -161,3 +162,8 @@ OVERNIGHT_FUNDED_BY = ("day", "momo")
 # Lab round 5: only hold overnight while SPY is above its 200 day average. From the 1990s: QQQ worst drop -22%
 # instead of -36%, same return; it sat out 2008.
 OVERNIGHT_SPY_FILTER = True
+# Lab 6b: size by where the day closed. Full size when the signal fund closes in the bottom 25% of its day's
+# range, half size otherwise. 2001-2026 (QQQ+IWM): Sharpe 1.25 vs 1.10 (better before and after 2012),
+# worst drop -12.9% vs -20.8%; uses 63% of the money on average.
+OVERNIGHT_FULL_BELOW = 0.25
+OVERNIGHT_ELSE_SIZE = 0.5

@@ -67,6 +67,7 @@ def run(api, hh, mm):
 
 def test_buys_only_weak_closes_at_the_close(monkeypatch):
     monkeypatch.setattr(O.S, "OVERNIGHT_WEAK", 0.25)
+    monkeypatch.setattr(O.S, "OVERNIGHT_FULL_BELOW", None)
     day = datetime(2026, 12, 3).date()
     api = FakeApi(day, weak={"IWM"})
     run(api, 15, 46)
@@ -114,3 +115,13 @@ def test_no_overnight_in_a_downtrend(monkeypatch):
     api.spy = 90.0                                   # far below its 200 day average
     run(api, 15, 46)
     assert api.orders == []
+
+
+def test_half_size_after_strong_close(monkeypatch):
+    monkeypatch.setattr(O.S, "OVERNIGHT_WEAK", None)
+    monkeypatch.setattr(O.S, "OVERNIGHT_FULL_BELOW", 0.25)
+    monkeypatch.setattr(O.S, "OVERNIGHT_ELSE_SIZE", 0.5)
+    api = FakeApi(datetime(2026, 12, 3).date(), weak={"IWM"})
+    run(api, 15, 46)
+    q = {o["symbol"]: int(o["qty"]) for o in api.orders}
+    assert q == {"IWM": 125, "QQQM": 62}

@@ -72,7 +72,7 @@ class Overnight:
         cutoff = datetime.combine(today, time(15, 45), ET)
         signals = list(S.OVERNIGHT_SYMBOLS.values())
         bars = self.api.stock_bars(signals, "5Min", start, self.now())
-        picks = []
+        picks, size = [], {}
         for buy, read in S.OVERNIGHT_SYMBOLS.items():
             today_bars = [b for b in bars.get(read, []) if b["t"].astimezone(ET).date() == today
                           and b["t"] + timedelta(minutes=5) <= cutoff]
@@ -80,6 +80,8 @@ class Overnight:
             log(f"{read}: {len(today_bars)} bars, position in range {pos if pos is None else round(pos, 2)}")
             if len(today_bars) >= 60 and (S.OVERNIGHT_WEAK is None or (pos is not None and pos < S.OVERNIGHT_WEAK)):
                 picks.append(buy)
+                full = getattr(S, "OVERNIGHT_FULL_BELOW", None)
+                size[buy] = 1.0 if full is None or (pos is not None and pos < full) else getattr(S, "OVERNIGHT_ELSE_SIZE", 1.0)
         if not picks:
             return
         held = set(self.mine()) | {o["symbol"] for o in self.api.open_orders()}
@@ -89,11 +91,11 @@ class Overnight:
             px = prices.get(sym)
             if sym in held or not px:
                 continue
-            qty = math.floor(money / px)
+            qty = math.floor(money * size.get(sym, 1.0) / px)
             if qty >= 1:
                 self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="cls",
                                       client_order_id=self.cid(sym))
-                log(f"closing buy {qty} {sym} (~${qty * px:,.0f})")
+                log(f"closing buy {qty} {sym} (~${qty * px:,.0f}, {size.get(sym, 1.0):.0%} size)")
 
     def sell(self, at_open):
         selling = {o["symbol"] for o in self.api.open_orders(nested=False) if o["side"] == "sell"}
