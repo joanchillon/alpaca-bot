@@ -18,10 +18,10 @@
  "last_options": "2026-12-03",
  "owned": {
   "BTCUSD": "crypto",
+  "CMCSA": "day",
   "LIN": "day",
-  "TXN": "day",
   "NET": "day",
-  "CMCSA": "day"
+  "TXN": "day"
  },
  "start_equity": 100000.0,
  "wheel_reprice": {
