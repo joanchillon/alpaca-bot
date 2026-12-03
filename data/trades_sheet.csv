@@ -1,10 +1,10 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.35,-1.0,-0.0294
-2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,382.3851,7.77,0.0103
-2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,528.7,6.34,0.0121
-2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,294.38,17.36,0.0201
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,52443.7,63.45,0.0194
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,52443.7,-1.59,-0.1295
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.36,-2.0,-0.0588
+2026-12-03 15:49,Day trading (stocks in play),NET,NET shares,2.0,378.5,757.0,Open,,382.54,8.08,0.0107
+2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,528.9699,6.61,0.0127
+2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,293.49,14.69,0.017
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,51936.93,31.28,0.0096
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,51936.93,-1.69,-0.1379
 2026-12-03 17:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.9513,10109.27,Won,2026-12-03 18:05,673.954,0.04,0.0
 2026-12-03 16:05,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,673.95,10109.25,Won,2026-12-03 17:05,674.0793,1.94,0.0002
 2026-12-03 14:37,Day trading (stocks in play),PANW,PANW shares,2.0,462.015,924.03,Lost,2026-12-03 14:46,458.51,-7.01,-0.0076
