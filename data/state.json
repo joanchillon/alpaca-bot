@@ -10,9 +10,9 @@
  "health_alerted": {},
  "last_equity_hour": "2026-12-03 13",
  "last_fill_ids": [
-  "20261201182501599::effa8c30-ee54-45db-a62c-ba0ff9251040"
+  "20261203080015320::9d2eb5ec-1aa6-4753-bc75-b040b147199f"
  ],
- "last_fill_time": "2026-12-01T23:25:01.599923Z",
+ "last_fill_time": "2026-12-03T13:00:15.320335Z",
  "last_options": "2026-12-02",
  "owned": {
   "BTCUSD": "crypto"
