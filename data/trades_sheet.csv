@@ -1,8 +1,8 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,529.125,6.76,0.013
-2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,289.03,1.31,0.0015
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,52727.87,81.48,0.025
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,52727.87,-1.53,-0.1247
+2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Open,,527.62,5.26,0.0101
+2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Open,,288.6,0.02,0.0
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,52932.88,94.49,0.0289
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,52932.88,-1.49,-0.1213
 2026-12-03 14:37,Day trading (stocks in play),PANW,PANW shares,2.0,462.015,924.03,Lost,2026-12-03 14:46,458.51,-7.01,-0.0076
 2026-12-03 14:36,Day trading (stocks in play),HOOD,HOOD shares,14.0,71.0479,994.67,Lost,2026-12-03 14:43,70.51,-7.53,-0.0076
 2026-12-03 14:36,Day trading (stocks in play),ACN,ACN shares,4.0,232.98,931.92,Lost,2026-12-03 14:41,231.73,-5.0,-0.0054
