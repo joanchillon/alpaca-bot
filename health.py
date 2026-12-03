@@ -73,7 +73,7 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
             continue
         base = start_equity * money_of(k)
         if base > 0 and pl < -LOSS_LIMIT[k] * base:
-            out.append((f"loss-{k}", f"{k} has lost ${-pl:,.0f} ({-pl / base:.1%} of its money), more than half of "
+            out.append((f"loss-{k}-{today}", f"{k} has lost ${-pl:,.0f} ({-pl / base:.1%} of its money), more than half of "
                                      f"its backtest worst drop. Consider pausing it."))
 
     # 2. positions that should not be there
