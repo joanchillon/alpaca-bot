@@ -1,8 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-03T14:35:07,62be25c2,PANW,sell,stop,2,,459.1,day,new
-2026-12-03T14:35:07,ae74fc64,CRWD,sell,stop,3,,269.36,day,new
-2026-12-03T14:35:07,ac20f53f,HOOD,sell,stop,14,,70.52,day,new
-2026-12-03T14:35:07,9b8f7283,ACN,sell,stop,4,,231.8,day,new
 2026-12-03T14:35:07,c2ef5308,LIN,sell,stop,1,,521.4,day,new
 2026-12-03T14:35:07,79de2b40,TXN,sell,stop,3,,286.51,day,new
 2026-12-03T14:35:07,day,NET,buy,stop,2,,377.8,day,new
