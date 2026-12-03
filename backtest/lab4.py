@@ -141,7 +141,8 @@ def long_daily(sym):
         return pd.read_csv(path, index_col=0, parse_dates=True)
     df = None
     try:
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
+        from urllib.parse import quote
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(sym)}"
         r = requests.get(url, params={"period1": 0, "period2": int(time.time()), "interval": "1d", "events": "div,split"},
                          headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
         j = r.json()["chart"]["result"][0]
@@ -152,6 +153,7 @@ def long_daily(sym):
         f = df["adj"] / df["c"]
         for k in "ohlc":
             df[k] = df[k] * f
+        df["v"] = df["v"].fillna(0)                     # indexes like ^VIX have no volume
         df = df.drop(columns="adj").dropna()
         src = "yahoo"
     except Exception as e:
