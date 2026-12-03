@@ -65,7 +65,8 @@ def decide(state, price, upper, lower, vwap):
 
 
 class Momentum:
-    def __init__(self, api=None, clock=None):
+    def __init__(self, api=None, clock=None, symbol=SYMBOL, inverse=INVERSE, key="momo"):
+        self.symbol, self.inverse, self.key = symbol, inverse, key
         self.api = api or Alpaca(feed="iex")
         self.now = clock or (lambda: datetime.now(timezone.utc))
         self.day = None
@@ -78,22 +79,22 @@ class Momentum:
         self.moc_sent = False
 
     def cid(self, sym):
-        return f"momo-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
+        return f"{self.key}-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
 
     def budget(self):
-        return float(self.api.account()["equity"]) * S.ALLOC.get("momo", 0)
+        return float(self.api.account()["equity"]) * S.ALLOC.get(self.key, 0)
 
     def holding(self):
         pos = {p["symbol"]: p for p in self.api.positions()}
-        if SYMBOL in pos and float(pos[SYMBOL]["qty"]) > 0:
-            return "long", pos[SYMBOL]
-        if INVERSE in pos and float(pos[INVERSE]["qty"]) > 0:
-            return "short", pos[INVERSE]
+        if self.symbol in pos and float(pos[self.symbol]["qty"]) > 0:
+            return "long", pos[self.symbol]
+        if self.inverse in pos and float(pos[self.inverse]["qty"]) > 0:
+            return "short", pos[self.inverse]
         return None, None
 
     def prepare(self, today):
         start = self.now() - timedelta(days=40)
-        bars = self.api.history_bars([SYMBOL], "5Min", start, self.now()).get(SYMBOL, [])
+        bars = self.api.history_bars([self.symbol], "5Min", start, self.now()).get(self.symbol, [])
         by_day = {}
         for b in bars:
             t = b["t"].astimezone(ET)
@@ -105,7 +106,7 @@ class Momentum:
                 d["closes"][j] = b["c"]
         days = [d for _, d in sorted(by_day.items()) if d["open"]]
         self.sigma = noise_sigma(days)
-        daily = self.api.history_bars([SYMBOL], "1Day", start, self.now()).get(SYMBOL, [])
+        daily = self.api.history_bars([self.symbol], "1Day", start, self.now()).get(self.symbol, [])
         closes = [b["c"] for b in daily if b["t"].astimezone(ET).date() < today]
         self.prev_close = closes[-1] if closes else None
         rets = [b / a - 1 for a, b in zip(closes[-LOOKBACK - 1:-1], closes[-LOOKBACK:])]
@@ -117,7 +118,7 @@ class Momentum:
     def today_bars(self, today):
         start = datetime.combine(today, time(9, 30), ET)
         out = {}
-        for b in self.api.stock_bars([SYMBOL], "5Min", start, self.now()).get(SYMBOL, []):
+        for b in self.api.stock_bars([self.symbol], "5Min", start, self.now()).get(self.symbol, []):
             t = b["t"].astimezone(ET)
             if t.date() == today and b["t"] + timedelta(minutes=5) <= self.now():
                 out[bar_index(t)] = b
@@ -138,9 +139,9 @@ class Momentum:
         if action == "exit":
             self.api.close_position(pos["symbol"])
         elif action in ("enter_long", "enter_short") and not __import__("switch").paused():
-            sym = SYMBOL if action == "enter_long" else INVERSE
+            sym = self.symbol if action == "enter_long" else self.inverse
             notional = self.budget() * self.size
-            px = price if sym == SYMBOL else (self.api.latest_prices([INVERSE]).get(INVERSE) or 0)
+            px = price if sym == self.symbol else (self.api.latest_prices([self.inverse]).get(self.inverse) or 0)
             qty = math.floor(notional / px) if px else 0
             if qty >= 1:
                 self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="day",
@@ -157,7 +158,7 @@ class Momentum:
             log(f"market on close sell for {pos['symbol']}")
 
     def step(self):
-        if S.ALLOC.get("momo", 0) <= 0:
+        if S.ALLOC.get(self.key, 0) <= 0:
             return 60
         clock = self.api.clock()
         now = self.now().astimezone(ET)

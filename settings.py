@@ -187,12 +187,14 @@ OVERNIGHT_ELSE_SIZE = 0.5
 
 # ================================================================ second paper account: day trading only
 # Runs from GitHub (workflow "Day trading account") with its own keys and BOT_PROFILE=day2.
-# Only stocks in play and QQQ momentum, each with the whole account: up to 2x the money during the day,
-# always flat by the close, so no overnight borrowing. Everything else off. The main account is unaffected.
+# Day trading only: stocks in play and QQQ momentum, plus extra ideas for data (SPY momentum, gap fade on DIA,
+# lunch dip on IWM, afternoon breakout on XLK). Up to 2x the money during the day, always flat by the close,
+# so no overnight borrowing. Everything else off. The main account is unaffected.
 import os as _os
 if _os.environ.get("BOT_PROFILE") == "day2":
     ALLOC = {k: 0.0 for k in ALLOC}
-    ALLOC.update({"day": 1.0, "momo": 1.0})
+    # Up to 2x the money (the account's limit). The last four failed the backtests: here only to collect data.
+    ALLOC.update({"day": 0.5, "momo": 0.4, "spym": 0.3, "gap": 0.3, "lunch": 0.25, "pmbo": 0.25})
     OVERNIGHT_ON = False
     SWEEP_ON = False
     CRISIS_ON = False

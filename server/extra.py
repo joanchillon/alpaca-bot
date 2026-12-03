@@ -1,0 +1,172 @@
+"""
+Extra day trading strategies for the second paper account (BOT_PROFILE=day2), run only to collect paper data.
+They did NOT pass the backtests; each trades its own fund so they never touch the same symbol.
+
+GapFade     DIA (inverse DOG): at 9:35, a gap of 0.5%+ from yesterday's close is faded; out when the gap fills or at 11:00.
+LunchDip    IWM: at 11:55, down 0.6%+ from the open -> buy; sell at 15:50.
+PMBreakout  XLK: from 13:00, price clears the 9:30 to 12:00 high -> buy; out at the morning midpoint or 15:50.
+Order ids start with each strategy's money key ("gap-", "lunch-", "pmbo-").
+"""
+
+import math
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import settings as S
+from alpaca_api import Alpaca
+
+ET = ZoneInfo("America/New_York")
+EXIT_ALL = time(15, 50)
+
+
+def log(name, *a):
+    print(datetime.now(ET).strftime("%Y-%m-%d %H:%M:%S"), f"[{name}]", *a, flush=True)
+
+
+class Base:
+    key, symbols = "", ()
+
+    def __init__(self, api=None, clock=None):
+        self.api = api or Alpaca(feed="iex")
+        self.now = clock or (lambda: datetime.now(timezone.utc))
+        self.day = None
+        self.reset()
+
+    def reset(self):
+        self.entered = False
+        self.done = False
+
+    def cid(self, sym):
+        return f"{self.key}-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
+
+    def money(self):
+        return float(self.api.account()["equity"]) * S.ALLOC.get(self.key, 0)
+
+    def holding(self):
+        for p in self.api.positions():
+            if p["symbol"] in self.symbols and float(p["qty"]) > 0:
+                return p
+        return None
+
+    def buy(self, sym, why):
+        from switch import paused
+        if paused():
+            return
+        px = self.api.latest_prices([sym]).get(sym)
+        qty = math.floor(self.money() / px) if px else 0
+        if qty >= 1:
+            self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="day",
+                                  client_order_id=self.cid(sym))
+            log(self.key, f"buy {qty} {sym}: {why}")
+        self.entered = True
+
+    def sell(self, pos, why):
+        self.api.close_position(pos["symbol"])
+        log(self.key, f"sell {pos['symbol']}: {why}")
+
+    def today_bars(self, sym, until=None):
+        now = self.now()
+        start = datetime.combine(now.astimezone(ET).date(), time(9, 30), ET)
+        bars = self.api.stock_bars([sym], "5Min", start, now).get(sym, [])
+        bars = [b for b in bars if b["t"].astimezone(ET).date() == now.astimezone(ET).date()]
+        if until:
+            bars = [b for b in bars if (b["t"] + timedelta(minutes=5)).astimezone(ET).time() <= until]
+        return bars
+
+    def step(self):
+        if S.ALLOC.get(self.key, 0) <= 0:
+            return 60
+        now = self.now().astimezone(ET)
+        if self.day != now.date():
+            self.day = now.date()
+            self.reset()
+        if not self.api.clock()["is_open"]:
+            return 30
+        t = now.time()
+        pos = self.holding()
+        if pos and t >= EXIT_ALL:
+            self.sell(pos, "end of day")
+            return 15
+        self.tick(t, pos)
+        return 15
+
+    def tick(self, t, pos):
+        raise NotImplementedError
+
+
+class GapFade(Base):
+    key, symbols = "gap", ("DIA", "DOG")
+    THR = 0.005
+
+    def reset(self):
+        super().reset()
+        self.prev_close = None
+
+    def prev(self):
+        if self.prev_close is None:
+            today = self.now().astimezone(ET).date()
+            bars = self.api.history_bars(["DIA"], "1Day", self.now() - timedelta(days=10), self.now()).get("DIA", [])
+            closes = [b["c"] for b in bars if b["t"].astimezone(ET).date() < today]
+            self.prev_close = closes[-1] if closes else None
+        return self.prev_close
+
+    def tick(self, t, pos):
+        if not self.entered and not pos and time(9, 35, 10) <= t < time(9, 40):
+            bars = self.today_bars("DIA")
+            pc = self.prev()
+            self.entered = True
+            if not bars or not pc:
+                return
+            gap = bars[0]["o"] / pc - 1
+            if gap < -self.THR:
+                self.buy("DIA", f"gap down {gap:.2%}: fade up to {pc}")
+            elif gap > self.THR:
+                self.buy("DOG", f"gap up {gap:.2%}: fade down to {pc}")
+        elif pos and t >= time(9, 40):
+            pc = self.prev()
+            px = self.api.latest_prices(["DIA"]).get("DIA")
+            filled = pc and px and ((pos["symbol"] == "DIA" and px >= pc) or (pos["symbol"] == "DOG" and px <= pc))
+            if filled:
+                self.sell(pos, "gap filled")
+            elif t >= time(11, 0):
+                self.sell(pos, "11:00, gap not filled")
+
+
+class LunchDip(Base):
+    key, symbols = "lunch", ("IWM",)
+    THR = -0.006
+
+    def tick(self, t, pos):
+        if not self.entered and not pos and time(11, 55, 10) <= t < time(12, 0):
+            self.entered = True
+            bars = self.today_bars("IWM")
+            px = self.api.latest_prices(["IWM"]).get("IWM")
+            if bars and px and px / bars[0]["o"] - 1 < self.THR:
+                self.buy("IWM", f"down {px / bars[0]['o'] - 1:.2%} from the open at noon")
+
+
+class PMBreakout(Base):
+    key, symbols = "pmbo", ("XLK",)
+
+    def reset(self):
+        super().reset()
+        self.mid = None
+
+    def tick(self, t, pos):
+        if t < time(13, 0) or t >= time(15, 0) and not pos:
+            return
+        bars = self.today_bars("XLK")
+        morning = [b for b in bars if b["t"].astimezone(ET).time() < time(12, 0)]
+        lunch = [b for b in bars if time(12, 0) <= b["t"].astimezone(ET).time() < time(13, 0)]
+        if not morning:
+            return
+        hi, lo = max(b["h"] for b in morning), min(b["l"] for b in morning)
+        self.mid = (hi + lo) / 2
+        px = self.api.latest_prices(["XLK"]).get("XLK")
+        if not px:
+            return
+        if pos:
+            if px <= self.mid:
+                self.sell(pos, "back to the morning midpoint")
+        elif not self.entered and not (lunch and max(b["h"] for b in lunch) > hi) and px > hi:
+            self.buy("XLK", f"broke the morning high {hi}")
