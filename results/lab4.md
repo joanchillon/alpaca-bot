@@ -1,6 +1,6 @@
 # Lab round 4: a tougher backtest
 
-Run 2026-12-03 17:54 UTC
+Run 2026-12-03 19:52 UTC
 
 ## 1. Survivorship: the S&P 500 as it really was each day
 
@@ -53,7 +53,8 @@ Bootstrap: 2,000 alternative histories rebuilt from 20 day chunks of the real on
 | strategy | CAGR (real) | 5% worst case CAGR | median | 5% best | chance of losing money | bad case worst drop | deflated Sharpe |
 |---|---|---|---|---|---|---|---|
 | Daily dips (no survivorship) | 6.2% | 0.5% | 6.3% | 12.3% | 4% | -36% | 2% |
-| Swing (no survivorship) | 9.3% | -0.9% | 9.1% | 19.7% | 7% | -55% | 2% |
+| Swing (no survivorship) | 14.1% | 4.0% | 13.9% | 25.0% | 1% | -44% | 14% |
+| IBS mean reversion (SPY) | 12.2% | 6.4% | 12.1% | 19.3% | 0% | -26% | 76% |
 | Calm after the storm | 8.6% | 3.8% | 8.6% | 13.8% | 0% | -22% | 78% |
 | Overnight weak close (QQQ) | 6.3% | 2.6% | 6.3% | 10.3% | 0% | -20% | 85% |
 | QQQ momentum | 6.2% | 2.2% | 6.3% | 10.8% | 0% | -16% | 13% |
@@ -86,20 +87,21 @@ Bootstrap: 2,000 alternative histories rebuilt from 20 day chunks of the real on
 ## 6. Everything together (live money shares, rebalanced daily)
 
 Includes T-bill interest on about 24% of the account kept idle (BIL, 2.1%/yr).
-Without day trading (stocks in play, unproven) and with crypto only from 2021: CAGR 11.5%, worst drop -14.6%, Sharpe 1.13. SPY: 14.3%, -33.8%, 0.85.
-Bootstrap: 5% worst case 5.3%/yr, median 9.2%, 5% best 13.0%; bad case worst drop -22%.
+Without day trading (stocks in play, unproven) and with crypto only from 2021: CAGR 12.9%, worst drop -11.1%, Sharpe 1.30. SPY: 14.3%, -33.8%, 0.85.
+Bootstrap: 5% worst case 6.7%/yr, median 10.3%, 5% best 13.9%; bad case worst drop -17%.
 
 Correlation between strategies (daily):
 
-|                              |   Daily dips (no survivorship) |   Swing (no survivorship) |   Calm after the storm |   Options wheel (model) |   QQQ momentum |   Crypto trend + crash buying |   Pension month end (long) |
-|:-----------------------------|-------------------------------:|--------------------------:|-----------------------:|------------------------:|---------------:|------------------------------:|---------------------------:|
-| Daily dips (no survivorship) |                           1    |                      0.35 |                   0.18 |                    0.28 |          -0.07 |                          0.09 |                       0.11 |
-| Swing (no survivorship)      |                           0.35 |                      1    |                   0.27 |                    0.32 |          -0.1  |                          0.1  |                       0.09 |
-| Calm after the storm         |                           0.18 |                      0.27 |                   1    |                    0.44 |          -0.06 |                          0.12 |                       0.19 |
-| Options wheel (model)        |                           0.28 |                      0.32 |                   0.44 |                    1    |           0    |                          0.16 |                       0.21 |
-| QQQ momentum                 |                          -0.07 |                     -0.1  |                  -0.06 |                    0    |           1    |                          0.01 |                       0.04 |
-| Crypto trend + crash buying  |                           0.09 |                      0.1  |                   0.12 |                    0.16 |           0.01 |                          1    |                       0    |
-| Pension month end (long)     |                           0.11 |                      0.09 |                   0.19 |                    0.21 |           0.04 |                          0    |                       1    |
+|                              |   Daily dips (no survivorship) |   Swing (no survivorship) |   Calm after the storm |   Options wheel (model) |   QQQ momentum |   Crypto trend + crash buying |   Pension month end (long) |   IBS mean reversion (SPY) |
+|:-----------------------------|-------------------------------:|--------------------------:|-----------------------:|------------------------:|---------------:|------------------------------:|---------------------------:|---------------------------:|
+| Daily dips (no survivorship) |                           1    |                      0.36 |                   0.18 |                    0.28 |          -0.07 |                          0.09 |                       0.11 |                       0.34 |
+| Swing (no survivorship)      |                           0.36 |                      1    |                   0.25 |                    0.26 |          -0.08 |                          0.09 |                       0.08 |                       0.27 |
+| Calm after the storm         |                           0.18 |                      0.25 |                   1    |                    0.44 |          -0.06 |                          0.12 |                       0.19 |                       0.38 |
+| Options wheel (model)        |                           0.28 |                      0.26 |                   0.44 |                    1    |           0    |                          0.16 |                       0.21 |                       0.57 |
+| QQQ momentum                 |                          -0.07 |                     -0.08 |                  -0.06 |                    0    |           1    |                          0.01 |                       0.04 |                       0.04 |
+| Crypto trend + crash buying  |                           0.09 |                      0.09 |                   0.12 |                    0.16 |           0.01 |                          1    |                       0    |                       0.11 |
+| Pension month end (long)     |                           0.11 |                      0.08 |                   0.19 |                    0.21 |           0.04 |                          0    |                       1    |                       0.19 |
+| IBS mean reversion (SPY)     |                           0.34 |                      0.27 |                   0.38 |                    0.57 |           0.04 |                          0.11 |                       0.19 |                       1    |
 
-Per year: 2016 6.0%, 2017 11.5%, 2018 4.1%, 2019 8.4%, 2020 13.6%, 2021 20.6%, 2022 -9.5%, 2023 16.7%, 2024 25.3%, 2025 13.3%, 2026 19.6%
+Per year: 2016 6.4%, 2017 12.4%, 2018 2.7%, 2019 8.8%, 2020 21.1%, 2021 23.8%, 2022 -4.6%, 2023 15.9%, 2024 23.8%, 2025 15.4%, 2026 18.3%
 
