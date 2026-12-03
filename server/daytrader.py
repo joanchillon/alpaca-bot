@@ -235,6 +235,11 @@ class DayTrader:
         mine = [p for p in self.api.positions() if p["symbol"] in self.plan]
         pl = sum(float(p.get("unrealized_pl") or 0) for p in mine) + self.realized_today()
         if pl < -DAILY_LOSS_LIMIT * self.budget():
+            if "paper" in getattr(self.api, "base", "paper"):          # paper test: keep trading, we want the data; the limit is for real money
+                if not getattr(self, "_ll_logged", False):
+                    log(f"daily loss limit would have stopped entries now ({pl:,.0f}); paper, so trading on")
+                    self._ll_logged = True
+                return False
             log(f"daily loss limit hit ({pl:,.0f}): no new entries today")
             return True
         return False

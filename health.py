@@ -1,6 +1,7 @@
 """
 Health checks for the paper test (started 2026-12-02). Run at the end of every GitHub bot run.
 Each problem is reported once (remembered in state.json), as a GitHub issue that GitHub emails to Joan.
+Nothing here stops trading: on paper every strategy keeps going so we collect the data.
 
 A strategy is flagged as failing when:
   - it has lost more than half of its backtest worst drop on its own money
@@ -74,7 +75,7 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
         base = start_equity * money_of(k)
         if base > 0 and pl < -LOSS_LIMIT[k] * base:
             out.append((f"loss-{k}-{today}", f"{k} has lost ${-pl:,.0f} ({-pl / base:.1%} of its money), more than half of "
-                                     f"its backtest worst drop. Consider pausing it."))
+                                     f"its backtest worst drop. Paper test: it keeps trading; review before going live."))
 
     # 2. positions that should not be there
     t = now_et.hour * 60 + now_et.minute
