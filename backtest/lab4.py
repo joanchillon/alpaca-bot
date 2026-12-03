@@ -196,7 +196,8 @@ def real_put_leg(D, daily, start="2024-03-01"):
     from alpaca_api import DATA
     api = D.api
     rows = []
-    for sym in U.WHEEL:
+    import settings as S
+    for sym in S.WHEEL_UNIVERSE:                       # the stocks the bot really trades
         if sym not in daily:
             continue
         c = daily[sym]["c"]
@@ -474,18 +475,24 @@ def main():
 
     # ---------------------------------------------------------------- 6
     md += ["## 6. Everything together (live money shares, rebalanced daily)", ""]
-    shares = {"Daily dips (no survivorship)": 0.19, "Swing (no survivorship)": 0.21, "Calm after the storm": 0.08,
-              "Options wheel (model)": 0.17, "QQQ momentum": 0.15, "Crypto trend + crash buying": 0.10}
+    shares = {"Daily dips (no survivorship)": 0.17, "Swing (no survivorship)": 0.19, "Calm after the storm": 0.03,
+              "Options wheel (model)": 0.17, "QQQ momentum": 0.15, "Crypto trend + crash buying": 0.10,
+              "Pension month end (long)": 0.12}
     parts = {k: live[k] for k in shares if live.get(k) is not None}
     df = pd.DataFrame(parts).fillna(0)
     df = df[df.index >= "2016-01-01"]
     total = sum(df[k] * shares[k] for k in parts)
-    ov = live.get("Overnight weak close (QQQ)")
-    if ov is not None:
-        total = total + 0.25 * ov.reindex(total.index).fillna(0)          # uses the day trading money at night
-    pn = live.get("Pension month end (long)")
-    if pn is not None:
-        total = total + 0.08 * pn.reindex(total.index).fillna(0) * 0.66   # calm money is idle ~2/3 of the time
+    for col in ("QQQ every night (baseline)", "IWM every night (baseline)"):   # day trading money, every night
+        ov = load("daily_lab2.csv", col)
+        if ov is not None:
+            total = total + 0.125 * ov.reindex(total.index).fillna(0)
+    try:                                         # idle cash swept into T-bills (BIL as the stand in for SGOV)
+        bil = long_daily("BIL")["c"].pct_change().reindex(total.index).fillna(0)
+        idle = 0.17 * 0.5 + 0.19 * 0.4 + 0.15 * 0.5          # rough idle shares of dips, swing, pension/calm sleeves
+        total = total + idle * bil
+        md.append(f"Includes T-bill interest on about {idle:.0%} of the account kept idle (BIL, {stats(bil)['cagr']*100:.1f}%/yr).")
+    except Exception as e:
+        print("BIL", e)
     series["ALL together"] = total
     m, b = stats(total), bootstrap(total)
     spy_r = spy["c"].pct_change().reindex(total.index)

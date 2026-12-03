@@ -86,3 +86,44 @@ def test_reprice_options():
     assert ctx.api.cancelled == ["a"]
     assert ctx.api.sent[0]["limit_price"] == "0.32" and ctx.api.sent[0]["symbol"] == "SOFI270108P00012500"
     assert ctx.spent["options"] == 1250
+
+
+def test_sweep_parks_and_returns_cash():
+    from collections import defaultdict
+    import bot
+    import settings as S
+    import strategies as st
+
+    class Api:
+        def __init__(self):
+            self.sent = []
+
+        def latest_prices(self, syms):
+            return {s: 100.0 for s in syms}
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            return {"id": "x", "status": "new"}
+
+    class C(bot.Ctx):
+        def __init__(self, cash, held):
+            self.api = Api()
+            self.now = datetime(2026, 12, 3, 20, 54, tzinfo=timezone.utc)      # 15:54 New York
+            self.now_et = self.now.astimezone(bot.ET)
+            self.state, self.log, self.new_orders, self.orders = {}, [], [], []
+            self.spent = defaultdict(float)
+            self.equity, self.real_cash, self.market_open, self.paused = 100000.0, cash, True, False
+            self.positions = {"SGOV": {"qty": str(held), "market_value": str(held * 100), "current_price": "100"}} if held else {}
+            self.sweep_value = held * 100.0
+            self.cash = cash + self.sweep_value
+
+    keep = 100000 * (sum(S.ALLOC[k] for k in S.SWEEP_KEEP_FOR) + S.SWEEP_BUFFER)
+    c = C(keep + 20000, 0)                       # 20k idle: park it
+    st.sweep(c)
+    assert c.api.sent[0]["symbol"] == "SGOV" and c.api.sent[0]["side"] == "buy" and c.api.sent[0]["qty"] in ("199", "200")
+    c = C(keep - 10000, 300)                     # 10k short: sell 100 shares
+    st.sweep(c)
+    assert c.api.sent[0]["side"] == "sell" and c.api.sent[0]["qty"] == "100"
+    c = C(keep + 1000, 300)                      # small gap: leave it alone
+    st.sweep(c)
+    assert c.api.sent == []

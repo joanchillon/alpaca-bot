@@ -7,6 +7,8 @@ Env: ALPACA_KEY_ID, ALPACA_SECRET_KEY, LIVE ("true" for real money, anything els
 
 import csv
 import json
+import time
+import math
 import os
 import sys
 import traceback
@@ -28,7 +30,8 @@ DATA = os.environ.get("BOT_DATA_DIR", "data")
 # for those the bot remembers who bought what (OWNED, saved in state.json).
 OWNER = {}
 for _name, _syms in (("crypto", S.CRYPTO_UNIVERSE), ("options", S.WHEEL_UNIVERSE), ("momo", ["QQQ", "PSQ"]),
-                     ("calm", [S.CALM_SYMBOL]), ("overnight", list(S.OVERNIGHT_SYMBOLS))):
+                     ("calm", [S.CALM_SYMBOL]), ("overnight", list(S.OVERNIGHT_SYMBOLS)),
+                     ("sweep", [S.SWEEP_SYMBOL])):
     for _s in _syms:
         OWNER[_s.replace("/", "")] = _name
 SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
@@ -82,9 +85,12 @@ class Ctx:
         self.now_et = now.astimezone(ET)
         self.account = api.account()
         self.equity = float(self.account["equity"])
-        self.cash = max(float(self.account["cash"]), 0.0)
+        self.real_cash = max(float(self.account["cash"]), 0.0)
         self.market_open = bool(api.clock()["is_open"])
         self.positions = {norm(p["symbol"]): p for p in api.positions()}
+        sw = self.positions.get(S.SWEEP_SYMBOL)
+        self.sweep_value = float(sw["market_value"]) if sw else 0.0
+        self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
         self.orders = api.open_orders()
         DAY_SYMS.clear()
         DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
@@ -157,6 +163,8 @@ class Ctx:
         else:
             order["qty"] = str(qty)
         cost = notional or qty * est_price
+        if cost > self.real_cash and self.sweep_value > 0:
+            self.raise_cash(cost - self.real_cash)
         try:
             res = self.api.submit_order(**order)
         except Exception as e:
@@ -164,6 +172,7 @@ class Ctx:
             return False
         self.spent[strategy] += cost
         self.cash -= cost
+        self.real_cash -= cost
         self.new_orders.append(res)
         OWNED[norm(symbol)] = strategy
         self._record(strategy, symbol, "buy", qty, notional, "", reason, res.get("id", ""), res.get("status", ""))
@@ -182,6 +191,21 @@ class Ctx:
         self.new_orders.append(res)
         self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, res.get("id", ""), res.get("status", ""))
         return True
+
+    def raise_cash(self, need):
+        """Sell enough of the T-bill fund for a purchase (market hours only)."""
+        if not self.market_open:
+            return
+        sym = S.SWEEP_SYMBOL
+        px = float(self.positions[sym].get("current_price") or 100)
+        held = int(float(self.positions[sym]["qty"]))
+        qty = min(held, math.ceil(need * 1.01 / px) + 1)
+        if qty < 1:
+            return
+        if self.sell("sweep", sym, qty, f"cash for a purchase (${need:,.0f})"):
+            time.sleep(2)
+            self.real_cash = max(float(self.api.account()["cash"]), 0.0)
+            self.sweep_value = max(0.0, self.sweep_value - qty * px)
 
     def sell(self, strategy, symbol, qty, reason):
         """Sell part of a position (market order)."""
@@ -285,6 +309,11 @@ def main(now=None):
         except Exception as e:
             traceback.print_exc()
             errors.append(f"{name}: {e}")
+    try:
+        strategies.sweep(ctx)                    # last: parks whatever cash is left over
+    except Exception as e:
+        traceback.print_exc()
+        errors.append(f"sweep: {e}")
 
     append_csv("orders.csv", ORDER_HEADER, ctx.log)
     hour = now.strftime("%Y-%m-%d %H")

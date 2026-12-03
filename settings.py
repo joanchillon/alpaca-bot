@@ -128,6 +128,18 @@ PENSION_GAP = 0.02
 PENSION_SHARE = 0.12
 CALM_SHARE = 0.03
 
+# ---------------------------------------------------------------- cash sweep
+# About half the account is cash at any time (pension waits for month end, dips and swing have empty slots).
+# Cash beyond what the always-ready strategies need (day trading, QQQ momentum, overnight, crypto, options:
+# their full shares plus 3%) goes into SGOV, a 0 to 3 month Treasury bill ETF that pays about the T-bill rate.
+# It is sold back whenever a strategy needs the money. Moves only when the gap is over 3% of the account.
+SWEEP_ON = True
+SWEEP_SYMBOL = "SGOV"
+SWEEP_KEEP_FOR = ("day", "momo", "crypto", "options")
+SWEEP_BUFFER = 0.03
+SWEEP_STEP = 0.03
+SWEEP_WINDOW = ((15, 52), (15, 58))
+
 # ---------------------------------------------------------------- overnight (lab, Dec 2026)
 # At 15:45 New York time, if QQQ (bought as QQQM) or IWM sits in the bottom 25% of the day's
 # range, buy it at the close and sell at the next open. Uses the day trading money (idle at night).

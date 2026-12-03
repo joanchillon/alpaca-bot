@@ -541,4 +541,25 @@ def calm(ctx):
             ctx.buy("calm", sym, qty=qty, est_price=price, reason=why)
     ctx.mark_done("calm")
 
+def sweep(ctx):
+    """Park cash no strategy needs soon in a T-bill ETF; bring it back when cash runs low. Runs last, near the close."""
+    if not S.SWEEP_ON or not ctx.market_open or not ctx.due("sweep", S.SWEEP_WINDOW):
+        return
+    sym = S.SWEEP_SYMBOL
+    keep = ctx.equity * (sum(S.ALLOC.get(k, 0) for k in S.SWEEP_KEEP_FOR) + S.SWEEP_BUFFER)
+    gap = ctx.real_cash - keep
+    price = ctx.api.latest_prices([sym]).get(sym)
+    if not price:
+        return
+    held = int(float(ctx.positions[sym]["qty"])) if sym in ctx.positions else 0
+    if gap > ctx.equity * S.SWEEP_STEP and not ctx.paused and not ctx.has_open_order(sym):
+        qty = math.floor(gap / price)
+        if qty >= 1:
+            ctx.buy("sweep", sym, qty=qty, est_price=price, reason=f"idle cash to T-bills (${qty * price:,.0f})")
+    elif gap < -ctx.equity * S.SWEEP_STEP and held:
+        qty = min(held, math.ceil(-gap / price))
+        ctx.sell("sweep", sym, qty, "back to cash: strategies need it")
+    ctx.mark_done("sweep")
+
+
 ALL = [("daily", daily), ("swing", swing), ("calm", calm), ("crypto", crypto), ("options", wheel)]
