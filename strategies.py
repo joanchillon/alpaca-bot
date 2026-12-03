@@ -176,7 +176,7 @@ def daily(ctx):
         slots = S.DAILY_MAX_POSITIONS - len(ctx.positions_of("daily"))
         cands = []
         for sym in S.DAILY_UNIVERSE:
-            if sym in ctx.positions or ctx.has_open_order(sym):
+            if sym in ctx.positions or ctx.has_open_order(sym) or sym in ctx.day_today:
                 continue
             closes = [b["c"] for b in data.get(sym, [])]
             r = daily_entry(closes)
@@ -243,7 +243,7 @@ def swing(ctx):
         slots = S.SWING_MAX_POSITIONS - len(ctx.positions_of("swing"))
         cands = []
         for sym in S.SWING_UNIVERSE:
-            if sym in ctx.positions or ctx.has_open_order(sym):
+            if sym in ctx.positions or ctx.has_open_order(sym) or sym in ctx.day_today:
                 continue
             m = swing_entry(data.get(sym, []))
             if m is not None and getattr(S, "SWING_STOCK_TREND", False):

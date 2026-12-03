@@ -169,3 +169,21 @@ def test_crisis_sleeve_monthly_split():
     assert set(buys) == {"TLT", "GLD", "SGOV"}
     assert buys["TLT"] == buys["GLD"] == 49          # 1/6 of the ~29.9k idle money each, at $100
     assert c.state["crisis"]["month"] == "2026-12"
+
+
+def test_day_traded_symbols_are_left_alone():
+    from collections import defaultdict
+    import bot
+
+    class Api:
+        def orders(self, status="all", after=None, nested=True):
+            return [{"symbol": "PANW", "client_order_id": "day-in-PANW-1"}, {"symbol": "AAPL", "client_order_id": "swing-AAPL-1"}]
+
+    class C(bot.Ctx):
+        def __init__(self):
+            self.api = Api()
+            self.now = datetime(2026, 12, 3, 20, 26, tzinfo=timezone.utc)
+            self.now_et = self.now.astimezone(bot.ET)
+            self._day_today = None
+
+    assert C().day_today == {"PANW"}

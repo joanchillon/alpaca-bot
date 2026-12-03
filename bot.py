@@ -92,6 +92,7 @@ class Ctx:
                                if s in self.positions)
         self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
         self.orders = api.open_orders()
+        self._day_today = None
         DAY_SYMS.clear()
         DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
         self.spent = defaultdict(float)
@@ -194,6 +195,19 @@ class Ctx:
         self.new_orders.append(res)
         self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, res.get("id", ""), res.get("status", ""))
         return True
+
+    @property
+    def day_today(self):
+        """Symbols the day trader traded today (any 'day-' order since midnight New York). Other strategies leave
+        them alone until tomorrow: the day trader's 15:45 sell closes the whole position in those symbols."""
+        if self._day_today is None:
+            start = self.now_et.replace(hour=0, minute=0, second=0, microsecond=0)
+            try:
+                self._day_today = {norm(o["symbol"]) for o in self.api.orders(status="all", after=start)
+                                   if str(o.get("client_order_id", "")).startswith("day-")}
+            except Exception:
+                self._day_today = set()
+        return self._day_today
 
     def raise_cash(self, need):
         """Sell enough of the T-bill fund (then the crisis sleeve) for a purchase (market hours only)."""
