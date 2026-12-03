@@ -193,8 +193,10 @@ OVERNIGHT_ELSE_SIZE = 0.5
 import os as _os
 if _os.environ.get("BOT_PROFILE") == "day2":
     ALLOC = {k: 0.0 for k in ALLOC}
-    # Up to 2x the money (the account's limit). The last four failed the backtests: here only to collect data.
-    ALLOC.update({"day": 0.5, "momo": 0.4, "spym": 0.3, "gap": 0.3, "lunch": 0.15, "pmbo": 0.15, "trend": 0.2})
+    # Up to 2x the money (the account's limit), weighted to what the backtests support: QQQ momentum most,
+    # then afternoon trend day and stocks in play; SPY momentum small. Gap fade, lunch dip and afternoon
+    # breakout lost money in the backtests, so they are off (set a share here to collect data on them again).
+    ALLOC.update({"day": 0.5, "momo": 0.8, "trend": 0.4, "spym": 0.3, "gap": 0.0, "lunch": 0.0, "pmbo": 0.0})
     OVERNIGHT_ON = False
     SWEEP_ON = False
     CRISIS_ON = False
