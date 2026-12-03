@@ -1,1 +1,10 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-03T14:35:07,79de2b40,TXN,sell,stop,3,,286.51,day,new
+2026-12-03T14:35:07,day,LIN,buy,stop,1,,522.34,day,new
+2026-12-03T14:35:07,day,ACN,buy,stop,4,,232.81,day,new
+2026-12-03T14:35:07,day,NET,buy,stop,2,,377.8,day,new
+2026-12-03T14:35:07,day,CMCSA,buy,stop,40,,24.95,day,new
+2026-12-03T14:35:07,day,HOOD,buy,stop,14,,71,day,new
+2026-12-03T14:35:07,day,CRWD,buy,stop,3,,270.88,day,new
+2026-12-03T14:35:07,day,PANW,buy,stop,2,,461.34,day,new
+2026-12-03T14:35:07,day,CRM,buy,stop,5,,172.42,day,new

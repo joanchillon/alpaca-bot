@@ -7,12 +7,14 @@
   "BTCUSD": "2026-12-03T12:00:00+00:00"
  },
  "crypto_sold": {},
- "health_alerted": {},
+ "health_alerted": {
+  "loss-day": "2026-12-03 14:35"
+ },
  "last_equity_hour": "2026-12-03 14",
  "last_fill_ids": [
-  "20261203080015320::9d2eb5ec-1aa6-4753-bc75-b040b147199f"
+  "20261203093535841::1b0fd9a8-3a46-4381-9da7-ac09691d193a"
  ],
- "last_fill_time": "2026-12-03T13:00:15.320335Z",
+ "last_fill_time": "2026-12-03T14:35:35.841442Z",
  "last_options": "2026-12-02",
  "owned": {
   "BTCUSD": "crypto"
