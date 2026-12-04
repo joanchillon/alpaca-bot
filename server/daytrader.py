@@ -160,9 +160,10 @@ class DayTrader:
         picks = pick(first, self.usual, self.atrs)
         last = self.api.latest_prices([s for _, s in picks]) if picks else {}
         held = {p["symbol"] for p in self.api.positions()}
+        pending = {o["symbol"] for o in self.api.open_orders(nested=False)}
         for rv, s in picks:
             hi, a = first[s]["h"], self.atrs[s]
-            if s in held:
+            if s in held or s in pending or s in self.plan:     # never a second entry for the same stock
                 continue
             if last.get(s, 0) > hi:
                 log(f"skip {s}: already above its high {hi:.2f}")
@@ -178,8 +179,15 @@ class DayTrader:
                 self.api.submit_order(**order, order_class="oto", stop_loss={"stop_price": str(stop)})
                 kind = "oto"
             except AlpacaError as e:
+                if "stop price must be greater" in str(e):    # it moved above the high in the meantime: same as the skip above
+                    log(f"skip {s}: already above its high {hi:.2f}")
+                    continue
                 log(f"oto refused for {s} ({e.status}), using a plain stop and watching it")
-                self.api.submit_order(**order)
+                try:
+                    self.api.submit_order(**order)
+                except AlpacaError as e2:
+                    log(f"skip {s}: entry refused ({e2.status}) {str(e2)[:120]}")
+                    continue
                 kind = "watch"
             self.plan[s] = {"entry": entry, "stop": stop, "qty": qty, "kind": kind, "protected": kind == "oto"}
             log(f"buy stop {s} x{qty} at {entry} stop {stop} (rel volume {rv:.1f}, {kind})")
@@ -274,8 +282,8 @@ class DayTrader:
             self.prepare(today)
             self.prepared = True
         if not self.placed and time(9, 35, 5) <= t < time(9, 40):
+            self.placed = True                     # first: an error inside must never lead to a second round of entries
             self.place(today)
-            self.placed = True
         if self.placed and not self.flat:
             self.protect()
         if self.placed and not self.cancelled and (t >= ENTRY_END or self.loss_limit_hit()):

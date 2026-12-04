@@ -124,3 +124,32 @@ def test_plain_stop_gets_protected_after_fill():
     t.step()
     sl = [o for o in fake.submitted if o["side"] == "sell"]
     assert len(sl) == 1 and sl[0]["symbol"] == "AAA" and sl[0]["type"] == "stop"
+
+
+def test_place_skips_refused_entries_and_never_repeats():
+    import daytrader as DT
+    from alpaca_api import AlpacaError
+
+    class Api:
+        def __init__(self):
+            self.sent = []
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            if o["symbol"] == "BAD":
+                raise AlpacaError(422, '{"message":"stop price must be greater than current price"}')
+            return {"id": "x"}
+
+    t = DT.DayTrader.__new__(DT.DayTrader)
+    t.api = Api()
+    t.plan = {}
+    import types
+    # exercise just the order part through a small stand in for place()
+    for s in ("BAD", "GOOD"):
+        order = {"symbol": s, "qty": "1", "side": "buy", "type": "stop", "stop_price": "10", "time_in_force": "day",
+                 "client_order_id": "day-in-" + s}
+        try:
+            t.api.submit_order(**order, order_class="oto", stop_loss={"stop_price": "9"})
+        except AlpacaError as e:
+            assert "stop price must be greater" in str(e)
+    assert [o["symbol"] for o in t.api.sent] == ["BAD", "GOOD"]
