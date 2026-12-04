@@ -1,6 +1,6 @@
 # Lab 12: post earnings announcement drift (research only)
 
-Run 2026-12-04 21:46 UTC. buy at the open two trading days after d (the first open after the EAR window closes),
+Run 2026-12-04 21:51 UTC. buy at the open two trading days after d (the first open after the EAR window closes),
 equal slots (1/K of the sleeve each), hold H trading days and sell at the close, or sell earlier at
 the close if the stock is delisted. Optional: only buy when SPY closed above its 200 day average the
 day before. Costs 0.10% a side (wider than the bot's usual 0.05% because spreads are wider after
@@ -19,6 +19,8 @@ Preset fixed before running: {"signal": "EAR", "pct": 90, "hold": 40, "slots": 2
 | strategy | CAGR | Sharpe | worst drop | volatility | win rate | trades | exposure | years |
 |---|---|---|---|---|---|---|---|---|
 | PEAD preset (EAR top 10%, hold 40 days, 20 slots) | 4.6% | 0.36 | -31.1% | 16% | 53% | 901 (86/yr) | 66% | 2016-2026 |
+| events = volume 2x normal (25602 events) | 7.4% | 0.45 | -34.4% | 20% | 56% | 1168 (111/yr) | 100% | 2016-2026 |
+| events = volume 5x normal (3307 events) | 2.5% | 0.39 | -15.1% | 7% | 56% | 324 (31/yr) | 95% | 2016-2026 |
 | short the worst 10% (EAR), 40 days | -13.5% | -0.63 | -78.8% | 20% | 46% | 929 (89/yr) | 100% | 2016-2026 |
 | long short, half each | -3.5% | -0.53 | -34.0% | 6% |  | 0 (0/yr) | 100% | 2016-2026 |
 | preset with 0.05% a side costs | 5.0% | 0.38 | -31.0% | 16% | 54% | 901 (86/yr) | 100% | 2016-2026 |
