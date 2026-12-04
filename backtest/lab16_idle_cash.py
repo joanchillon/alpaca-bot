@@ -120,7 +120,7 @@ def main():
         "Pension month end": load("daily_lab4.csv", "long | Pension month end (SPY vs TLT)"),
     }
     try:
-        parts["Crypto trend + crash buying"] = crypto_series(load("daily_lab4.csv", "Daily dips | 100 most traded S&P members at the time").index)
+        parts["Crypto trend + crash buying"] = crypto_series(load("daily_lab4.csv", "Daily dips | 100 most traded S&P members at the time").dropna().index)
     except Exception:
         traceback.print_exc()
     df = pd.DataFrame(parts).fillna(0)
