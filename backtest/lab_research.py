@@ -5,7 +5,8 @@ import sys
 import time
 import traceback
 
-NAMES = {"12": "lab12_pead", "13": "lab13_sector", "14": "lab14_tsmom", "15": "lab15_pairs"}
+NAMES = {"12": "lab12_pead", "13": "lab13_sector", "14": "lab14_tsmom", "15": "lab15_pairs", "16": "lab16_idle_cash",
+         "17": "lab17_crypto_diag", "18": "lab18_swing"}
 
 if __name__ == "__main__":
     sys.path.insert(0, __file__.rsplit("/", 1)[0])
