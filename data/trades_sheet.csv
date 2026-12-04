@@ -1,16 +1,16 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.72,20.55,0.0045
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.74,23.29,0.0051
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.0631,3.53,0.0008
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.47,5.49,0.0003
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,735.83,-10.72,-0.0036
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.46,3.66,0.0002
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,735.51,-12.0,-0.0041
 2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,177.22,23.68,0.0135
-2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,420.3396,-19.42,-0.0114
+2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,419.93,-21.06,-0.0124
 2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,175.0,-14.0,-0.0079
 2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1009.0,7.73,0.0077
 2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,169.5,-10.34,-0.0055
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.39,-5.0,-0.1471
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,51958.63,32.66,0.01
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,51958.63,-1.69,-0.1375
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,51937.23,31.3,0.0096
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,51937.23,-1.69,-0.1379
 2026-12-03 20:26,Swing,PANW,PANW shares,4.0,464.69,1858.76,Lost,2026-12-03 20:45,462.605,-8.34,-0.0045
 2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Won,2026-12-03 20:45,293.61,15.05,0.0174
 2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Won,2026-12-03 20:45,528.28,5.92,0.0113
