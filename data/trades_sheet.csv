@@ -1,16 +1,16 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.91,46.58,0.0101
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.04,0.0,0.0
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.46,3.66,0.0002
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,731.28,-28.92,-0.0098
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.47,5.49,0.0003
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,730.94,-30.28,-0.0103
 2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,176.88,20.28,0.0116
-2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,414.0,-44.78,-0.0263
+2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,414.09,-44.42,-0.0261
 2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,175.95,-4.5,-0.0026
 2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,997.8947,-3.38,-0.0034
 2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,169.5,-10.34,-0.0055
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.39,-5.0,-0.1471
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50716.3,-46.18,-0.0141
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50716.3,-1.94,-0.1581
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50215.9,-77.94,-0.0239
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50215.9,-2.04,-0.1664
 2026-12-03 20:26,Swing,PANW,PANW shares,4.0,464.69,1858.76,Lost,2026-12-03 20:45,462.605,-8.34,-0.0045
 2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Won,2026-12-03 20:45,293.61,15.05,0.0174
 2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Won,2026-12-03 20:45,528.28,5.92,0.0113
