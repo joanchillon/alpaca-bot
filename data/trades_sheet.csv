@@ -1,19 +1,19 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-04 15:05,Day trading (QQQ momentum),PSQ,PSQ shares,368.0,27.7579,10214.9,Open,,27.775,6.3,0.0006
-2026-12-04 14:36,Day trading (stocks in play),VZ,VZ shares,20.0,48.34,966.8,Open,,49.265,18.5,0.0191
-2026-12-04 14:35,Day trading (stocks in play),VZ,VZ shares,20.0,48.3325,966.65,Open,,49.265,18.65,0.0193
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.9846,56.8,0.0124
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.995,-6.88,-0.0015
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.465,4.58,0.0002
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,730.04,-33.88,-0.0115
-2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,177.66,28.08,0.0161
-2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,410.17,-60.1,-0.0353
-2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,180.54,41.4,0.0235
-2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1014.96,13.69,0.0137
-2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,168.23,-24.31,-0.013
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.5,-16.0,-0.4706
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50957.7,-30.86,-0.0095
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50957.7,-1.89,-0.1541
+2026-12-04 15:05,Day trading (QQQ momentum),PSQ,PSQ shares,368.0,27.7579,10214.9,Open,,27.7799,8.1,0.0008
+2026-12-04 14:36,Day trading (stocks in play),VZ,VZ shares,20.0,48.34,966.8,Open,,49.1,15.2,0.0157
+2026-12-04 14:35,Day trading (stocks in play),VZ,VZ shares,20.0,48.3325,966.65,Open,,49.1,15.35,0.0159
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.98,56.17,0.0122
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.98,-9.18,-0.002
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4699,5.47,0.0003
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,729.85,-34.64,-0.0117
+2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,177.645,27.93,0.016
+2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,409.98,-60.86,-0.0358
+2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,179.96,35.6,0.0202
+2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1014.375,13.11,0.0131
+2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,168.375,-22.72,-0.0121
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.49,-15.0,-0.4412
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50725.54,-45.6,-0.014
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50725.54,-1.94,-0.158
 2026-12-04 14:46,Day trading (stocks in play),UPST,UPST shares,57.0,17.35,988.95,Lost,2026-12-04 14:48,17.21,-7.98,-0.0081
 2026-12-04 14:40,Day trading (stocks in play),TTD,TTD shares,61.0,16.2541,991.5,Lost,2026-12-04 14:41,16.1574,-5.9,-0.006
 2026-12-04 14:40,Day trading (stocks in play),TTD,TTD shares,61.0,16.2505,991.28,Lost,2026-12-04 14:41,16.1446,-6.46,-0.0065
