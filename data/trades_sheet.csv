@@ -1,16 +1,16 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.88,42.47,0.0092
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,33.89,43.84,0.0095
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.14,15.3,0.0033
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4603,3.71,0.0002
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,732.2758,-24.94,-0.0084
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.46,3.66,0.0002
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,732.13,-25.52,-0.0086
 2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,176.88,20.28,0.0116
-2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,412.745,-49.8,-0.0293
-2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,176.5,1.0,0.0006
+2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,412.71,-49.94,-0.0294
+2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,176.91,5.1,0.0029
 2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,997.8947,-3.38,-0.0034
 2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,169.5,-10.34,-0.0055
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.39,-5.0,-0.1471
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50915.31,-33.55,-0.0103
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50915.31,-1.9,-0.1548
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,50590.15,-54.19,-0.0166
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,50590.15,-1.96,-0.1602
 2026-12-03 20:26,Swing,PANW,PANW shares,4.0,464.69,1858.76,Lost,2026-12-03 20:45,462.605,-8.34,-0.0045
 2026-12-03 14:35,Day trading (stocks in play),TXN,TXN shares,3.0,288.5933,865.78,Won,2026-12-03 20:45,293.61,15.05,0.0174
 2026-12-03 14:36,Day trading (stocks in play),LIN,LIN shares,1.0,522.36,522.36,Won,2026-12-03 20:45,528.28,5.92,0.0113
