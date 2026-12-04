@@ -32,14 +32,13 @@
  "last_daily": "2026-12-03",
  "last_equity_hour": "2026-12-04 16",
  "last_fill_ids": [
-  "20261204105305533::e6017754-053c-464b-b60f-8ac2f8e1fddd"
+  "20261204110522161::f8e11d06-9bbf-40f4-ad9b-ad6429ce2767"
  ],
- "last_fill_time": "2026-12-04T15:53:05.533203Z",
+ "last_fill_time": "2026-12-04T16:05:22.161738Z",
  "last_options": "2026-12-04",
  "last_sweep": "2026-12-03",
  "last_swing": "2026-12-03",
  "owned": {
-  "ABT": "day",
   "BTCUSD": "crypto",
   "EMR": "swing",
   "PG": "swing",
