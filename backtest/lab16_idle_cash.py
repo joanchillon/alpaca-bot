@@ -134,10 +134,21 @@ def main():
     both = pd.concat([total, saved], axis=1, keys=["rebuilt", "saved"]).fillna(0)
     diff = (both["rebuilt"] - both["saved"]).abs().max()
     m_all = R.full_stats(saved.fillna(0))
+    m_rb = trading_days_stats(total)
+    gap = (both["rebuilt"] - both["saved"])
+    md_rebuild = [f"Rebuilt today: CAGR {m_rb['cagr']*100:.1f}%, Sharpe {m_rb['sharpe']:.2f} (trading days), worst drop "
+                  f"{m_rb['dd']*100:.1f}%. Days before 2021 (no crypto) differ by at most {gap[gap.index < '2021-01-01'].abs().max():.1e}; "
+                  f"from 2021 by up to {gap[gap.index >= '2021-01-01'].abs().max():.1e}, so any difference is in the crypto part "
+                  "(recomputed from today's crypto data).", ""]
+    if "Crypto trend + crash buying" in parts:
+        cy = parts["Crypto trend + crash buying"]
+        series["crypto part (rebuilt)"] = cy
+        md_rebuild += ["Crypto part per year, rebuilt: " + R.per_year(cy[cy.index >= "2021-01-01"]), ""]
+    series["Bot rebuilt today"] = total
     m_td = trading_days_stats(saved.fillna(0))
     md += ["## A. Where the 12.9% comes from", "",
            f"Rebuilt from its parts: largest daily difference from the saved lab 4 series {diff:.2e} "
-           f"({'matches' if diff < 1e-4 else 'DOES NOT MATCH, see below'}).", "",
+           f"({'matches' if diff < 1e-4 else 'does not match exactly'}).", ""] + md_rebuild + [
            f"Saved series, 2016-01 to {saved.index[-1]:%Y-%m}: CAGR {m_all['cagr']*100:.1f}%, worst drop {m_all['dd']*100:.1f}%. "
            f"Sharpe as printed in lab 4: {m_all['sharpe']:.2f}. That figure is too low: the series has "
            f"{(saved.index.dayofweek >= 5).sum()} weekend rows that are all zero (they come from crypto ideas stored in the "
@@ -145,7 +156,6 @@ def main():
            "The 1.45 in the strategy research report is this trading day figure, measured on slightly different days.", "",
            "| part | money share | CAGR on its own money | Sharpe | worst drop | approx. points of the bot's yearly return |",
            "|---|---|---|---|---|---|"]
-    yrs = (df.index[-1] - df.index[0]).days / 365.25
     contrib = {}
     for k in parts:
         x = df[k][df.index.dayofweek < 5]
