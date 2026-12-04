@@ -20,3 +20,8 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-03 20:56:50,sweep,SGOV,buy,183,,,idle cash to T-bills,9f85157b-43a6-4c68-92e8-2244370e99f4,pending_new
 2026-12-04 15:03:00,options,BAC261231P00045000,sell option,1,,0.66,"cash secured put 45.0 strike, 27 days, 20% a year",b620bd85-6712-4c5f-b78b-175fd539284e,pending_new
 2026-12-04 15:52:59,options,BAC261231P00045000,sell option,1,,0.59,"unfilled for 49 min, price lowered to 0.59",3381098f-7d95-4fe4-aa5e-87b34f15f17b,pending_new
+2026-12-04 20:28:20,swing,EMR,sell all,11,,,SPY below its 200 day average,834a0aea-7bc2-4bef-95fb-e58f12573892,pending_new
+2026-12-04 20:28:20,swing,PG,sell all,10,,,SPY below its 200 day average,8c6df751-0913-44d1-a24d-c9db3c4f8de5,pending_new
+2026-12-04 20:28:20,swing,REGN,sell all,1,,,SPY below its 200 day average,4ecc01e3-e2ee-4477-b9bb-33c58756d1d4,pending_new
+2026-12-04 20:28:20,swing,TGT,sell all,10,,,SPY below its 200 day average,c7703994-88d9-436a-aec4-19573505e99b,pending_new
+2026-12-04 20:28:20,swing,TSLA,sell all,4,,,SPY below its 200 day average,293a4ac4-8972-44d2-9184-08179080b6f2,pending_new
