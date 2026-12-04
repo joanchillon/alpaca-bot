@@ -1,11 +1,11 @@
 Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return on money used,Open now ($)
-Day trading (stocks in play),22,2,20,0.0909,-110.27,-0.0057,1973.0
-Day trading (QQQ momentum),2,2,0,1.0,1.98,0.0001,10212.0
+Day trading (stocks in play),22,2,20,0.0909,-110.27,-0.0057,1970.6
+Day trading (QQQ momentum),2,2,0,1.0,1.98,0.0001,10221.2
 Overnight (every night),0,0,0,,0.0,,0.0
 Daily dips,0,0,0,,0.0,,0.0
-Swing,1,0,1,0.0,-8.34,-0.0045,8095.44
-Calm after the storm,0,0,0,,0.0,,2922.84
-Crypto,2,0,2,0.0,-97.57,-0.01,3248.35
-Options wheel,0,0,0,,0.0,,51.0
+Swing,1,0,1,0.0,-8.34,-0.0045,8088.17
+Calm after the storm,0,0,0,,0.0,,2920.16
+Crypto,2,0,2,0.0,-97.57,-0.01,3244.49
+Options wheel,0,0,0,,0.0,,50.0
 IBS mean reversion (S&P 500),0,0,0,,0.0,,0.0
-Idle cash: crisis sleeve + T-bills,0,0,0,,0.0,,27622.13
+Idle cash: crisis sleeve + T-bills,0,0,0,,0.0,,27630.22
