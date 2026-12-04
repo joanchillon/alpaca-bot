@@ -1,12 +1,12 @@
 # Lab 16: the 12.9% in detail, and idle cash hybrids (research only)
 
-Run 2026-12-04 22:18 UTC.
+Run 2026-12-04 22:39 UTC.
 
 ## A. Where the 12.9% comes from
 
-Rebuilt from its parts: largest daily difference from the saved lab 4 series 1.04e-02 (does not match exactly).
+Rebuilt from its parts: largest daily difference from the saved lab 4 series 6.13e-08 (matches).
 
-Rebuilt today: CAGR 12.5%, Sharpe 1.40 (trading days), worst drop -11.1%. Days before 2021 (no crypto) differ by at most 5.4e-08; from 2021 by up to 1.0e-02, so any difference is in the crypto part (recomputed from today's crypto data).
+Rebuilt today: CAGR 12.9%, Sharpe 1.44 (trading days), worst drop -11.1%. Days before 2021 (no crypto) differ by at most 5.4e-08; from 2021 by up to 6.1e-08, so any difference is in the crypto part (recomputed from today's crypto data).
 
 Crypto part per year, rebuilt: 2021 +149%, 2022 -24%, 2023 +55%, 2024 +37%, 2025 +33%, 2026 -3%
 
@@ -21,7 +21,7 @@ Saved series, 2016-01 to 2026-12: CAGR 12.9%, worst drop -11.1%. Sharpe as print
 | QQQ momentum | 15% | 4.5% | 0.66 | -11.2% | 0.7 |
 | Options wheel (model) | 10% | 8.3% | 0.71 | -25.1% | 0.9 |
 | Pension month end | 12% | 3.5% | 0.74 | -9.8% | 0.4 |
-| Crypto trend + crash buying | 10% | 12.7% | 0.60 | -40.0% | 1.5 |
+| Crypto trend + crash buying | 10% | 16.3% | 0.70 | -41.6% | 1.8 |
 | Overnight QQQ (every night, day trading money) | 12.5% | 9.8% | 0.74 | -28.5% | 1.3 |
 | Overnight IWM (every night, day trading money) | 12.5% | 12.4% | 0.89 | -31.4% | 1.6 |
 | Idle cash in T-bills (BIL) | 24% | 2.1% | | | 0.4 |
@@ -34,14 +34,14 @@ Correlation between the parts (trading days):
 
 |                             |   Daily dips |   Swing |   IBS (SPY) |   Calm after the storm |   QQQ momentum |   Options wheel (model) |   Pension month end |   Crypto trend + crash buying |
 |:----------------------------|-------------:|--------:|------------:|-----------------------:|---------------:|------------------------:|--------------------:|------------------------------:|
-| Daily dips                  |         1    |    0.36 |        0.34 |                   0.18 |          -0.07 |                    0.28 |                0.11 |                          0.09 |
-| Swing                       |         0.36 |    1    |        0.27 |                   0.25 |          -0.08 |                    0.26 |                0.08 |                          0.09 |
+| Daily dips                  |         1    |    0.36 |        0.34 |                   0.18 |          -0.07 |                    0.28 |                0.11 |                          0.08 |
+| Swing                       |         0.36 |    1    |        0.27 |                   0.25 |          -0.08 |                    0.26 |                0.08 |                          0.08 |
 | IBS (SPY)                   |         0.34 |    0.27 |        1    |                   0.38 |           0.04 |                    0.57 |                0.19 |                          0.08 |
-| Calm after the storm        |         0.18 |    0.25 |        0.38 |                   1    |          -0.05 |                    0.44 |                0.19 |                          0.07 |
+| Calm after the storm        |         0.18 |    0.25 |        0.38 |                   1    |          -0.05 |                    0.44 |                0.19 |                          0.09 |
 | QQQ momentum                |        -0.07 |   -0.08 |        0.04 |                  -0.05 |           1    |                    0    |                0.04 |                          0.01 |
-| Options wheel (model)       |         0.28 |    0.26 |        0.57 |                   0.44 |           0    |                    1    |                0.21 |                          0.13 |
+| Options wheel (model)       |         0.28 |    0.26 |        0.57 |                   0.44 |           0    |                    1    |                0.21 |                          0.12 |
 | Pension month end           |         0.11 |    0.08 |        0.19 |                   0.19 |           0.04 |                    0.21 |                1    |                          0    |
-| Crypto trend + crash buying |         0.09 |    0.09 |        0.08 |                   0.07 |           0.01 |                    0.13 |                0    |                          1    |
+| Crypto trend + crash buying |         0.08 |    0.08 |        0.08 |                   0.09 |           0.01 |                    0.12 |                0    |                          1    |
 
 What this number does NOT include or assumes:
 
@@ -119,11 +119,11 @@ The bot's idle cash (about 24% of the account, as in lab 4) runs each rule inste
 | as lab 4 | R4 wider crisis rule | 13.5% | 1.41 | -12.0% | -4.2% | -11.4% | -7.6% | -8.3% |
 | as lab 4 | R5 switch on SPY 200 day | 13.2% | 1.40 | -12.0% | -4.1% | -11.1% | -7.3% | -8.7% |
 | | | | | | | | | |
-| live overnight rules | R0 T-bills | 11.7% | 1.53 | -6.1% | -3.8% | -4.9% | -4.6% | -5.5% |
-| live overnight rules | R1 crisis rule (live) | 12.1% | 1.58 | -6.5% | -3.7% | -4.0% | -3.3% | -5.6% |
-| live overnight rules | R2 trend (lab 14 preset) | 12.1% | 1.46 | -7.1% | -4.8% | -6.0% | -4.5% | -6.8% |
-| live overnight rules | R3 half crisis, half trend | 12.1% | 1.52 | -6.8% | -4.3% | -5.0% | -3.9% | -6.2% |
-| live overnight rules | R4 wider crisis rule | 12.3% | 1.47 | -7.0% | -4.8% | -5.6% | -4.7% | -5.8% |
-| live overnight rules | R5 switch on SPY 200 day | 11.9% | 1.46 | -7.1% | -4.7% | -5.2% | -4.4% | -6.1% |
+| live overnight rules | R0 T-bills | 12.1% | 1.56 | -6.1% | -3.8% | -4.9% | -3.7% | -5.5% |
+| live overnight rules | R1 crisis rule (live) | 12.5% | 1.61 | -6.5% | -3.7% | -4.0% | -2.4% | -5.6% |
+| live overnight rules | R2 trend (lab 14 preset) | 12.5% | 1.50 | -7.1% | -4.8% | -6.0% | -3.6% | -6.8% |
+| live overnight rules | R3 half crisis, half trend | 12.5% | 1.56 | -6.8% | -4.3% | -5.0% | -3.0% | -6.2% |
+| live overnight rules | R4 wider crisis rule | 12.7% | 1.50 | -7.0% | -4.8% | -5.6% | -3.7% | -5.8% |
+| live overnight rules | R5 switch on SPY 200 day | 12.3% | 1.50 | -7.1% | -4.7% | -5.2% | -3.4% | -6.1% |
 | | | | | | | | | |
 
