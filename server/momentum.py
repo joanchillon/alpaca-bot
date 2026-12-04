@@ -138,7 +138,8 @@ class Momentum:
         log(f"check {j}: QQQ {price:.2f} band {lower:.2f}-{upper:.2f} vwap {vwap:.2f} holding {state} -> {action}")
         if action == "exit":
             self.api.close_position(pos["symbol"])
-        elif action in ("enter_long", "enter_short") and not __import__("switch").paused():
+        elif action in ("enter_long", "enter_short") and not __import__("switch").paused() \
+                and not any(o["symbol"] in (self.symbol, self.inverse) for o in self.api.open_orders(nested=False)):
             sym = self.symbol if action == "enter_long" else self.inverse
             notional = self.budget() * self.size
             px = price if sym == self.symbol else (self.api.latest_prices([self.inverse]).get(self.inverse) or 0)

@@ -32,7 +32,7 @@ NO_LEVERAGE = True
 # first 15 minutes' high, stop at the range low, target 2x the risk.
 # Everything is sold before the close, nothing is held overnight.
 DAY_UNIVERSE = ["AAPL", "NVDA", "TSLA", "AMD", "META", "AMZN", "MSFT", "GOOGL"]
-DAY_MAX_POSITIONS = 3
+DAY_MAX_POSITIONS = 3          # old GitHub day trader only (not used); the server picks 10 (server/daytrader.py TOP_N)
 DAY_RISK_PCT = 0.01          # most a single day trade may lose, as a share of the day budget
 DAY_TARGET_R = 2.0           # take profit at this many times the risk
 DAY_MIN_RANGE = 0.003        # skip if the opening range is narrower than 0.3%

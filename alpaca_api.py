@@ -53,7 +53,11 @@ class Alpaca:
                 time.sleep(2 * (attempt + 1))
                 continue
             if r.status_code == 429 or (r.status_code >= 500 and method == "GET"):
-                time.sleep(2 * (attempt + 1))
+                try:
+                    wait = float(r.headers.get("Retry-After", ""))
+                except ValueError:
+                    wait = 2 * (attempt + 1)
+                time.sleep(min(max(wait, 1), 30))
                 continue
             break
         if r.status_code >= 400:

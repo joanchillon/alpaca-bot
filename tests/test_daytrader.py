@@ -153,3 +153,53 @@ def test_place_skips_refused_entries_and_never_repeats():
         except AlpacaError as e:
             assert "stop price must be greater" in str(e)
     assert [o["symbol"] for o in t.api.sent] == ["BAD", "GOOD"]
+
+
+def _bare_trader(api):
+    import daytrader as DT
+    t = DT.DayTrader.__new__(DT.DayTrader)
+    t.api = api
+    t.reset()
+    return t
+
+
+def test_flatten_only_flat_when_broker_is():
+    class Api:
+        def __init__(self, stuck):
+            self.stuck = stuck
+
+        def open_orders(self, nested=True):
+            return []
+
+        def positions(self):
+            return [{"symbol": "AAA", "qty": "5"}] if self.stuck else []
+
+        def close_position(self, s):
+            pass
+
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+    t = _bare_trader(Api(stuck=True))
+    t.plan = {"AAA": {}}
+    assert t.flatten() is False
+    t = _bare_trader(Api(stuck=False))
+    t.plan = {"AAA": {}}
+    assert t.flatten() is True
+
+
+def test_stranded_leaves_other_strategies_shares():
+    from datetime import date
+
+    class Api:
+        def positions(self):
+            return [{"symbol": "OLD", "qty": "5"}, {"symbol": "SWG", "qty": "7"}]
+
+        def orders(self, status="all", after=None, nested=True):
+            return [
+                {"symbol": "OLD", "side": "buy", "filled_qty": "5", "client_order_id": "day-in-OLD-1", "filled_at": "2026-12-03T15:00:00Z"},
+                {"symbol": "SWG", "side": "buy", "filled_qty": "3", "client_order_id": "day-in-SWG-1", "filled_at": "2026-12-03T15:00:00Z"},
+                {"symbol": "SWG", "side": "buy", "filled_qty": "7", "client_order_id": "swing-SWG-1", "filled_at": "2026-12-04T20:30:00Z"},
+            ]
+
+    t = _bare_trader(Api())
+    assert t.stranded(date(2026, 12, 7)) == ["OLD"]

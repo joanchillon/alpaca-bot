@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    paths: ["**.py", ".github/workflows/tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt pandas numpy pytest pyflakes
+      - name: Syntax and undefined names
+        run: python -m pyflakes *.py server/*.py | grep -E "undefined name|syntax" && exit 1 || true
+      - name: Tests
+        run: python -m pytest -q tests

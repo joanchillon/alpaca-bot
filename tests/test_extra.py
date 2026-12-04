@@ -98,3 +98,12 @@ def test_trend_day(monkeypatch):
     api = Up(open_px=100, last=102)
     at(X.TrendDay, api, 13, 1)
     assert api.orders and api.orders[0]["symbol"] == "QQQM"
+
+
+def test_trend_day_scale_resets_each_day(monkeypatch):
+    setup(monkeypatch)
+    t = X.TrendDay.__new__(X.TrendDay)
+    t.reset()
+    t.scale = 1 / 3
+    t.reset()
+    assert t.scale == 1.0

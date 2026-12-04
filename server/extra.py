@@ -179,6 +179,10 @@ class TrendDay(Base):
     key, symbols = "trend", ("QQQM", "SQQQ")
     THR = 0.005
 
+    def reset(self):
+        super().reset()
+        self.scale = 1.0                           # a down day's 1/3 size (3x fund) must not carry into the next day
+
     def tick(self, t, pos):
         if self.entered or pos or not (time(13, 0, 10) <= t < time(13, 5)):
             return

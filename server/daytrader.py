@@ -88,6 +88,7 @@ class DayTrader:
         self.prepared = self.placed = self.cancelled = self.flat = False
         self.atrs, self.usual, self.plan = {}, {}, {}
         self.start_pl = None
+        self.checked_stranded = False
 
     # ------------------------------------------------------------ helpers
     def cid(self, sym, kind):
@@ -118,6 +119,22 @@ class DayTrader:
         if self.plan:
             self.prepared = self.placed = True
             log(f"recovered today's plan for {sorted(self.plan)}")
+
+    def stranded(self, today):
+        """Positions from day trades of earlier days (should never exist): symbols bought by a 'day-' order in the
+        last 7 days, still held, with no day trade today."""
+        start = datetime.combine(today - timedelta(days=7), time(0, 0), ET)
+        held = {p["symbol"] for p in self.api.positions()}
+        last_day, last_other = {}, {}
+        for o in self.api.orders(status="closed", after=start, nested=False):
+            if o.get("side") != "buy" or not float(o.get("filled_qty") or 0):
+                continue
+            t = datetime.fromisoformat(str(o.get("filled_at") or o.get("created_at")).replace("Z", "+00:00"))
+            book = last_day if str(o.get("client_order_id", "")).startswith("day-in") else last_other
+            book[o["symbol"]] = max(book.get(o["symbol"], t), t)
+        # a later buy by another strategy means the shares are theirs now: leave them
+        return sorted(s for s, t in last_day.items() if s in held and s not in self.plan
+                      and t.astimezone(ET).date() < today and last_other.get(s, t) <= t)
 
     # ------------------------------------------------------------ steps
     def prepare(self, today):
@@ -228,6 +245,11 @@ class DayTrader:
                     log(f"sold {p['symbol']} at the end of the day")
                 except AlpacaError as e:
                     log(f"could not sell {p['symbol']}: {e}")
+        _time.sleep(3)
+        left = [p["symbol"] for p in self.api.positions() if p["symbol"] in self.plan]
+        if left:
+            log(f"still holding {left} after the end of day sell; trying again")
+        return not left
 
     def realized_today(self):
         """Profit of today's closed day trades, from filled 'day-' orders and the sells that closed them."""
@@ -281,17 +303,28 @@ class DayTrader:
         if not self.prepared:
             self.prepare(today)
             self.prepared = True
+        if not getattr(self, "checked_stranded", False) and t >= time(9, 30, 30):
+            self.checked_stranded = True
+            for s in self.stranded(today):
+                self.api.close_position(s)
+                log(f"sold {s}: left over from an earlier day's day trade")
         if not self.placed and time(9, 35, 5) <= t < time(9, 40):
             self.placed = True                     # first: an error inside must never lead to a second round of entries
-            self.place(today)
+            try:
+                self.place(today)
+            except Exception:
+                if not self.my_orders():           # failed before any order went in: allowed to try again until 9:40
+                    self.placed = False
+                raise
         if self.placed and not self.flat:
             self.protect()
         if self.placed and not self.cancelled and (t >= ENTRY_END or self.loss_limit_hit()):
             self.cancel_entries()
             self.cancelled = True
         if not self.flat and now >= exit_at:
-            self.flatten()
-            self.flat = True
+            self.flat = self.flatten()             # flat only once the broker shows no day positions; retried until then
+            if not self.flat and now >= close_et - timedelta(minutes=5):
+                raise RuntimeError("day trading positions still open 5 minutes before the close")
         if time(9, 34) <= t < time(9, 41) or (self.placed and not self.flat):
             return 2
         return 15
