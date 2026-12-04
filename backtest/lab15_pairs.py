@@ -84,6 +84,7 @@ def cohort(o, c, start, cols, n_pairs, k, delay, stop=None):
         pend = None                 # pending action at next open: ('open', side) or ('close',)
         ea = eb = 0.0               # entry prices
         ent_t = start
+        blocked = False             # after a stop, wait until the gap is back inside k before reopening
         la = lb = 0.0               # last marks
         for t in range(start, end):
             r = 0.0
@@ -112,7 +113,9 @@ def cohort(o, c, start, cols, n_pairs, k, delay, stop=None):
                 break
             spread = (ca / pa0 - cb / pb0) / sd
             last_day = t == end - 1
-            if pos == 0 and not last_day and t < end - 2:
+            if blocked and abs(spread) < k:
+                blocked = False
+            if pos == 0 and not blocked and not last_day and t < end - 2:
                 if spread > k:
                     want = ("open", -1)
                 elif spread < -k:
@@ -134,6 +137,8 @@ def cohort(o, c, start, cols, n_pairs, k, delay, stop=None):
                     pos = 0
                 elif crossed or stopped:
                     pend = ("close",)
+                if stopped:
+                    blocked = True
             ret[t - start] += r / n_pairs
     return ret, trades
 

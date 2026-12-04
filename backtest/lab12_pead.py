@@ -459,6 +459,10 @@ def main():
         r = r[r.index >= "2016-06-01"]
         variants[name] = r
         md.append(R.row(f"signal {name}, same rules", r, tr, exposure_of(tr, len(days), 20)))
+    for ratio, gap in ((2.0, 30), (5.0, 40)):          # how sensitive is the stand in to its own definition?
+        evx = rolling_pct(add_ear(volume_events(have, V, member, ratio, gap), C, spy_c), days, "ear")
+        rx, trx = simulate(evx, O, C, spy_ok, "ear_pct", 90, 40, 20, False)
+        md.append(R.row(f"events = volume {ratio:.0f}x normal ({len(evx)} events)", rx[rx.index >= "2016-06-01"], trx))
     if src.startswith("SEC"):
         rv, trv = simulate(ev_vol, O, C, spy_ok, "ear_pct", 90, 40, 20, False)
         rv = rv[rv.index >= "2016-06-01"]
