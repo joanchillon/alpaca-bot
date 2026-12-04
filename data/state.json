@@ -32,9 +32,9 @@
  "last_daily": "2026-12-03",
  "last_equity_hour": "2026-12-04 19",
  "last_fill_ids": [
-  "20261204110522161::f8e11d06-9bbf-40f4-ad9b-ad6429ce2767"
+  "20261204142911865::2d621f2a-dd63-495f-81a0-fa6f603991c1"
  ],
- "last_fill_time": "2026-12-04T16:05:22.161738Z",
+ "last_fill_time": "2026-12-04T19:29:11.865105Z",
  "last_options": "2026-12-04",
  "last_sweep": "2026-12-03",
  "last_swing": "2026-12-03",
@@ -48,8 +48,7 @@
   "SPY": "calm",
   "TGT": "swing",
   "TSLA": "swing",
-  "UUP": "sweep",
-  "VZ": "day"
+  "UUP": "sweep"
  },
  "pension": {},
  "start_equity": 100000.0,
