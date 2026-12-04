@@ -78,6 +78,11 @@ class Alpaca:
         """Trading days between two dates (inclusive), as a list of {date, open, close}."""
         return self._req("GET", f"{self.base}/v2/calendar", params={"start": str(start), "end": str(end)})
 
+    def option_events(self, after):
+        """Option assignments, exercises and expiries since `after` (account activities)."""
+        return self._req("GET", f"{self.base}/v2/account/activities",
+                         params={"activity_types": "OPASN,OPEXC,OPEXP", "after": iso(after), "direction": "asc"})
+
     def positions(self):
         return self._req("GET", f"{self.base}/v2/positions")
 

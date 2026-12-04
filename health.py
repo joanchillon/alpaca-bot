@@ -94,6 +94,30 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
         if owner_of(s, p.get("asset_class", "")) == "manual":
             out.append((f"owner-{s}-{today}", f"{s} is held but no strategy owns it (bought by hand, or bookkeeping lost)."))
 
+    # 2c. options: every short call covered, short puts backed by cash, assignments and expiries reported
+    try:
+        from indicators import parse_occ
+        shares = {s: float(p.get("qty") or 0) for s, p in ctx.positions.items() if len(s) <= 15}
+        need = 0.0
+        for s, p in ctx.positions.items():
+            if len(s) <= 15:
+                continue
+            root, exp, kind, strike = parse_occ(s)
+            q = float(p.get("qty") or 0)
+            if q < 0 and kind == "call" and shares.get(root, 0) < 100 * -q:
+                out.append((f"uncovered-{s}-{today}", f"options: short call {s} is not covered by {int(100 * -q)} {root} shares."))
+            if q < 0 and kind == "put":
+                need += strike * 100 * -q
+        cash_like = getattr(ctx, "real_cash", 0.0) + getattr(ctx, "sweep_value", 0.0)
+        if need and cash_like < need:
+            out.append((f"collateral-{today}", f"options: short puts need ${need:,.0f} set aside, only ${cash_like:,.0f} in cash and T-bills."))
+        for e in (ctx.api.option_events(now - timedelta(days=3)) if getattr(ctx, "api", None) else []):
+            what = {"OPASN": "assigned", "OPEXC": "exercised", "OPEXP": "expired"}.get(e.get("activity_type"), e.get("activity_type"))
+            out.append((f"optevent-{e.get('id')}", f"options: {e.get('symbol')} {what} on {str(e.get('date', ''))[:10]} "
+                                                    f"(qty {e.get('qty')}). Check the wheel picked it up."))
+    except Exception as ex:
+        out.append((f"optcheck-error-{today}", f"options check could not run: {str(ex)[:150]}"))
+
     # 3. rejected or failed orders this run
     for row in ctx.log:
         status = str(row[-1])

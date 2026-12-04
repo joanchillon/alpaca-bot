@@ -80,7 +80,7 @@ SWING_STOCK_TREND = True     # only buy stocks whose 50 day average is above the
 SWING_SPY_EXIT = True        # sell every swing position when SPY closes below its 200 day average
 
 # Daily and swing decisions are made once a day, near the close (New York time).
-EOD_WINDOW = ((15, 25), (15, 57))
+EOD_WINDOW = ((15, 25), (15, 40))    # ends before the server's closing orders (15:45 to 15:48) and the 15:52 sweep
 
 # ---------------------------------------------------------------- crypto
 # Turtle rule on daily closes (UTC days): buy when a coin closes above its

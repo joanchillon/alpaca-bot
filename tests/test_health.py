@@ -57,3 +57,23 @@ def test_quiet_when_fine(tmp_path):
 def test_server_errors():
     t, errs = health.parse_seen("2026-12-04 15:55 vabc ERR momo,overnight")
     assert t.hour == 15 and errs == ["momo", "overnight"]
+
+
+def test_options_checks(tmp_path):
+    fills = tmp_path / "f.csv"
+    fills.write_text("time_utc,strategy,symbol,side,qty,price,value,order_id\n")
+    now = datetime(2026, 12, 4, 16, 0, tzinfo=timezone.utc)
+    pos = {"BAC261231C00050000": {"qty": "-1", "market_value": "-50"},
+           "SOFI270115P00012000": {"qty": "-1", "market_value": "-57"}}
+    ctx = Ctx(now, pos, True)
+    ctx.real_cash, ctx.sweep_value = 500.0, 0.0
+
+    class Api:
+        def option_events(self, after):
+            return [{"id": "e1", "activity_type": "OPEXP", "symbol": "T261204P00025000", "date": "2026-12-04", "qty": "1"}]
+
+        def orders(self, **k):
+            return []
+    ctx.api = Api()
+    text = " ".join(m for _, m in health.check(ctx, lambda s, a="": "options", str(fills), "2026-12-04 15:55 vabc"))
+    assert "not covered" in text and "need $1,200" in text and "expired" in text
