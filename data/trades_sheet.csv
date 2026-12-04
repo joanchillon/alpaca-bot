@@ -1,17 +1,17 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.74,-15.0,-0.2542
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.0001,58.92,0.0128
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.015,60.97,0.0133
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.995,-6.88,-0.0015
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.46,3.66,0.0002
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,729.7699,-34.96,-0.0118
-2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,175.99,11.38,0.0065
-2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,411.76,-53.74,-0.0316
-2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,176.72,3.2,0.0018
-2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1014.5,13.23,0.0132
-2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,167.6,-31.24,-0.0167
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.49,-15.0,-0.4412
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,49446.794,-126.76,-0.0388
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,49446.794,-2.2,-0.1792
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4699,5.47,0.0003
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,729.49,-36.08,-0.0122
+2026-12-03 20:26,Swing,PG,PG shares,10.0,174.852,1748.52,Open,,175.89,10.38,0.0059
+2026-12-03 20:26,Swing,TSLA,TSLA shares,4.0,425.195,1700.78,Open,,412.055,-52.56,-0.0309
+2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Open,,176.69,2.9,0.0016
+2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Open,,1014.99,13.72,0.0137
+2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Open,,167.42,-33.22,-0.0177
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.48,-14.0,-0.4118
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,49164.68,-144.66,-0.0443
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,49164.68,-2.25,-0.1839
 2026-12-04 14:35,Day trading (stocks in play),VZ,VZ shares,20.0,48.3325,966.65,Lost,2026-12-04 19:29,48.232,-2.01,-0.0021
 2026-12-04 14:36,Day trading (stocks in play),VZ,VZ shares,20.0,48.34,966.8,Lost,2026-12-04 19:29,48.24,-2.0,-0.0021
 2026-12-04 15:05,Day trading (QQQ momentum),PSQ,PSQ shares,368.0,27.7579,10214.9,Lost,2026-12-04 16:05,27.74,-6.58,-0.0006
