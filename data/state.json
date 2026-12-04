@@ -32,13 +32,14 @@
  "last_daily": "2026-12-03",
  "last_equity_hour": "2026-12-04 15",
  "last_fill_ids": [
-  "20261204100527444::71fc2abf-ff43-4801-ab3f-206618e31773"
+  "20261204105158474::efe07a8c-e263-4a26-b1f8-d5fcc35018e1"
  ],
- "last_fill_time": "2026-12-04T15:05:27.444903Z",
+ "last_fill_time": "2026-12-04T15:51:58.474497Z",
  "last_options": "2026-12-04",
  "last_sweep": "2026-12-03",
  "last_swing": "2026-12-03",
  "owned": {
+  "ABT": "day",
   "BTCUSD": "crypto",
   "EMR": "swing",
   "PG": "swing",
@@ -62,6 +63,7 @@
   "TSLA": 425.155
  },
  "wheel_reprice": {
+  "BAC261231P00045000": 1,
   "date": "2026-12-04"
  }
 }

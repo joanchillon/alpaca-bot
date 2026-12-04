@@ -19,3 +19,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-03 20:56:50,sweep,SH,buy,137,,,crisis sleeve: trending up vs T-bills,5b9d1821-6b60-4f22-91ec-695056bfcb92,pending_new
 2026-12-03 20:56:50,sweep,SGOV,buy,183,,,idle cash to T-bills,9f85157b-43a6-4c68-92e8-2244370e99f4,pending_new
 2026-12-04 15:03:00,options,BAC261231P00045000,sell option,1,,0.66,"cash secured put 45.0 strike, 27 days, 20% a year",b620bd85-6712-4c5f-b78b-175fd539284e,pending_new
+2026-12-04 15:52:59,options,BAC261231P00045000,sell option,1,,0.59,"unfilled for 49 min, price lowered to 0.59",3381098f-7d95-4fe4-aa5e-87b34f15f17b,pending_new
