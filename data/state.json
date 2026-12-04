@@ -17,10 +17,14 @@
   }
  },
  "crypto_crash": {
-  "BTCUSD": "2026-12-05T13:00:03.767025+00:00"
+  "BTCUSD": "2026-12-05T13:00:03.767025+00:00",
+  "ETHUSD": "2026-12-06T23:03:21.639850+00:00",
+  "SOLUSD": "2026-12-06T23:03:21.639850+00:00"
  },
  "crypto_crash_signal": {
-  "BTCUSD": "2026-12-03T12:00:00+00:00"
+  "BTCUSD": "2026-12-03T12:00:00+00:00",
+  "ETHUSD": "2026-12-04T22:00:00+00:00",
+  "SOLUSD": "2026-12-04T22:00:00+00:00"
  },
  "crypto_sold": {},
  "daily_entries": {},
@@ -31,7 +35,7 @@
  },
  "last_calm": "2026-12-04",
  "last_daily": "2026-12-04",
- "last_equity_hour": "2026-12-04 22",
+ "last_equity_hour": "2026-12-04 23",
  "last_fill_ids": [
   "20261204155333293::92800ebb-25b1-4920-a615-07c042646953"
  ],
@@ -41,8 +45,10 @@
  "last_swing": "2026-12-04",
  "owned": {
   "BTCUSD": "crypto",
+  "ETHUSD": "crypto",
   "SGOV": "sweep",
   "SH": "sweep",
+  "SOLUSD": "crypto",
   "SPY": "calm",
   "UUP": "sweep"
  },
