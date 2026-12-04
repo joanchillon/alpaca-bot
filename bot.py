@@ -13,7 +13,7 @@ import os
 import sys
 import traceback
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import settings as S
@@ -51,6 +51,39 @@ def owner_of(symbol, asset_class=""):
     if s in DAY_SYMS:
         return "day"
     return OWNER.get(s) or OWNED.get(s) or SHARED.get(s, "manual")
+
+
+def write_execution(ctx):
+    """data/info_execution.csv: per strategy, last 7 days of orders by outcome (both programs, all orders in the
+    account), and the money each strategy holds now against its set share."""
+    since = ctx.now - timedelta(days=7)
+    known = set(S.ALLOC) | {"sweep"}
+    stats = {}
+    for o in ctx.api.orders(status="all", after=since, nested=False):
+        cid = str(o.get("client_order_id", ""))
+        who = cid.split("-")[0] if cid.split("-")[0] in known else owner_of(o["symbol"], o.get("asset_class", ""))
+        st = stats.setdefault(who, {"orders": 0, "filled": 0, "partially_filled": 0, "canceled": 0, "expired": 0,
+                                    "rejected": 0, "open": 0})
+        st["orders"] += 1
+        status = o.get("status", "")
+        if status in st:
+            st[status] += 1
+        elif status in ("new", "accepted", "pending_new", "held"):
+            st["open"] += 1
+    held = {}
+    for s, p in ctx.positions.items():
+        k = owner_of(s, p.get("asset_class", ""))
+        held[k] = held.get(k, 0.0) + abs(float(p.get("market_value") or 0))
+    with open(os.path.join(DATA, "info_execution.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Strategy", "Orders 7d", "Filled", "Part filled", "Cancelled", "Expired", "Rejected", "Open",
+                    "Held now ($)", "Held now (% of account)", "Set share (%)"])
+        for k in sorted(set(stats) | set(held) | {a for a, v in S.ALLOC.items() if v > 0}):
+            st = stats.get(k, {})
+            share = S.ALLOC.get(k, 0) * 100
+            w.writerow([k, st.get("orders", 0), st.get("filled", 0), st.get("partially_filled", 0), st.get("canceled", 0),
+                        st.get("expired", 0), st.get("rejected", 0), st.get("open", 0), round(held.get(k, 0.0)),
+                        round(held.get(k, 0.0) / ctx.equity * 100, 1) if ctx.equity else 0, round(share, 1)])
 
 
 def append_csv(name, header, rows):
@@ -356,6 +389,10 @@ def main(now=None):
             for p in pos:
                 w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
                             p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
+        try:
+            write_execution(ctx)
+        except Exception as e:
+            errors.append(f"execution report: {e}")
         with open(os.path.join(DATA, "open_orders.csv"), "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["created_utc", "strategy", "symbol", "side", "type", "qty", "limit", "stop", "time_in_force", "status"])

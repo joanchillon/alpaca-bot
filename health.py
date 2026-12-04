@@ -89,6 +89,11 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
         if now > datetime.fromisoformat(until) + timedelta(hours=3) and s in ctx.positions:
             out.append((f"stuck-{s}-crash-{until}", f"crypto: crash buy of {s} still held 3+ hours past its 48 hour exit."))
 
+    # 2b. positions no strategy claims
+    for s, p in ctx.positions.items():
+        if owner_of(s, p.get("asset_class", "")) == "manual":
+            out.append((f"owner-{s}-{today}", f"{s} is held but no strategy owns it (bought by hand, or bookkeeping lost)."))
+
     # 3. rejected or failed orders this run
     for row in ctx.log:
         status = str(row[-1])
