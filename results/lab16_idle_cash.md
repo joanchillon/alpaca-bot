@@ -1,10 +1,14 @@
 # Lab 16: the 12.9% in detail, and idle cash hybrids (research only)
 
-Run 2026-12-04 22:17 UTC.
+Run 2026-12-04 22:18 UTC.
 
 ## A. Where the 12.9% comes from
 
-Rebuilt from its parts: largest daily difference from the saved lab 4 series 1.04e-02 (DOES NOT MATCH, see below).
+Rebuilt from its parts: largest daily difference from the saved lab 4 series 1.04e-02 (does not match exactly).
+
+Rebuilt today: CAGR 12.5%, Sharpe 1.40 (trading days), worst drop -11.1%. Days before 2021 (no crypto) differ by at most 5.4e-08; from 2021 by up to 1.0e-02, so any difference is in the crypto part (recomputed from today's crypto data).
+
+Crypto part per year, rebuilt: 2021 +149%, 2022 -24%, 2023 +55%, 2024 +37%, 2025 +33%, 2026 -3%
 
 Saved series, 2016-01 to 2026-12: CAGR 12.9%, worst drop -11.1%. Sharpe as printed in lab 4: 1.30. That figure is too low: the series has 618 weekend rows that are all zero (they come from crypto ideas stored in the same file), which dilute the daily average. On trading days only: Sharpe 1.44, same CAGR and drop. The 1.45 in the strategy research report is this trading day figure, measured on slightly different days.
 
