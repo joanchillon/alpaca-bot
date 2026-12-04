@@ -25,23 +25,22 @@
  "crypto_sold": {},
  "daily_entries": {},
  "health_alerted": {
-  "loss-day": "2026-12-03 14:35"
+  "loss-day": "2026-12-03 14:35",
+  "server-err-day-2026-12-04": "2026-12-04 14:43"
  },
  "last_calm": "2026-12-03",
  "last_daily": "2026-12-03",
  "last_equity_hour": "2026-12-04 14",
  "last_fill_ids": [
-  "20261204093629586::090c4983-9394-4368-b123-6af4e9798c91"
+  "20261204094202636::e88eebf2-e98c-45c8-bc93-05bfa4dd8df9"
  ],
- "last_fill_time": "2026-12-04T14:36:29.586355Z",
+ "last_fill_time": "2026-12-04T14:42:02.636288Z",
  "last_options": "2026-12-03",
  "last_sweep": "2026-12-03",
  "last_swing": "2026-12-03",
  "owned": {
   "BTCUSD": "crypto",
   "EMR": "swing",
-  "IBM": "day",
-  "NET": "day",
   "PG": "swing",
   "REGN": "swing",
   "SGOV": "sweep",
