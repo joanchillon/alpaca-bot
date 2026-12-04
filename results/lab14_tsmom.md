@@ -1,6 +1,6 @@
 # Lab 14: multi asset time series momentum (research only)
 
-Run 2026-12-04 21:38 UTC.
+Run 2026-12-04 21:45 UTC.
 
 Rules: last trading day of each month, traded at the next open):   signal: an asset's return over the last L months minus T-bills over the same months; positive =   long, negative = flat (or short in the long short version). "blend" = average of the 1, 3, 6   and 12 month signals (so the position can be partial).   size: "equal" 1/N each; "invvol" weights inversely proportional to 3 month volatility, scaled so   that all assets long would be 100% invested; "vt10" scales the whole book to 10% expected yearly   volatility (3 month covariance), capped at 100% (or 150%) gross.   Unused money earns T-bills. Costs 0.03% a side, short borrow 0.5% a year.
 

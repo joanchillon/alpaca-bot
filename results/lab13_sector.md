@@ -1,6 +1,6 @@
 # Lab 13: sector and industry momentum (research only)
 
-Run 2026-12-04 21:37 UTC.
+Run 2026-12-04 21:44 UTC.
 
 Rules: checked once a month, on the last trading day's close, traded at the next day's open):   rank the sectors by their return over the last L months (optionally skipping the last month),   hold the best N equally; filter "abs": a picked sector whose return is below T-bills goes to   T-bills; filter "spy": everything to T-bills when SPY is below its 10 month average. Costs per side: sector SPDR ETFs 0.03%, industry ETFs 0.05%, French industry portfolios 0.10%.
 
