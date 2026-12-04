@@ -4,10 +4,10 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.1099,73.97,0.0161
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.0172,-3.49,-0.0008
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.47,5.49,0.0003
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,727.39,-44.48,-0.0151
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,727.98,-42.12,-0.0143
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.54,-20.0,-0.5882
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,48012.189,-217.81,-0.0667
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,48012.189,-2.49,-0.203
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,48016.7,-217.52,-0.0666
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,48016.7,-2.49,-0.2029
 2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Won,2026-12-04 20:28,1018.42,17.15,0.0171
 2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Lost,2026-12-04 20:28,166.1,-47.74,-0.0255
 2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Won,2026-12-04 20:28,177.33,9.3,0.0053
