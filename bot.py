@@ -59,9 +59,17 @@ def write_execution(ctx):
     since = ctx.now - timedelta(days=7)
     known = set(S.ALLOC) | {"sweep"}
     stats = {}
-    for o in ctx.api.orders(status="all", after=since, nested=False):
+    orders = ctx.api.orders(status="all", after=since, nested=False)
+    # stop loss legs and closing orders carry no strategy id: credit them to the strategy that traded the symbol that day
+    by_day = {}
+    for o in orders:
         cid = str(o.get("client_order_id", ""))
-        who = cid.split("-")[0] if cid.split("-")[0] in known else owner_of(o["symbol"], o.get("asset_class", ""))
+        if cid.split("-")[0] in known:
+            by_day[(norm(o["symbol"]), str(o.get("created_at", ""))[:10])] = cid.split("-")[0]
+    for o in orders:
+        cid = str(o.get("client_order_id", ""))
+        who = cid.split("-")[0] if cid.split("-")[0] in known else \
+            by_day.get((norm(o["symbol"]), str(o.get("created_at", ""))[:10])) or owner_of(o["symbol"], o.get("asset_class", ""))
         st = stats.setdefault(who, {"orders": 0, "filled": 0, "partially_filled": 0, "canceled": 0, "expired": 0,
                                     "rejected": 0, "open": 0})
         st["orders"] += 1
