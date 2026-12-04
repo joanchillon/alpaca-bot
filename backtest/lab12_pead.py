@@ -402,72 +402,84 @@ def main():
     member = sp500_members(days)
     daily = D.daily(sorted(member.columns))
     have = [s for s in member.columns if s in daily and len(daily[s]) > 20]
-    C = pd.DataFrame({s: daily[s]["c"] for s in have}).reindex(days)
-    O = pd.DataFrame({s: daily[s]["o"] for s in have}).reindex(days)
-    V = pd.DataFrame({s: daily[s]["v"] for s in have}).reindex(days)
-    member = member.reindex(columns=have, fill_value=False)
+    C = pd.DataFrame({s: daily[s]["c"] for s in have}).reindex(days).astype(float)
+    O = pd.DataFrame({s: daily[s]["o"] for s in have}).reindex(days).astype(float)
+    V = pd.DataFrame({s: daily[s]["v"] for s in have}).reindex(days).astype(float)
+    member = member.reindex(columns=have, fill_value=False).astype(bool)
     spy_c = spy["c"]
     spy_ok = (spy_c > spy_c.rolling(200).mean()).shift(1).fillna(False)
     spy_r = spy_c.pct_change()
     print(f"prices for {len(have)} of {member.shape[1]} members; {time.time()-t0:.0f}s", flush=True)
 
     # ---- events
-    ev_sec, info = sec_events(have, days, member)
-    ev_sec = add_ear(ev_sec, C, spy_c)
-    ev_sec = rolling_pct(ev_sec, days, "ear")
-    ev_sec = rolling_pct(ev_sec, days, "sue")
-    ev_sec["combo"] = ev_sec[["ear_pct", "sue_pct"]].mean(axis=1, skipna=False)
-    ev_sec = rolling_pct(ev_sec, days, "combo")
+    try:
+        ev_sec, info = sec_events(have, days, member)
+    except Exception:
+        traceback.print_exc()
+        ev_sec, info = pd.DataFrame(columns=["sym", "i", "sue"]), {"mapped": 0, "missing": have, "sue_share": 0}
     ev_vol = rolling_pct(add_ear(volume_events(have, V, member), C, spy_c), days, "ear")
-    mem_days = member.sum().sum()
-    cov = member[[s for s in have if s not in info["missing"]]].sum().sum() / max(mem_days, 1)
-    md += ["## Data", "",
-           f"* Prices: {len(have)} S&P 500 members since 2015 (Alpaca).",
-           f"* SEC earnings dates for {info['mapped']} of them ({cov:.0%} of member days); "
-           f"{len(info['missing'])} not mapped (mostly delisted or renamed). {len(ev_sec)} earnings events.",
-           f"* SUE (EPS surprise) available for {info['sue_share']:.0%} of events.",
-           f"* Volume spike events (all members, delisted included): {len(ev_vol)}.",
-           f"* Not mapped examples: {', '.join(info['missing'][:25])}", ""]
+    md += ["## Data", "", f"* Prices: {len(have)} S&P 500 members since 2015 (Alpaca), delisted ones included."]
+    if len(ev_sec) > 1000:
+        ev_sec["i"] = ev_sec["i"].astype(int)
+        ev_sec = add_ear(ev_sec, C, spy_c)
+        ev_sec = rolling_pct(ev_sec, days, "ear")
+        ev_sec = rolling_pct(ev_sec, days, "sue")
+        ev_sec["combo"] = ev_sec[["ear_pct", "sue_pct"]].mean(axis=1, skipna=False)
+        ev_sec = rolling_pct(ev_sec, days, "combo")
+        cov = member[[s for s in have if s not in info["missing"]]].sum().sum() / max(member.sum().sum(), 1)
+        md += [f"* SEC earnings dates for {info['mapped']} members ({cov:.0%} of member days), {len(ev_sec)} events; "
+               f"SUE for {info['sue_share']:.0%} of them."]
+        ev, src = ev_sec, "SEC earnings dates"
+    else:
+        md += ["* **SEC EDGAR refuses requests from GitHub's servers (HTTP 403), so official earnings dates and EPS "
+               "surprises could not be loaded.** Every result below uses the stand in: earnings days found from "
+               "trading volume (3x the normal volume, no spike in the previous 40 days). Most such days in S&P 500 "
+               "stocks are earnings days, but some are other news (deals, guidance, index changes), and the EPS "
+               "surprise (SUE) version of PEAD could not be tested."]
+        ev, src = ev_vol, "volume spike days"
+    md += [f"* Volume spike events: {len(ev_vol)} (about {len(ev_vol) / max(member.sum().sum() / 252, 1):.1f} per stock per year; "
+           "earnings alone would be 4).", ""]
     print(f"events: SEC {len(ev_sec)}, volume {len(ev_vol)}; {time.time()-t0:.0f}s", flush=True)
 
     # ---- the preset (chosen before running)
     P = PRESET
     col = {"EAR": "ear_pct", "SUE": "sue_pct", "COMBO": "combo_pct"}
-    r0, tr0 = simulate(ev_sec, O, C, spy_ok, col[P["signal"]], P["pct"], P["hold"], P["slots"], P["spy"])
+    r0, tr0 = simulate(ev, O, C, spy_ok, col[P["signal"]], P["pct"], P["hold"], P["slots"], P["spy"])
     r0 = r0[r0.index >= "2016-06-01"]
     spy_part = spy_r.reindex(r0.index)
-    md += ["## Results", "", "Preset fixed before running: " + json.dumps(P) + ". From mid 2016 (one year of events needed first).", ""]
+    md += ["## Results", "", "Preset fixed before running: " + json.dumps(P) + f". Events: {src}. From mid 2016 (one year of events needed first).", ""]
     md += R.HEAD
     md.append(R.row("PEAD preset (EAR top 10%, hold 40 days, 20 slots)", r0, tr0, exposure_of(tr0, len(days), P["slots"])))
     series["PEAD preset"] = r0
 
     # signal variants
     variants = {}
-    for name, sc in (("EAR", "ear_pct"), ("SUE", "sue_pct"), ("COMBO (EAR and SUE)", "combo_pct")):
-        r, tr = simulate(ev_sec, O, C, spy_ok, sc, 90, 40, 20, False)
+    for name, sc in ((("EAR", "ear_pct"), ("SUE", "sue_pct"), ("COMBO (EAR and SUE)", "combo_pct")) if src.startswith("SEC") else ()):
+        r, tr = simulate(ev, O, C, spy_ok, sc, 90, 40, 20, False)
         r = r[r.index >= "2016-06-01"]
         variants[name] = r
         md.append(R.row(f"signal {name}, same rules", r, tr, exposure_of(tr, len(days), 20)))
-    rv, trv = simulate(ev_vol, O, C, spy_ok, "ear_pct", 90, 40, 20, False)
-    rv = rv[rv.index >= "2016-06-01"]
-    md.append(R.row("EAR on volume spike events (survivorship check, delisted included)", rv, trv, exposure_of(trv, len(days), 20)))
-    series["PEAD volume events"] = rv
+    if src.startswith("SEC"):
+        rv, trv = simulate(ev_vol, O, C, spy_ok, "ear_pct", 90, 40, 20, False)
+        rv = rv[rv.index >= "2016-06-01"]
+        md.append(R.row("EAR on volume spike events (survivorship check, delisted included)", rv, trv, exposure_of(trv, len(days), 20)))
+        series["PEAD volume events"] = rv
     # long short and the weak side alone
-    rs, trs = simulate(ev_sec, O, C, spy_ok, "ear_pct", 90, 40, 20, False, side="short")
+    rs, trs = simulate(ev, O, C, spy_ok, "ear_pct", 90, 40, 20, False, side="short")
     rs = rs[rs.index >= "2016-06-01"]
     md.append(R.row("short the worst 10% (EAR), 40 days", rs, trs))
     ls = 0.5 * r0 + 0.5 * rs
     md.append(R.row("long short, half each", ls))
     series["PEAD long short"] = ls
     for cst in (0.0005, 0.0020):
-        rc, trc = simulate(ev_sec, O, C, spy_ok, "ear_pct", 90, 40, 20, False, cost=cst)
+        rc, trc = simulate(ev, O, C, spy_ok, "ear_pct", 90, 40, 20, False, cost=cst)
         rc = rc[rc.index >= "2016-06-01"]
         md.append(R.row(f"preset with {cst*100:.2f}% a side costs", rc, trc))
-    rst, trst = simulate(ev_sec, O, C, spy_ok, "ear_pct", 90, 40, 20, False, stop=0.10)
+    rst, trst = simulate(ev, O, C, spy_ok, "ear_pct", 90, 40, 20, False, stop=0.10)
     md.append(R.row("preset with a 10% stop (at the close)", rst[rst.index >= "2016-06-01"], trst))
     md.append(R.row("SPY buy and hold", spy_part.fillna(0)))
     # top decile excess over the average event: is the edge in the signal or just in owning stocks?
-    rall, trall = simulate(ev_sec, O, C, spy_ok, "ear_pct", 0, 40, 60, False)
+    rall, trall = simulate(ev, O, C, spy_ok, "ear_pct", 0, 40, 60, False)
     md.append(R.row("control: buy every earnings event, 60 slots", rall[rall.index >= "2016-06-01"], trall))
     md.append("")
 
@@ -477,7 +489,7 @@ def main():
         sp = spy_c.to_numpy()
         colj = {s: j for j, s in enumerate(C.columns)}
         rows = []
-        for s, i, p in zip(ev_sec["sym"], ev_sec["i"], ev_sec["ear_pct"]):
+        for s, i, p in zip(ev["sym"], ev["i"], ev["ear_pct"]):
             if np.isnan(p) or i + 42 >= len(cc):
                 continue
             j = colj[s]
@@ -485,7 +497,7 @@ def main():
             if a > 0 and b > 0:
                 rows.append((min(int(p // 10), 9), (b / a - 1) - (sp[i + 41] / sp[i + 1] - 1)))
         es = pd.DataFrame(rows, columns=["decile", "x"]).groupby("decile")["x"].agg(["mean", "count"])
-        md += ["## Does the drift exist? Next 40 day return minus SPY, by earnings reaction decile", "",
+        md += [f"## Does the drift exist? Next 40 day return minus SPY, by reaction decile ({src})", "",
                "| reaction decile (1 = worst) | " + " | ".join(str(d + 1) for d in es.index) + " |",
                "|---|" + "---|" * len(es),
                "| average next 40 days vs SPY | " + " | ".join(f"{v*100:+.1f}%" for v in es["mean"]) + " |",
@@ -495,12 +507,12 @@ def main():
 
     # ---- parameter grid and walk forward
     grid = {}
-    for sig in ("ear_pct", "combo_pct"):
+    for sig in (("ear_pct", "combo_pct") if src.startswith("SEC") else ("ear_pct",)):
         for pct in (80, 90):
             for hold in (10, 20, 40, 60):
                 for slots in (10, 20):
                     for use_spy in (False, True):
-                        r, _ = simulate(ev_sec, O, C, spy_ok, sig, pct, hold, slots, use_spy)
+                        r, _ = simulate(ev, O, C, spy_ok, sig, pct, hold, slots, use_spy)
                         grid[f"{sig[:-4]} p{pct} h{hold} k{slots}{' spy' if use_spy else ''}"] = r[r.index >= "2016-06-01"]
     spy_sh = R.full_stats(spy_part.fillna(0))["sharpe"]
     wf, picks = R.walk_forward(grid, 2019, look=2)
