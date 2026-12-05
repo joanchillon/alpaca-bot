@@ -199,3 +199,4 @@ time_utc,strategy,symbol,side,qty,price,value,order_id
 2026-12-04 23:03:26,crypto,SOL/USD,buy,13.9351,56.5666,788.26,a33f78c6-9b0d-47be-bc7f-e33430e0387b
 2026-12-04 23:03:26,crypto,SOL/USD,buy,27.62,56.575,1562.6,a33f78c6-9b0d-47be-bc7f-e33430e0387b
 2026-12-04 23:03:26,crypto,SOL/USD,buy,15.841628661,56.603,896.68,a33f78c6-9b0d-47be-bc7f-e33430e0387b
+2026-12-05 13:04:27,crypto,BTC/USD,sell,0.063308196,41381.382,2619.78,1310beaf-389d-473e-8038-d9ff75d48b3a
