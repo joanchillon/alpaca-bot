@@ -1,6 +1,6 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-04 23:03,Crypto,SOLUSD,Solana,57.396729,56.5807,3247.55,Open,,56.53,-2.91,-0.0009
-2026-12-04 23:03,Crypto,ETHUSD,Ethereum,2.324617,1396.6,3246.56,Open,,1390.77,-13.55,-0.0042
+2026-12-04 23:03,Crypto,SOLUSD,Solana,57.396729,56.5807,3247.55,Open,,56.31,-15.54,-0.0048
+2026-12-04 23:03,Crypto,ETHUSD,Ethereum,2.324617,1396.6,3246.56,Open,,1391.3,-12.32,-0.0038
 2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.47,0.0,0.0
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.75,-16.0,-0.2712
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.07,68.5,0.0149
@@ -8,9 +8,9 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.47,5.49,0.0003
 2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,728.08,-41.72,-0.0141
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.54,-20.0,-0.5882
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,44060.363,-468.62,-0.1435
-2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,44060.363,-3.29,-0.2686
-2026-12-01 22:09,Crypto,SOLUSD,Solana,0.167856,73.0199,12.26,Open,,56.53,-2.77,-0.2258
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063467,51444.0,3264.99,Open,,44104.144,-465.84,-0.1427
+2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Open,,44104.144,-3.28,-0.2679
+2026-12-01 22:09,Crypto,SOLUSD,Solana,0.167856,73.0199,12.26,Open,,56.31,-2.8,-0.2288
 2026-12-03 20:26,Swing,REGN,REGN shares,1.0,1001.27,1001.27,Won,2026-12-04 20:28,1018.42,17.15,0.0171
 2026-12-03 20:26,Swing,EMR,EMR shares,11.0,170.44,1874.84,Lost,2026-12-04 20:28,166.1,-47.74,-0.0255
 2026-12-03 20:26,Swing,TGT,TGT shares,10.0,176.4,1764.0,Won,2026-12-04 20:28,177.33,9.3,0.0053
