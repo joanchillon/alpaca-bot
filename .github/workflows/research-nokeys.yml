@@ -22,7 +22,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -q pandas numpy requests tabulate
       - name: Run the backtest named in backtest/research_job.txt
-        run: python "backtest/$(head -1 backtest/research_job.txt | tr -cd 'a-z0-9_.')"
+        run: |
+          python "backtest/$(head -1 backtest/research_job.txt | tr -cd 'a-z0-9_.')"
+          echo "===== REPORT ====="
+          cat results/lab19_*.md
       - uses: actions/upload-artifact@v4
         with:
           name: research-results
