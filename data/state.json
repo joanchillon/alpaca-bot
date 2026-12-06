@@ -17,9 +17,7 @@
   }
  },
  "crypto_crash": {
-  "BTCUSD": "2026-12-07T13:09:20.115938+00:00",
-  "ETHUSD": "2026-12-06T23:03:21.639850+00:00",
-  "SOLUSD": "2026-12-06T23:03:21.639850+00:00"
+  "BTCUSD": "2026-12-07T13:09:20.115938+00:00"
  },
  "crypto_crash_signal": {
   "BTCUSD": "2026-12-05T12:00:00+00:00",
@@ -48,10 +46,8 @@
  "last_swing": "2026-12-04",
  "owned": {
   "BTCUSD": "crypto",
-  "ETHUSD": "crypto",
   "SGOV": "sweep",
   "SH": "sweep",
-  "SOLUSD": "crypto",
   "SPY": "calm",
   "UUP": "sweep"
  },
