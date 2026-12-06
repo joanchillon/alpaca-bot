@@ -1,0 +1,310 @@
+{
+  "tipo": "BACKTEST/OOS",
+  "codigo_sha": "9f277b9e591c7aabfbc5750d0c3b74b815bc72ae",
+  "ejecucion": "47712856696",
+  "script": "backtest/rev16_momo.py",
+  "datos": {
+    "QQQ": {
+      "desde": "2019-01-02 09:30:00",
+      "hasta": "2026-12-04 15:55:00",
+      "barras": 155391
+    },
+    "PSQ": {
+      "desde": "2019-01-02 09:30:00",
+      "hasta": "2026-12-04 15:55:00",
+      "barras": 154597
+    }
+  },
+  "parametros": {
+    "kind": "noise",
+    "symbol": "QQQ",
+    "band": 1.0,
+    "every": 30,
+    "vol": 0.02,
+    "max_size": 1.0,
+    "lookback": 14
+  },
+  "costes_bp_por_lado": [
+    0.5,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "periodos": {
+    "BACKTEST": [
+      "2019-01-01",
+      "2022-12-31"
+    ],
+    "OOS": [
+      "2023-01-01",
+      "\u00faltimo dato"
+    ]
+  },
+  "variantes_en_esta_ejecucion": 12,
+  "resultados": {
+    "solo largo, corto como QQQ, 0.5 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.03736792074275863,
+        "Sharpe": 0.7584951139737524,
+        "t": 1.5169902279475047,
+        "max_DD": -0.07233596992839375,
+        "operaciones": 462,
+        "cambios_de_posicion": 924
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.04255988994283344,
+        "Sharpe": 0.7592383623734149,
+        "t": 1.5010528679711241,
+        "max_DD": -0.052757620208262246,
+        "operaciones": 437,
+        "cambios_de_posicion": 874
+      }
+    },
+    "solo largo, corto como QQQ, 1 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.025966546264119872,
+        "Sharpe": 0.5364341746377327,
+        "t": 1.0728683492754654,
+        "max_DD": -0.07968090734356281,
+        "operaciones": 462,
+        "cambios_de_posicion": 924
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.0310844012263074,
+        "Sharpe": 0.5652261995820385,
+        "t": 1.1174809519408264,
+        "max_DD": -0.05978076026734602,
+        "operaciones": 437,
+        "cambios_de_posicion": 874
+      }
+    },
+    "solo largo, corto como QQQ, 2 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.003535516811288497,
+        "Sharpe": 0.09513358121816691,
+        "t": 0.19026716243633382,
+        "max_DD": -0.110124765766909,
+        "operaciones": 462,
+        "cambios_de_posicion": 924
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.008508420455427101,
+        "Sharpe": 0.1765458067430289,
+        "t": 0.34904004153778856,
+        "max_DD": -0.07982765497080702,
+        "operaciones": 437,
+        "cambios_de_posicion": 874
+      }
+    },
+    "solo largo, corto como QQQ, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": -0.0184087897863916,
+        "Sharpe": -0.3398257079484264,
+        "t": -0.6796514158968529,
+        "max_DD": -0.14762151549397495,
+        "operaciones": 462,
+        "cambios_de_posicion": 924
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": -0.01357657404931456,
+        "Sharpe": -0.21126234039968092,
+        "t": -0.4176763947489607,
+        "max_DD": -0.12485255715629162,
+        "operaciones": 437,
+        "cambios_de_posicion": 874
+      }
+    },
+    "long/short, corto como QQQ, 0.5 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.062475883851797365,
+        "Sharpe": 0.7772232941650951,
+        "t": 1.5544465883301901,
+        "max_DD": -0.07710020796308059,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.06186408991976555,
+        "Sharpe": 0.7975378298361466,
+        "t": 1.5767728635954037,
+        "max_DD": -0.11174800055020684,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto con PSQ, 0.5 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.05826195208931173,
+        "Sharpe": 0.7445271251298111,
+        "t": 1.4890542502596222,
+        "max_DD": -0.08112971034513572,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.05564825374490323,
+        "Sharpe": 0.7373140250071804,
+        "t": 1.4577073376174208,
+        "max_DD": -0.1125757605746529,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto como QQQ, 1 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.039063093093291146,
+        "Sharpe": 0.5054517085369453,
+        "t": 1.0109034170738906,
+        "max_DD": -0.08758249174793264,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.03738857063559076,
+        "Sharpe": 0.5018026525372731,
+        "t": 0.9920893728182429,
+        "max_DD": -0.12823728462764505,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto con PSQ, 1 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": 0.0349424694885454,
+        "Sharpe": 0.4663255610677792,
+        "t": 0.9326511221355585,
+        "max_DD": -0.09203138570059455,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": 0.03131601739146039,
+        "Sharpe": 0.43533046659346875,
+        "t": 0.8606704794955378,
+        "max_DD": -0.12904942950322162,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto como QQQ, 2 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": -0.006232866413029781,
+        "Sharpe": -0.03397857965689645,
+        "t": -0.0679571593137929,
+        "max_DD": -0.11991143244364755,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": -0.00989218485058485,
+        "Sharpe": -0.08514935069994647,
+        "t": -0.16834459822931247,
+        "max_DD": -0.17093053480347042,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto con PSQ, 2 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": -0.010172997997962008,
+        "Sharpe": -0.08569728481410838,
+        "t": -0.17139456962821675,
+        "max_DD": -0.12520072881312205,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": -0.01568795078682539,
+        "Sharpe": -0.16368609347323143,
+        "t": -0.32361573417722084,
+        "max_DD": -0.17630410472758562,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto como QQQ, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": -0.04956289868753094,
+        "Sharpe": -0.5660966150952136,
+        "t": -1.1321932301904272,
+        "max_DD": -0.22530690859803093,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": -0.05502971809574586,
+        "Sharpe": -0.6632726257826732,
+        "t": -1.3113237245619471,
+        "max_DD": -0.2694528758142194,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    },
+    "long/short, corto con PSQ, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "desde": "2019-01-02",
+        "hasta": "2022-12-30",
+        "CAGR": -0.053330408114292016,
+        "Sharpe": -0.6299231264684043,
+        "t": -1.2598462529368086,
+        "max_DD": -0.22996148297117758,
+        "operaciones": 926,
+        "cambios_de_posicion": 1852
+      },
+      "OOS 2023+": {
+        "desde": "2023-01-03",
+        "hasta": "2026-12-04",
+        "CAGR": -0.060561244051932195,
+        "Sharpe": -0.7531325852664931,
+        "t": -1.4889814360049005,
+        "max_DD": -0.28198372723931875,
+        "operaciones": 922,
+        "cambios_de_posicion": 1844
+      }
+    }
+  }
+}
