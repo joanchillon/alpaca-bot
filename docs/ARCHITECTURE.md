@@ -36,7 +36,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 | Signals (pure functions) | `strategies.py` (`daily_entry`, `swing_exit`, ...), `server/momentum.decide`, `server/overnight.range_position` |
 | Strategy logic, sizing, orders | `strategies.py` functions; one class per server strategy |
 | Portfolio and budgets | `bot.Ctx` (GitHub); `budget()` per server class |
-| Risk | `Ctx.available`, checks inside each strategy, broker setting 1x margin and no shorting |
+| Risk | `Ctx.available`, checks inside each strategy, broker setting 1x margin and no shorting (account 1 only) |
 | Persistence | `data/` in git (GitHub bot); none on the server (rebuilt from the broker) |
 | Monitoring | `health.py`, `sheet_data.py`, `scripts/loop.sh` issues, server heartbeat in an Alpaca watchlist name |
 | Configuration | `settings.py` (all rules and money shares) |
@@ -52,7 +52,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 ## Invariants to preserve
 
 * No retry of order POSTs on network errors.
-* 1x margin, no shorting at the broker.
+* Paper account 1 only: 1x margin, no shorting at the broker (`bot.py` sets it once). Paper account 2 (day2 profile) uses up to 2x intraday and is flat by the close.
 * Exits are never blocked by pause.
 * Day trader sets `placed` before placing, so a failure never repeats the morning entries.
 * Server strategies rebuild from broker state after a restart and never act on a stale bar.
