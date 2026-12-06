@@ -2,7 +2,8 @@
 
 The Pause switch workflow (pause.yml) writes data/PAUSE_STATE on main: "running" or "paused". This reads it from
 GitHub through the local clone (git fetch, at most every 5 minutes), so it also works if the repo goes private
-(the clone then needs a read only deploy key).
+(the clone then needs a read only deploy key). server/main.py calls paused() on every loop, so the read stays
+fresh and one failed fetch at entry time does not count as paused.
 
 Not paused only when the file says exactly "running" and the last good read is under 15 minutes old. Anything else
 (paused, empty, missing, a fetch error for over 15 minutes, never read) = paused. Paused stops new entries only;
@@ -30,6 +31,8 @@ def read_remote():
     try:
         if run("fetch", "-q", "origin", "main").returncode != 0:      # no --depth: keep the server clone whole
             return None
+        if run("cat-file", "-e", "FETCH_HEAD:data/PAUSED.flag").returncode == 0:
+            return "PAUSED.flag on main"                               # the old switch still pauses during the move
         r = run("show", "FETCH_HEAD:data/PAUSE_STATE")
         return r.stdout if r.returncode == 0 else ""                   # missing on main = "" = paused
     except Exception:

@@ -121,3 +121,67 @@ def _state_dir(content=None, flag=False):
 ])
 def test_bot_reads_the_same_rule(content, flag, paused):
     assert bot.read_pause_state(_state_dir(content, flag)) is paused
+
+
+# ---------------------------------------------------------------- review notes (Architect, PR 12)
+
+def test_one_failed_fetch_at_entry_time_does_not_pause(monkeypatch):
+    """server/main.py reads the pause on every loop, so the last good read is at most ~5 min old when an
+    entry asks; one failed fetch right then must not cost the day (daytrader.place sets placed=True)."""
+    reads = {"n": 0}
+
+    def remote():
+        reads["n"] += 1
+        return None if reads["n"] == 5 else "running\n"          # the 5th read, at the entry, fails
+    monkeypatch.setattr(switch, "read_remote", remote)
+    t0 = 1_000_000.0
+    for k in range(4):                                           # loop reads every 5 min
+        assert switch.paused(t0 + 300 * k) is False
+    assert switch.paused(t0 + 1200) is False and reads["n"] == 5
+    assert switch.paused(t0 + 1500) is False
+
+
+def test_server_loop_reads_the_pause_every_turn():
+    import ast
+    with open(os.path.join(ROOT, "server", "main.py")) as f:
+        tree = ast.parse(f.read())
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    loop = next(n for n in ast.walk(main) if isinstance(n, ast.While))
+    calls = [n for n in ast.walk(loop) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+             and n.func.attr == "paused" and getattr(n.func.value, "id", "") == "switch"]
+    assert calls
+
+
+def test_old_flag_on_main_pauses_the_server(monkeypatch):
+    with tempfile.TemporaryDirectory() as d:
+        up, clone = os.path.join(d, "up"), os.path.join(d, "clone")
+        os.makedirs(os.path.join(up, "data"))
+        _git(up, "init", "-q", "-b", "main")
+        _git(up, "config", "user.email", "t@t"), _git(up, "config", "user.name", "t")
+        with open(os.path.join(up, "data", "PAUSE_STATE"), "w") as f:
+            f.write("running\n")
+        open(os.path.join(up, "data", "PAUSED.flag"), "w").close()
+        _git(up, "add", "-A"), _git(up, "commit", "-q", "-m", "c1")
+        _git(d, "clone", "-q", up, clone)
+        monkeypatch.setattr(switch, "ROOT", clone)
+        monkeypatch.setattr(switch, "read_remote", REAL_READ_REMOTE)
+        assert switch.decide(switch.read_remote(), 0)[0] is True
+
+
+def test_paused_still_protects_and_closes_day_trades(monkeypatch):
+    """With PAUSE_STATE=paused after the entries, the stop loss still goes in and the close still flattens."""
+    import test_daytrader as TD
+    fake = TD.Fake(TD.datetime(2026, 12, 3, 9, 0, tzinfo=TD.ET), oto_ok=False)
+    t = TD._day(fake, [(9, 5), (9, 35, 6)])                     # running: entries placed
+    assert [o for o in fake.submitted if o["side"] == "buy"]
+    monkeypatch.setattr(switch, "read_remote", lambda: "paused\n")
+    monkeypatch.setattr(switch, "_cache", {"t": 0.0, "good_t": 0.0, "state": None, "paused": True, "why": None})
+    assert switch.paused() is True
+    fake.pos = [{"symbol": "AAA", "qty": "10", "unrealized_pl": "0"}]
+    fake.t = TD.datetime(2026, 12, 3, 9, 50, tzinfo=TD.ET).astimezone(TD.timezone.utc)
+    t.step()
+    sl = [o for o in fake.submitted if o["side"] == "sell"]
+    assert len(sl) == 1 and sl[0]["symbol"] == "AAA" and sl[0]["type"] == "stop"
+    fake.t = TD.datetime(2026, 12, 3, 15, 46, tzinfo=TD.ET).astimezone(TD.timezone.utc)
+    t.step()
+    assert fake.closed == ["AAA"]
