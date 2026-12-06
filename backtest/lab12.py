@@ -55,8 +55,8 @@ def stats(r):
 
 
 def alpha_beta(r, m):
-    x = pd.concat([r, m], axis=1).dropna()
-    y, X = x.iloc[:, 0].values, x.iloc[:, 1].values
+    x = pd.concat([r.astype(float).rename("r"), m.astype(float).rename("m")], axis=1).dropna()
+    y, X = x["r"].to_numpy(dtype=float), x["m"].to_numpy(dtype=float)
     b = np.cov(y, X)[0, 1] / X.var(ddof=1)
     a = y.mean() - b * X.mean()
     res = y - a - b * X
@@ -152,7 +152,7 @@ def main():
 
     # ---------------------------------------------------------------- report
     md = ["# Lab 12: stock factor signals and combining them (S&P 500 as it was, 2016 on)", "",
-          f"Run {pd.Timestamp.utcnow():%Y-%m-%d %H:%M} UTC. 20 stocks, monthly, costs 0.05% a side unless noted. "
+          f"Run {pd.Timestamp.now('UTC'):%Y-%m-%d %H:%M} UTC. 20 stocks, monthly, costs 0.05% a side unless noted. "
           f"Alpha and beta are against SPY (daily, annualised alpha, t over 2 is the usual bar). "
           f"Active = return above the same universe held equally. Deflated Sharpe assumes about {TRIALS} ideas tried.", "",
           "| strategy | CAGR | worst drop | Sharpe | alpha/yr | t | beta | active/yr | info ratio | 2016-20 | 2021 on | SPY<200d days | deflated Sharpe |",
