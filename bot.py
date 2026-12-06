@@ -44,6 +44,41 @@ def norm(symbol):
     return symbol.replace("/", "")
 
 
+def order_book():
+    """Order id -> strategy, from data/orders.csv (the bot's own log of every order it placed, closes included).
+    Closing orders carry no strategy prefix in their order id, so this log is the only reliable owner for them."""
+    path = os.path.join(DATA, "orders.csv")
+    if not os.path.exists(path):
+        return {}
+    known = set(S.ALLOC) | {"sweep"}
+    with open(path) as f:
+        return {r["order_id"]: r["strategy"] for r in csv.DictReader(f)
+                if r.get("order_id") and r.get("strategy") in known}
+
+
+def relabel_fills():
+    """Fixes the strategy on fills whose order the bot logged under another strategy (for example the 11 swing
+    closes of 2026-12-04 that were credited to daily). Changes only the strategy column; returns rows changed."""
+    path = os.path.join(DATA, "fills.csv")
+    book = order_book()
+    if not book or not os.path.exists(path):
+        return 0
+    with open(path) as f:
+        rows = list(csv.reader(f))
+    if not rows or "strategy" not in rows[0] or "order_id" not in rows[0]:
+        return 0
+    si, oi = rows[0].index("strategy"), rows[0].index("order_id")
+    changed = 0
+    for r in rows[1:]:
+        if len(r) > max(si, oi) and r[oi] in book and r[si] != book[r[oi]]:
+            r[si] = book[r[oi]]
+            changed += 1
+    if changed:
+        with open(path, "w", newline="") as f:
+            csv.writer(f).writerows(rows)
+    return changed
+
+
 def owner_of(symbol, asset_class=""):
     if asset_class == "us_option" or len(symbol) > 15 and symbol[-9] in "CP" and symbol[-8:].isdigit():
         return "options"
@@ -61,6 +96,7 @@ def write_execution(ctx):
     stats = {}
     orders = ctx.api.orders(status="all", after=since, nested=False)
     # stop loss legs and closing orders carry no strategy id: credit them to the strategy that traded the symbol that day
+    book = order_book()
     by_day = {}
     for o in orders:
         cid = str(o.get("client_order_id", ""))
@@ -68,7 +104,7 @@ def write_execution(ctx):
             by_day[(norm(o["symbol"]), str(o.get("created_at", ""))[:10])] = cid.split("-")[0]
     for o in orders:
         cid = str(o.get("client_order_id", ""))
-        who = cid.split("-")[0] if cid.split("-")[0] in known else \
+        who = cid.split("-")[0] if cid.split("-")[0] in known else book.get(str(o.get("id", ""))) or \
             by_day.get((norm(o["symbol"]), str(o.get("created_at", ""))[:10])) or owner_of(o["symbol"], o.get("asset_class", ""))
         st = stats.setdefault(who, {"orders": 0, "filled": 0, "partially_filled": 0, "canceled": 0, "expired": 0,
                                     "rejected": 0, "open": 0})
@@ -308,6 +344,7 @@ EQUITY_HEADER = ["time_utc", "equity", "cash"] + list(S.ALLOC)
 def record_fills(api, state):
     fills = api.fills(after=state.get("last_fill_time"))
     seen = set(state.get("last_fill_ids", []))
+    book = order_book()
     rows = []
     for f in fills:
         if f["id"] in seen:
@@ -327,6 +364,9 @@ def record_fills(api, state):
                     who = OWNED[sym]               # a stop loss leg or a close: credit the buyer
             except Exception:
                 pass
+            # the bot's own order log wins: a close placed by swing has no prefix and its symbol has already
+            # been forgotten (close() drops it from OWNED), so the guess above lands on the shared list ("daily")
+            who = book.get(f["order_id"], who)
         rows.append([f["transaction_time"][:19].replace("T", " "), who, f["symbol"], f["side"],
                      qty, price, round(qty * price * mult, 2), f.get("order_id", "")])
     if fills:
@@ -357,6 +397,12 @@ def main(now=None):
         record_fills(api, state)
     except Exception as e:
         errors.append(f"fills: {e}")
+    try:
+        n = relabel_fills()
+        if n:
+            print(f"relabelled {n} fills from the order log")
+    except Exception as e:
+        errors.append(f"relabel fills: {e}")
     ctx = Ctx(api, now, state, paused)
     for sym in list(OWNED):                      # forget positions that are gone (stopped out, sold elsewhere)
         if sym not in ctx.positions and not ctx.has_open_order(sym):
