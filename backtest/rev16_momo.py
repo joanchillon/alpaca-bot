@@ -85,7 +85,7 @@ def main():
     dvol = qd["c"].pct_change().rolling(14).std().shift().reindex(days)
     size = np.minimum(BASE["vol"] / dvol, BASE["max_size"])
 
-    rows, out = [], {}
+    rows, out, series = [], {}, {}
     psq_gaps = None
     for short in (False, True):
         for bp in COSTS_BP:
@@ -101,6 +101,7 @@ def main():
                 r2 = daily_from_trades(t, "ret_psq", size, r.index)
                 variants.append((f"long/short, corto con PSQ, {bp:g} bp", r2, t))
             for nm, rr, tt in variants:
+                series[nm] = rr
                 for lab, sl in (("BACKTEST 2019-2022", slice(None, IS_END)), ("OOS 2023+", slice(OOS_START, None))):
                     tsel = tt[(pd.to_datetime(tt["date"]) >= (sl.start or "1900")) &
                               (pd.to_datetime(tt["date"]) <= (sl.stop or "2100"))] if len(tt) else tt
@@ -114,7 +115,8 @@ def main():
     outdir = os.path.join(os.path.dirname(HERE), "results", "rev16")
     os.makedirs(outdir, exist_ok=True)
     md, js = os.path.join(outdir, f"momo_{run}.md"), os.path.join(outdir, f"momo_{run}.json")
-    if os.path.exists(md) or os.path.exists(js):
+    csv = os.path.join(outdir, f"series_momo_{run}.csv")
+    if os.path.exists(md) or os.path.exists(js) or os.path.exists(csv):
         sys.exit("ya existe: no se sobrescribe")
     lines = ["# Revisión 16 dic: momentum QQQ/PSQ con costes realistas (BACKTEST y OOS)", "",
              f"Código {sha()}, ejecución {run}. Barras de 5 min de Alpaca (clave de solo datos).",
@@ -130,6 +132,7 @@ def main():
                "parametros": BASE, "costes_bp_por_lado": COSTS_BP, "periodos": {"BACKTEST": ["2019-01-01", IS_END],
                "OOS": [OOS_START, "último dato"]}, "variantes_en_esta_ejecucion": len(out),
                "resultados": out}, open(js, "w"), indent=2, default=str)
+    pd.DataFrame(series).to_csv(csv, float_format="%.6g")     # rendimientos diarios (no precios), para A 2.5
     print("\n".join(lines))
 
 
