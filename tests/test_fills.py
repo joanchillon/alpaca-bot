@@ -72,6 +72,7 @@ def test_two_failed_runs_do_not_duplicate_fills(data_dir, monkeypatch):
     _run_main_with(monkeypatch, api)
     _run_main_with(monkeypatch, api)
     rows = _rows(data_dir)
+    assert len(rows) == 2                                           # the old code wrote 4 rows here
     assert [r["fill_id"] for r in rows] == ["f1", "f2"]
     with open(os.path.join(data_dir, "state.json")) as f:          # saved right after the fills
         assert json.load(f)["last_fill_time"] == "2026-12-03T14:41:44Z"
