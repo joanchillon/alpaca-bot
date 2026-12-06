@@ -79,6 +79,19 @@ def relabel_fills():
     return changed
 
 
+def read_pause_state(data):
+    """True = paused (no new entries; exits still happen). Same rule as server/switch.py (A 2.2): not paused only
+    when data/PAUSE_STATE says exactly "running". Missing, empty or anything else = paused. During the move from
+    the old switch, data/PAUSED.flag still pauses too."""
+    if os.path.exists(os.path.join(data, "PAUSED.flag")):
+        return True
+    try:
+        with open(os.path.join(data, "PAUSE_STATE")) as f:
+            return f.read().strip() != "running"
+    except OSError:
+        return True
+
+
 def owner_of(symbol, asset_class=""):
     if asset_class == "us_option" or len(symbol) > 15 and symbol[-9] in "CP" and symbol[-8:].isdigit():
         return "options"
@@ -428,7 +441,7 @@ def main(now=None):
                 with open(alert, "w") as f:
                     f.write(f"errors\n* {msg}\n")
             return 1
-    paused = os.path.exists(os.path.join(DATA, "PAUSED.flag"))
+    paused = read_pause_state(DATA)
     api = Alpaca(live=os.environ.get("LIVE", "").lower() == "true")
     now = now or datetime.now(timezone.utc)
     errors = []

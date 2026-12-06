@@ -13,11 +13,11 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 
 ## 1. Pause and resume
 
-* **Pause:** Actions → "Pause switch" (`pause.yml`) → Run workflow → `pause`. It commits `data/PAUSED.flag` to `main`.
-  * Account 1 loop: stops new entries from the next run (≤5 min). Exits still happen.
-  * Account 1 server: reads the flag by URL at most every 5 min. **Known gap:** on a network error it keeps its last answer, and any non-200 answer means "not paused" (fails open, roadmap A 2.2). After pausing, check the server log or the account's orders.
-  * Account 2 (`day2.yml`): reads the same flag through `server/switch.py`, same gap.
-* **Resume:** same workflow → `resume`.
+* **Pause:** Actions → "Pause switch" (`pause.yml`) → Run workflow → `pause`. It commits `data/PAUSE_STATE` = `paused` to `main` (and `data/PAUSED.flag`, kept during the move from the old switch).
+  * The rule everywhere: **only an exact `running` in `data/PAUSE_STATE` lets new entries happen**. Missing, empty, anything else = paused. Exits are never blocked.
+  * Account 1 loop: reads the file after its `git pull`, from the next run (≤5 min).
+  * Account 1 server and account 2 (`day2.yml`): `server/switch.py` reads the file from GitHub with `git fetch` every 5 min. If it cannot read it for over 15 min (GitHub down, network, repo access), **new entries stop by themselves**; exits go on. The log shows `[pause] PAUSED: ...` with the reason.
+* **Resume:** same workflow → `resume` (writes `running`). If the programs stay paused after a resume, check that `data/PAUSE_STATE` on `main` says exactly `running`, and that the server can `git fetch` (its log).
 * **Stop everything at once (Joan):** disable the workflows `bot.yml` and `day2.yml` in the Actions tab, cancel their running runs, and on Oracle `sudo systemctl stop alpaca-day`. Open orders stay at Alpaca: cancel them on the Alpaca paper dashboard if needed.
 
 ## 2. The account 1 loop stopped (no `bot run` commit for 15 min)

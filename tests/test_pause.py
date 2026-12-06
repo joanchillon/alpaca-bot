@@ -1,0 +1,123 @@
+"""A 2.2: the pause fails closed. Only an exact "running" in data/PAUSE_STATE, read recently, lets entries happen."""
+
+import os
+import subprocess
+import tempfile
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+import bot  # noqa: E402
+import switch  # noqa: E402
+
+REAL_READ_REMOTE = switch.read_remote          # conftest replaces it in every test; this one needs the real git
+
+
+# ---------------------------------------------------------------- the file the deploy needs
+
+def test_repo_ships_pause_state_running():
+    """Without this file every program would pause itself the moment A 2.2 is deployed."""
+    with open(os.path.join(ROOT, "data", "PAUSE_STATE")) as f:
+        assert f.read().strip() == "running"
+
+
+def test_pause_workflow_writes_the_state_file_through_env():
+    with open(os.path.join(ROOT, ".github", "workflows", "pause.yml")) as f:
+        text = f.read()
+    assert 'echo "paused" > data/PAUSE_STATE' in text and 'echo "running" > data/PAUSE_STATE' in text
+    assert "${{ inputs.switch }}" not in text.split("run: |", 1)[1]        # input reaches the shell via env only
+
+
+# ---------------------------------------------------------------- server rule
+
+@pytest.mark.parametrize("state, paused", [
+    ("running", False), ("running\n", False), ("  running  \n", False),
+    ("paused", True), ("", True), ("Running", True), ("runningX", True), ("<html>404</html>", True), (None, True),
+])
+def test_only_exact_running_is_not_paused(state, paused):
+    assert switch.decide(state, 60)[0] is paused
+
+
+def test_never_read_or_stale_is_paused():
+    assert switch.decide("running", None)[0] is True
+    assert switch.decide("running", switch.STALE_AFTER - 1)[0] is False
+    assert switch.decide("running", switch.STALE_AFTER + 1)[0] is True
+
+
+def test_fetch_errors_keep_running_only_for_15_minutes(monkeypatch):
+    answers = iter(["running\n", None, None, None, None])
+    calls = []
+    monkeypatch.setattr(switch, "read_remote", lambda: calls.append(1) or next(answers))
+    t0 = 1_000_000.0
+    assert switch.paused(t0) is False
+    assert switch.paused(t0 + 60) is False and len(calls) == 1          # cached: one read per 5 minutes
+    assert switch.paused(t0 + 300) is False                              # fetch failed, last good read 5 min old
+    assert switch.paused(t0 + 600) is False
+    assert switch.paused(t0 + 900) is False                              # exactly 15 min: still fine
+    assert switch.paused(t0 + 1200) is True                              # 20 min without a good read
+    assert len(calls) == 5
+
+
+def test_first_read_failing_means_paused(monkeypatch):
+    monkeypatch.setattr(switch, "read_remote", lambda: None)
+    assert switch.paused(1_000_000.0) is True
+
+
+def test_resume_is_seen_on_the_next_read(monkeypatch):
+    answers = iter(["paused\n", "running\n"])
+    monkeypatch.setattr(switch, "read_remote", lambda: next(answers))
+    assert switch.paused(1_000_000.0) is True
+    assert switch.paused(1_000_000.0 + 300) is False
+
+
+def _git(cwd, *a):
+    subprocess.run(["git", "-C", cwd, *a], check=True, capture_output=True, text=True)
+
+
+def test_read_remote_with_real_git(monkeypatch):
+    """The git commands themselves: file on main, file missing on main, remote unreachable."""
+    with tempfile.TemporaryDirectory() as d:
+        up, clone = os.path.join(d, "up"), os.path.join(d, "clone")
+        os.makedirs(os.path.join(up, "data"))
+        _git(up, "init", "-q", "-b", "main")
+        _git(up, "config", "user.email", "t@t"), _git(up, "config", "user.name", "t")
+        with open(os.path.join(up, "data", "PAUSE_STATE"), "w") as f:
+            f.write("paused\n")
+        _git(up, "add", "-A"), _git(up, "commit", "-q", "-m", "c1")
+        _git(d, "clone", "-q", up, clone)
+        monkeypatch.setattr(switch, "ROOT", clone)
+        monkeypatch.setattr(switch, "read_remote", REAL_READ_REMOTE)
+        assert switch.read_remote() == "paused\n"
+
+        with open(os.path.join(up, "data", "PAUSE_STATE"), "w") as f:      # resumed upstream, clone not pulled
+            f.write("running\n")
+        _git(up, "commit", "-q", "-am", "c2")
+        assert switch.read_remote() == "running\n"
+
+        _git(up, "rm", "-q", "data/PAUSE_STATE"), _git(up, "commit", "-q", "-m", "c3")
+        assert switch.read_remote() == ""                                   # missing on main: paused
+        assert switch.decide(switch.read_remote(), 0)[0] is True
+
+        _git(clone, "remote", "set-url", "origin", os.path.join(d, "nowhere"))
+        assert switch.read_remote() is None                                 # unreachable: error, not "running"
+
+
+# ---------------------------------------------------------------- GitHub bot loop rule
+
+def _state_dir(content=None, flag=False):
+    d = tempfile.mkdtemp()
+    if content is not None:
+        with open(os.path.join(d, "PAUSE_STATE"), "w") as f:
+            f.write(content)
+    if flag:
+        open(os.path.join(d, "PAUSED.flag"), "w").close()
+    return d
+
+
+@pytest.mark.parametrize("content, flag, paused", [
+    ("running\n", False, False), ("paused\n", False, True), ("", False, True), (None, False, True),
+    ("running\n", True, True),                                       # the old flag still pauses during the move
+])
+def test_bot_reads_the_same_rule(content, flag, paused):
+    assert bot.read_pause_state(_state_dir(content, flag)) is paused
