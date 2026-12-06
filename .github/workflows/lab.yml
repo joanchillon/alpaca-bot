@@ -6,8 +6,10 @@ on:
       script:
         default: lab.py
 
+# The job that runs research code and holds the data key can only read the repo; a second job with no keys
+# commits the results. The script name never goes into a shell command directly (injection), only through env.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: backtest-lab
@@ -17,8 +19,18 @@ jobs:
   backtest:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Check the script name
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          if ! [[ "$SCRIPT" =~ ^[A-Za-z0-9_]+\.py$ ]] || [ ! -f "backtest/$SCRIPT" ]; then
+            echo "::error::script must be the name of a file in backtest/, like lab.py (letters, digits, _ and .py only)"
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -42,15 +54,37 @@ jobs:
         env:                  # data only account (A 3.1), never the trading keys of account 1
           ALPACA_KEY_ID: ${{ secrets.ALPACA_DATA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_DATA_SECRET_KEY }}
-        run: python backtest/${{ inputs.script }}
+          SCRIPT: ${{ inputs.script }}
+        run: python "backtest/$SCRIPT"
       - name: Save market data cache
         if: always()
         uses: actions/cache/save@v4
         with:
           path: ~/.btcache
           key: btcache-v1-${{ github.run_id }}
-      - name: Save results
+      - name: Hand the results to the save job
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-results
+          path: results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  save:
+    needs: backtest
+    if: always() && needs.backtest.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write         # only this job can push, and it has no Alpaca keys and runs no research code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true            # nothing to save if the lab wrote no results
+        with:
+          name: lab-results
+          path: results/
+      - name: Save results
         run: |
           git config user.name "alpaca-bot"
           git config user.email "alpaca-bot@users.noreply.github.com"
