@@ -1,0 +1,79 @@
+# Runbook
+
+What to do when something breaks. Both accounts are **paper**. Written from the code at `be12574` (2026-12-06); the Oracle host itself was not inspected. Steps marked **Joan** need Joan himself (credentials, Oracle, approvals). Never paste key values into issues, PRs, chats or files.
+
+## Where things run
+
+| Part | Runs on | How to see it is alive |
+|---|---|---|
+| Account 1 loop (`bot.py`) | GitHub Actions `bot.yml`, one run loops every 5 min for ~6 h then starts the next | a `bot run <time>` commit on `main` every 5 min |
+| Account 1 server (`server/main.py`) | Oracle VM, systemd `alpaca-day`, user `bot` | heartbeat: the account 1 watchlist named `server <UTC time> v<version>`; a "server silent" issue if it stops (checked only while the market is open) |
+| Account 2 loop (`server/main.py`, `BOT_PROFILE=day2`) | GitHub Actions `day2.yml` | an `in_progress` run of "Day trading account" in the Actions tab |
+| Alerts | GitHub issues opened by `scripts/loop.sh` (emailed to Joan) | issues "Alpaca bot alert", "Alpaca strategy check" |
+
+## 1. Pause and resume
+
+* **Pause:** Actions → "Pause switch" (`pause.yml`) → Run workflow → `pause`. It commits `data/PAUSED.flag` to `main`.
+  * Account 1 loop: stops new entries from the next run (≤5 min). Exits still happen.
+  * Account 1 server: reads the flag by URL at most every 5 min. **Known gap:** on a network error it keeps its last answer, and any non-200 answer means "not paused" (fails open, roadmap A 2.2). After pausing, check the server log or the account's orders.
+  * Account 2 (`day2.yml`): reads the same flag through `server/switch.py`, same gap.
+* **Resume:** same workflow → `resume`.
+* **Stop everything at once (Joan):** disable the workflows `bot.yml` and `day2.yml` in the Actions tab, cancel their running runs, and on Oracle `sudo systemctl stop alpaca-day`. Open orders stay at Alpaca: cancel them on the Alpaca paper dashboard if needed.
+
+## 2. The account 1 loop stopped (no `bot run` commit for 15 min)
+
+1. Actions → "Alpaca bot": is a run `in_progress`? If one failed, open its log.
+2. If none is running: Run workflow on `bot.yml` (`main`). The hourly schedule (`:07`, `:37`) also restarts it.
+3. If a run fails at once with a Python error: look at the last commit to `main`. A bad code push is fixed with `git revert` of that commit (PR), right after a `bot run` commit.
+4. If it fails on `json.load` of `data/state.json`: see section 4.
+
+## 3. Account 2 loop stopped
+
+Actions → "Day trading account" → Run workflow (`main`). The hourly schedule (`:17`) restarts it too. It keeps no files in the repo; it rebuilds from the broker on start.
+
+## 4. Restore data (`data/` in the repo)
+
+The repo history is the backup: every `bot run` commits `data/`.
+
+* **Corrupt `state.json` or a CSV** (half written after a kill): restore the last good copy from git, in a PR or a commit right after a `bot run`:
+  ```
+  git log --oneline -5 -- data/state.json
+  git checkout <last good commit> -- data/state.json
+  ```
+  Then check that the next `bot run` works. `last_fill_time` in `state.json` decides which fills are read again: an older copy can **write duplicate fills** to `fills.csv` (bug P1, fix planned in A 1.1). Note the restore in the PR so the duplicates can be excluded in reports.
+* **Raw files are never edited by hand** (`fills.csv`, `orders.csv`, `equity.csv`). Corrections go in a derived file with its own name.
+* The server keeps no files: a restart rebuilds from Alpaca.
+
+## 5. Rebuild the Oracle server (Joan)
+
+1. Create an Ubuntu VM in Oracle (any small shape; the server needs Python 3 and outbound HTTPS).
+2. Run as root and type the **account 1 paper** keys at the hidden prompts:
+   ```
+   sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/joanchillon/alpaca-bot/main/server/setup.sh)"
+   ```
+   It creates user `bot`, `/home/bot/alpaca.env` (mode 600), clones the repo, installs `alpaca-day.service` and checks the keys.
+3. Check: `systemctl status alpaca-day` shows `active (running)`, and a new heartbeat appears in the watchlist within 10 min.
+4. Make sure the old VM is stopped. Two servers on the same account would both trade (no lease yet, roadmap A 2.3).
+
+How the server updates itself: it `git pull`s on every start, restarts to load new code only in quiet hours (weekends, before 07:50 or after 16:10 New York) and restarts every night at 02:00 New York.
+
+## 6. Rotate keys (Joan)
+
+Alpaca paper dashboard → regenerate the keys of that account, then:
+
+| Account | Update | Effect until updated |
+|---|---|---|
+| 1 | GitHub secrets `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY` **and** run `setup.sh` again on Oracle (section 5, step 2) | account 1 loop and server fail; the server stays down until `setup.sh` runs |
+| 2 | GitHub secrets `ALPACA2_KEY_ID`, `ALPACA2_SECRET_KEY` | account 2 loop fails |
+
+After rotating: Run workflow on the affected loop and check the next `bot run` commit / heartbeat. The research workflows (`lab.yml`, `backtest.yml`) also use the account 1 secrets today (roadmap A 3.1).
+
+## 7. Things that look broken but are not
+
+* There is no quiet `bot run`: equity is written every run, so a gap of over 15 min between `bot run` commits means the loop stopped.
+* A fill recorded one run late: closes are recorded on the next run by design.
+* `LIVE` must stay `false` (repo variable). If it shows anything else, pause and tell Joan.
+
+## Restore drill
+
+Done on 2026-12-06 in a scratch clone, never on `main`: see the PR that added this file for the steps and result.
