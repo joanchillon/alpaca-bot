@@ -40,7 +40,7 @@ def strategy_pl(fills_path, positions_by_strategy):
                 if r["time_utc"][:10] < TEST_START:
                     continue
                 v = float(r["value"] or 0)
-                flow[r["strategy"]] += v if r["side"] == "sell" else -v
+                flow[r["strategy"]] += v if r["side"] in ("sell", "sell_short") else -v   # sell_short: options sold to open
     for k, mv in positions_by_strategy.items():
         flow[k] += mv
     return dict(flow)
@@ -67,7 +67,9 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
 
     # 1. losses beyond half the backtest's worst drop
     held = defaultdict(float)
-    for s, p in ctx.positions.items():
+    # positions as they were at the start of the run, to match fills.csv (which has no fills from this run yet);
+    # the current positions would count a position closed this run as a total loss until its fill is recorded
+    for s, p in getattr(ctx, "start_positions", ctx.positions).items():
         held[owner_of(s, p.get("asset_class", ""))] += float(p.get("market_value") or 0)
     for k, pl in strategy_pl(fills_path, held).items():
         if k not in LOSS_LIMIT:

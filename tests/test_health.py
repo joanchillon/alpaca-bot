@@ -21,7 +21,7 @@ class Ctx:
         self.log = log or []
 
 
-OWN = {"IWM": "overnight", "QQQ": "momo", "AAPL": "daily", "BTCUSD": "crypto"}
+OWN = {"IWM": "overnight", "QQQ": "momo", "AAPL": "daily", "BTCUSD": "crypto", "ETHUSD": "crypto"}
 
 
 def owner(s, ac=""):
@@ -77,3 +77,31 @@ def test_options_checks(tmp_path):
     ctx.api = Api()
     text = " ".join(m for _, m in health.check(ctx, lambda s, a="": "options", str(fills), "2026-12-04 15:55 vabc"))
     assert "not covered" in text and "need $1,200" in text and "expired" in text
+
+
+def test_no_phantom_loss_when_a_position_is_closed_this_run(tmp_path):
+    """Regression (issue #3, 2026-12-05): crypto sold BTC in a run; the check dropped BTC from the holdings while its
+    sale was not in fills.csv yet, and reported crypto down $3,720. Made up numbers below."""
+    fills = tmp_path / "fills.csv"
+    fills.write_text("time_utc,strategy,symbol,side,qty,price,value,order_id\n"
+                     "2026-12-03 13:00:00,crypto,BTC/USD,buy,0.1,30000,3000,a\n"
+                     "2026-12-04 23:00:00,crypto,ETH/USD,buy,2,1500,3000,b\n")
+    now = datetime(2026, 12, 5, 13, 5, tzinfo=timezone.utc)
+    start = {"BTCUSD": {"market_value": "2900"}, "ETHUSD": {"market_value": "2950"}}
+    ctx = Ctx(now, {"ETHUSD": {"market_value": "2950"}}, False)      # BTC closed during this run
+    ctx.start_positions = dict(start)
+    found = dict(health.check(ctx, owner, str(fills), "2026-12-05 13:00 vabc"))
+    assert not any(k.startswith("loss-crypto") for k in found)        # real result: -150, well inside the limit
+    held = {"crypto": 2900 + 2950}
+    assert round(health.strategy_pl(str(fills), held)["crypto"]) == -150
+    # without the start snapshot (old behaviour) the closed BTC would vanish and look like a 3,050 loss
+    old = Ctx(now, {"ETHUSD": {"market_value": "2950"}}, False)
+    assert any(k.startswith("loss-crypto") for k in dict(health.check(old, owner, str(fills), "2026-12-05 13:00 vabc")))
+
+
+def test_options_sold_to_open_count_as_money_in(tmp_path):
+    fills = tmp_path / "fills.csv"
+    fills.write_text("time_utc,strategy,symbol,side,qty,price,value,order_id\n"
+                     "2026-12-03 16:40:00,options,XYZ270115P00012000,sell_short,1,0.40,40,a\n")
+    # short put now worth 0.55 a share: the position's market value is -55, so the result is -15, not -95
+    assert round(health.strategy_pl(str(fills), {"options": -55})["options"]) == -15
