@@ -1,7 +1,7 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-05 13:09,Crypto,BTCUSD,Bitcoin,0.078246,41120.437,3217.51,Open,,46406.42,413.61,0.1285
+2026-12-05 13:09,Crypto,BTCUSD,Bitcoin,0.078246,41120.437,3217.51,Open,,46242.83,400.81,0.1246
 2026-12-04 23:03,Crypto,SOLUSD,Solana,57.396729,56.5807,3247.55,Open,,61.3672,274.73,0.0846
-2026-12-04 23:03,Crypto,ETHUSD,Ethereum,2.324617,1396.6,3246.56,Open,,1436.21,92.08,0.0284
+2026-12-04 23:03,Crypto,ETHUSD,Ethereum,2.324617,1396.6,3246.56,Open,,1436.77,93.38,0.0288
 2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.47,0.0,0.0
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.75,-16.0,-0.2712
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.07,68.5,0.0149
@@ -9,7 +9,7 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.47,5.49,0.0003
 2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,728.08,-41.72,-0.0141
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.54,-20.0,-0.5882
-2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.000362,51444.0,18.63,Open,,46406.42,-1.82,-0.0979
+2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.000362,51444.0,18.63,Open,,46242.83,-1.88,-0.1011
 2026-12-01 22:09,Crypto,SOLUSD,Solana,0.167856,73.0199,12.26,Open,,61.3672,-1.96,-0.1596
 2026-12-01 22:09,Crypto,BTCUSD,Bitcoin,0.000203,60242.84,12.26,Lost,2026-12-05 13:04,41381.382,-3.84,-0.3131
 2026-12-03 13:00,Crypto,BTCUSD,Bitcoin,0.063105,51444.0,3246.36,Lost,2026-12-05 13:04,41381.382,-635.0,-0.1956
