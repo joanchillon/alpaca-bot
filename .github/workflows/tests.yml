@@ -3,6 +3,7 @@ name: Tests
 on:
   push:
     paths: ["**.py", ".github/workflows/tests.yml"]
+  pull_request:                # every PR gets a test result, docs-only ones too
   workflow_dispatch:
 
 permissions:
