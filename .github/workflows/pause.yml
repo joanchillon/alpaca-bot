@@ -1,5 +1,8 @@
 name: Pause switch
 
+# Writes data/PAUSE_STATE ("running" or "paused"), read by the bot loop and the server programs (A 2.2).
+# Anything other than exactly "running" counts as paused. data/PAUSED.flag is kept in step during the move
+# from the old switch.
 on:
   workflow_dispatch:
     inputs:
@@ -17,10 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env:
+          SWITCH: ${{ inputs.switch }}
+        run: |
           mkdir -p data
-          if [ "${{ inputs.switch }}" = "pause" ]; then echo "paused" > data/PAUSED.flag; else rm -f data/PAUSED.flag; fi
+          if [ "$SWITCH" = "pause" ]; then
+            echo "paused" > data/PAUSE_STATE; echo "paused" > data/PAUSED.flag
+          else
+            echo "running" > data/PAUSE_STATE; rm -f data/PAUSED.flag
+          fi
           git config user.name "alpaca-bot"
           git config user.email "alpaca-bot@users.noreply.github.com"
           git add -A data
-          git diff --cached --quiet || { git commit -q -m "pause switch: ${{ inputs.switch }}"; git pull -q --rebase; git push -q; }
+          git diff --cached --quiet || { git commit -q -m "pause switch: $SWITCH"; git pull -q --rebase; git push -q; }

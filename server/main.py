@@ -25,6 +25,7 @@ from overnight import Overnight  # noqa: E402
 from ibs import IBS  # noqa: E402
 from extra import GapFade, LunchDip, PMBreakout, TrendDay  # noqa: E402
 import settings as S  # noqa: E402
+import switch  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 
@@ -77,6 +78,10 @@ def main():
     failed = {}                                   # part name -> last time it raised an error
     while True:
         now = datetime.now(ET)
+        try:            # keep the pause read fresh (one git fetch per 5 min at most): a single failed fetch at
+            switch.paused()     # the moment of an entry then does not count as paused (A 2.2)
+        except Exception as e:
+            log(f"pause check failed: {e}")
         if time.time() - last_beat > 600:
             # new code is loaded only in quiet hours: never during the trading day or around the close
             # (closing and opening orders), weekends any time

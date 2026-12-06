@@ -11,7 +11,7 @@ Both Alpaca accounts are **paper**. This repo is fully independent of the Kalshi
 | GitHub bot loop | GitHub Actions `bot.yml` | `scripts/loop.sh` → `bot.py` every 5 min | paper 1 | daily, swing, calm/pension, crypto, options wheel, cash sweep |
 | Day trading service | Oracle VM, systemd `alpaca-day` (`server/setup.sh`) | `server/main.py` | paper 1 | day (stocks in play), QQQ momentum, overnight, IBS |
 | Account 2 loop | GitHub Actions `day2.yml` | `scripts/day2_loop.sh` → `server/main.py` with `BOT_PROFILE=day2` | paper 2 | day, momentum, SPY momentum, trend day |
-| Pause | `pause.yml` | writes `data/PAUSED.flag` | both | stops new entries, never exits |
+| Pause | `pause.yml` | writes `data/PAUSE_STATE` (`running`/`paused`); bot reads it after `git pull`, server via `git fetch`; anything but `running` = paused | both | stops new entries, never exits; fails closed (A 2.2) |
 | Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none | results to `results/` |
 | Tests | `tests.yml` | `pytest tests` | none | |
 
@@ -57,6 +57,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 * An unreadable `state.json` stops the run: no entries **and no exits** until a person restores it from git. Positions stay as they are; the server and account 2 are not affected.
 * Paper account 1 only: 1x margin, no shorting at the broker (`bot.py` sets it once). Paper account 2 (day2 profile) uses up to 2x intraday and is flat by the close.
 * Exits are never blocked by pause.
+* The pause fails closed: only an exact `running` in `data/PAUSE_STATE`, read in the last 15 min, allows new entries (`bot.read_pause_state`, `server/switch.py`). `data/PAUSE_STATE` must always exist on `main`.
 * Day trader sets `placed` before placing, so a failure never repeats the morning entries.
 * Server strategies rebuild from broker state after a restart and never act on a stale bar.
 * One GitHub bot run at a time (`concurrency: alpaca-bot`).
@@ -65,7 +66,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 
 ## Known weaknesses
 
-See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; server pause fails open; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
+See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
 
 ## Data and timestamps
 
