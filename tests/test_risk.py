@@ -137,6 +137,24 @@ def test_gate_error_in_log_mode_lets_the_order_out(tmp_path, monkeypatch):
     assert "risk gate error" in _log_rows(tmp_path)[0]["reasons"]
 
 
+def test_cost_formula_error_in_log_mode_lets_the_order_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(orders, "ENFORCE", False)
+
+    def broken(*a, **k):
+        raise ValueError("bad qty")
+    monkeypatch.setattr(risk, "cost_of", broken)
+    ctx = _ctx(tmp_path)
+    assert ctx.buy("daily", "AAPL", qty=1, est_price=200.0) is True
+    assert ctx.api.submitted and "risk gate error: bad qty" in _log_rows(tmp_path)[0]["reasons"]
+
+
+def test_cost_formula_error_when_enforcing_blocks(tmp_path, monkeypatch):
+    monkeypatch.setattr(orders, "ENFORCE", True)
+    monkeypatch.setattr(risk, "cost_of", lambda *a, **k: 1 / 0)
+    ctx = _ctx(tmp_path)
+    assert ctx.buy("daily", "AAPL", qty=1, est_price=200.0) is False and not ctx.api.submitted
+
+
 def test_paused_exits_go_out_even_when_enforcing(tmp_path, monkeypatch):
     """Requested with A 2.2: during a pause, sells and closes still happen; only entries stop."""
     monkeypatch.setattr(orders, "ENFORCE", True)
@@ -168,12 +186,14 @@ def _scenario(name, monkeypatch):
                  "asset_class": "us_equity", "current_price": "223"}]
         return TB._run(datetime(2026, 12, 2, 15, 32, tzinfo=ET).astimezone(timezone.utc), positions=held,
                        state={"owned": {"AAPL": "day"}}, alloc={"day": 0.2})
+    if name == "sweep":                               # 15:54 New York: the sweep parks idle cash, last in the run
+        return TB._run(datetime(2026, 12, 2, 15, 54, tzinfo=ET).astimezone(timezone.utc))
     if name == "options":
         return TB._run(datetime(2026, 12, 2, 11, 0, tzinfo=ET).astimezone(timezone.utc))
     return TB._run(datetime(2026, 12, 5, 12, 0, tzinfo=ET).astimezone(timezone.utc), is_open=False)
 
 
-@pytest.mark.parametrize("name", ["entries", "end_of_day", "options", "closed"])
+@pytest.mark.parametrize("name", ["entries", "end_of_day", "options", "sweep", "closed"])
 def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     monkeypatch.setattr(orders, "ENFORCE", False)
     logged, files = _scenario(name, monkeypatch)
@@ -185,4 +205,6 @@ def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     assert [key(o) for o in enforced.submitted] == [key(o) for o in logged.submitted]
     assert enforced.closed == logged.closed
     assert logged.submitted or name == "closed"
+    if name == "sweep":                               # the sweep's buys run inside the run's risk context
+        assert [o for o in logged.submitted if o["client_order_id"].startswith("sweep-") and o["side"] == "buy"]
     assert "risk_log.csv" not in files and "risk_log.csv" not in files2     # no order would have been blocked

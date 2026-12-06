@@ -458,13 +458,13 @@ def main(now=None):
             except Exception as e:
                 traceback.print_exc()
                 errors.append(f"{name}: {e}")
+        try:
+            strategies.sweep(ctx)                # last: parks whatever cash is left over
+        except Exception as e:
+            traceback.print_exc()
+            errors.append(f"sweep: {e}")
     finally:
         ctx.risk_started = None                  # no order may use this run's risk context after the strategies
-    try:
-        strategies.sweep(ctx)                    # last: parks whatever cash is left over
-    except Exception as e:
-        traceback.print_exc()
-        errors.append(f"sweep: {e}")
 
     append_csv("orders.csv", ORDER_HEADER, ctx.log)
     hour = now.strftime("%Y-%m-%d %H")

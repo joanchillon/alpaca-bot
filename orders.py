@@ -47,10 +47,13 @@ def _context(ctx):
             "live": os.environ.get("LIVE", "").lower() == "true", "age": time.monotonic() - started}
 
 
-def _check(ctx, strategy, order, cost):
-    """Runs the gate. Log mode: never stops an order. Enforce mode: raises RiskBlocked (fails closed)."""
-    sym = order["symbol"].replace("/", "")
+def _check(ctx, strategy, order, est_price=0.0, collateral=0.0):
+    """Runs the gate. Log mode: never stops an order, whatever fails in here. Enforce mode: raises RiskBlocked
+    (fails closed)."""
+    cost = 0.0
     try:
+        cost = risk.cost_of(order, est_price, collateral)
+        sym = order["symbol"].replace("/", "")
         held = float(((getattr(ctx, "positions", None) or {}).get(sym) or {}).get("qty") or 0)
         why = risk.reasons(order, _context(ctx), strategy, cost, held)
     except Exception as e:                                         # the gate itself failed
@@ -62,7 +65,7 @@ def _check(ctx, strategy, order, cost):
 
 
 def submit(ctx, strategy, order, est_price=0.0, collateral=0.0):
-    _check(ctx, strategy, order, risk.cost_of(order, est_price, collateral))
+    _check(ctx, strategy, order, est_price, collateral)
     return ctx.api.submit_order(**order)
 
 
