@@ -11,11 +11,10 @@ A strategy is flagged as failing when:
   - the Oracle server stops checking in during market hours, or reports errors
 """
 
-import csv
-import os
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+import fills_io
 import settings as S
 
 TEST_START = "2026-12-02"
@@ -34,13 +33,11 @@ def money_of(strategy):
 def strategy_pl(fills_path, positions_by_strategy):
     """Profit so far per strategy: cash in from sells minus cash out for buys, plus what is still held."""
     flow = defaultdict(float)
-    if os.path.exists(fills_path):
-        with open(fills_path) as f:
-            for r in csv.DictReader(f):
-                if r["time_utc"][:10] < TEST_START:
-                    continue
-                v = float(r["value"] or 0)
-                flow[r["strategy"]] += v if r["side"] in ("sell", "sell_short") else -v   # sell_short: options sold to open
+    for r in fills_io.load_fills_file(fills_path):
+        if r["time_utc"][:10] < TEST_START:
+            continue
+        v = float(r["value"] or 0)
+        flow[r["strategy"]] += v if r["side"] in ("sell", "sell_short") else -v   # sell_short: options sold to open
     for k, mv in positions_by_strategy.items():
         flow[k] += mv
     return dict(flow)
