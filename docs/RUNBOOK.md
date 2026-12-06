@@ -25,7 +25,7 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 1. Actions → "Alpaca bot": is a run `in_progress`? If one failed, open its log.
 2. If none is running: the schedule (`:07`, `:37`) may restart it, but GitHub often skips scheduled runs; if no run has started within 30 min, Run workflow on `bot.yml` (`main`) by hand.
 3. If a run fails at once with a Python error: look at the last commit to `main`. A bad code push is fixed with `git revert` of that commit (PR), right after a `bot run` commit.
-4. If it fails on `json.load` of `data/state.json`: see section 4.
+4. If the alert says `data/state.json is unreadable`: see section 4. Until it is restored the account 1 loop does nothing, **exits included** (positions stay open); the Oracle server and account 2 keep running.
 
 ## 3. Account 2 loop stopped
 
@@ -40,7 +40,7 @@ The repo history is the backup: every `bot run` commits `data/`.
   git log --oneline -5 -- data/state.json
   git checkout <last good commit> -- data/state.json
   ```
-  Then check that the next `bot run` works. `last_fill_time` in `state.json` decides which fills are read again: an older copy can **write duplicate fills** to `fills.csv` (bug P1, fix planned in A 1.1). Note the restore in the PR so the duplicates can be excluded in reports.
+  Then check that the next `bot run` works. `last_fill_time` in `state.json` decides which fills are read again: fills already in `fills.csv` are skipped by their `fill_id`, so an older copy does not duplicate them (A 1.1). Rows written before A 1.1 have no `fill_id`; `scripts/find_duplicate_fills.py` lists their duplicates (read only, needs the account 1 keys).
 * **Raw files are never edited by hand** (`fills.csv`, `orders.csv`, `equity.csv`). Corrections go in a derived file with its own name.
 * The server keeps no files: a restart rebuilds from Alpaca.
 

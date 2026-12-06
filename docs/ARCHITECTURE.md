@@ -52,6 +52,9 @@ Two programs trade paper account 1. They stay apart through client order id pref
 ## Invariants to preserve
 
 * No retry of order POSTs on network errors.
+* A fill is recorded once: `fills.csv` keeps Alpaca's `fill_id` and `record_fills` skips ids already there; `state.json` is saved right after.
+* Whole file rewrites (`state.json`, CSV header changes, `relabel_fills`) go through `write_atomic` (temp file, then rename).
+* An unreadable `state.json` stops the run: no entries **and no exits** until a person restores it from git. Positions stay as they are; the server and account 2 are not affected.
 * Paper account 1 only: 1x margin, no shorting at the broker (`bot.py` sets it once). Paper account 2 (day2 profile) uses up to 2x intraday and is flat by the close.
 * Exits are never blocked by pause.
 * Day trader sets `placed` before placing, so a failure never repeats the morning entries.
@@ -62,10 +65,11 @@ Two programs trade paper account 1. They stay apart through client order id pref
 
 ## Known weaknesses
 
-See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; server pause fails open; a crash after fill recording duplicates fills; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
+See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; server pause fails open; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
 
 ## Data and timestamps
 
 * Times in `data/*.csv` are UTC (`time_utc`), written without an offset. Trading decisions use `America/New_York`; crypto days use UTC.
 * Live prices: Alpaca IEX latest trade near the close, SIP daily bars up to 16 minutes old. Backtests: Alpaca SIP history, cached outside the repo.
 * `data/` is append only for `fills.csv`, `orders.csv`, `equity.csv`; other files are snapshots.
+* `fills.csv` rows written before A 1.1 have an empty `fill_id`; known duplicates among them are listed in a derived file, never removed from the raw file.

@@ -6,6 +6,7 @@ Env: ALPACA_KEY_ID, ALPACA_SECRET_KEY, LIVE ("true" for real money, anything els
 """
 
 import csv
+import io
 import json
 import time
 import math
@@ -74,8 +75,7 @@ def relabel_fills():
             r[si] = book[r[oi]]
             changed += 1
     if changed:
-        with open(path, "w", newline="") as f:
-            csv.writer(f).writerows(rows)
+        write_atomic(path, csv_text(rows))
     return changed
 
 
@@ -130,6 +130,31 @@ def write_execution(ctx):
                         round(held.get(k, 0.0) / ctx.equity * 100, 1) if ctx.equity else 0, round(share, 1)])
 
 
+def write_atomic(path, text):
+    """Writes a whole file so that a kill mid write (loop.sh uses timeout) leaves either the old or the new file,
+    never half of one: write a temp file next to it, then rename it over the old one."""
+    tmp = f"{path}.tmp{os.getpid()}"
+    try:
+        with open(tmp, "w", newline="") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def csv_text(rows):
+    buf = io.StringIO()
+    csv.writer(buf).writerows(rows)
+    return buf.getvalue()
+
+
+def save_state(path, state):
+    write_atomic(path, json.dumps(state, indent=1, sort_keys=True))
+
+
 def append_csv(name, header, rows):
     if not rows:
         return
@@ -143,10 +168,7 @@ def append_csv(name, header, rows):
             for r in old[1:]:
                 d = dict(zip(old[0], r[:n_old]))
                 fixed.append([d.get(h, "") for h in header])
-            with open(path, "w", newline="") as f:
-                w = csv.writer(f)
-                w.writerow(header)
-                w.writerows(fixed)
+            write_atomic(path, csv_text([header] + fixed))
     new = not os.path.exists(path)
     with open(path, "a", newline="") as f:
         w = csv.writer(f)
@@ -340,13 +362,22 @@ class Ctx:
 
 
 ORDER_HEADER = ["time_utc", "strategy", "symbol", "action", "qty", "notional", "limit", "reason", "order_id", "status"]
-FILL_HEADER = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value", "order_id"]
+FILL_HEADER = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value", "order_id", "fill_id"]
+
+
+def recorded_fill_ids():
+    """Alpaca fill ids already in fills.csv. Rows written before 2026-12 A 1.1 have no id and are not matched."""
+    path = os.path.join(DATA, "fills.csv")
+    if not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        return {r["fill_id"] for r in csv.DictReader(f) if r.get("fill_id")}
 EQUITY_HEADER = ["time_utc", "equity", "cash"] + list(S.ALLOC)
 
 
 def record_fills(api, state):
     fills = api.fills(after=state.get("last_fill_time"))
-    seen = set(state.get("last_fill_ids", []))
+    seen = set(state.get("last_fill_ids", [])) | recorded_fill_ids()    # the file wins if state.json is behind
     book = order_book()
     rows = []
     for f in fills:
@@ -371,7 +402,7 @@ def record_fills(api, state):
             # been forgotten (close() drops it from OWNED), so the guess above lands on the shared list ("daily")
             who = book.get(f["order_id"], who)
         rows.append([f["transaction_time"][:19].replace("T", " "), who, f["symbol"], f["side"],
-                     qty, price, round(qty * price * mult, 2), f.get("order_id", "")])
+                     qty, price, round(qty * price * mult, 2), f.get("order_id", ""), f["id"]])
     if fills:
         state["last_fill_time"] = fills[-1]["transaction_time"]
         state["last_fill_ids"] = [f["id"] for f in fills if f["transaction_time"] == fills[-1]["transaction_time"]]
@@ -381,7 +412,22 @@ def record_fills(api, state):
 def main(now=None):
     os.makedirs(DATA, exist_ok=True)
     state_path = os.path.join(DATA, "state.json")
-    state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    state = {}
+    if os.path.exists(state_path):
+        try:
+            with open(state_path) as f:
+                state = json.load(f)
+        except ValueError as e:
+            # Never trade on a guessed state: no entries and no exits until a person restores the file from git
+            # (docs/RUNBOOK.md, "Restore data"). Starting from {} would also record every fill again.
+            msg = (f"data/state.json is unreadable ({e}); the bot did nothing this run, exits included. "
+                   "Restore the last good copy from git (see docs/RUNBOOK.md).")
+            print("ERROR:", msg)
+            alert = os.environ.get("ALERT_FILE")
+            if alert:
+                with open(alert, "w") as f:
+                    f.write(f"errors\n* {msg}\n")
+            return 1
     paused = os.path.exists(os.path.join(DATA, "PAUSED.flag"))
     api = Alpaca(live=os.environ.get("LIVE", "").lower() == "true")
     now = now or datetime.now(timezone.utc)
@@ -398,6 +444,7 @@ def main(now=None):
     OWNED.update(state.get("owned", {}))
     try:                                         # first, so sells are credited to whoever bought
         record_fills(api, state)
+        save_state(state_path, state)           # at once: a failure later in the run must not re-record these fills
     except Exception as e:
         errors.append(f"fills: {e}")
     try:
@@ -474,8 +521,7 @@ def main(now=None):
     except Exception as e:
         errors.append(f"health check: {e}")
 
-    with open(state_path, "w") as f:
-        json.dump(state, f, indent=1, sort_keys=True)
+    save_state(state_path, state)
 
     alert = os.environ.get("ALERT_FILE")
     if errors and alert:
