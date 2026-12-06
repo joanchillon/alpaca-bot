@@ -23,6 +23,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests pandas numpy tabulate
+      - name: Check the data only keys are set
+        env:
+          ALPACA_DATA_KEY_ID: ${{ secrets.ALPACA_DATA_KEY_ID }}
+          ALPACA_DATA_SECRET_KEY: ${{ secrets.ALPACA_DATA_SECRET_KEY }}
+        run: |
+          if [ -z "$ALPACA_DATA_KEY_ID" ] || [ -z "$ALPACA_DATA_SECRET_KEY" ]; then
+            echo "::error::Secrets ALPACA_DATA_KEY_ID and ALPACA_DATA_SECRET_KEY are missing. Research uses only the data only account's keys, never the trading keys. Add them in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
       - name: Restore market data cache
         uses: actions/cache/restore@v4
         with:
@@ -30,9 +39,9 @@ jobs:
           key: btcache-v1-${{ github.run_id }}
           restore-keys: btcache-v1-
       - name: Run backtests
-        env:
-          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        env:                  # data only account (A 3.1), never the trading keys of account 1
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_DATA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_DATA_SECRET_KEY }}
         run: python backtest/${{ inputs.script }}
       - name: Save market data cache
         if: always()
