@@ -165,6 +165,9 @@ class Ctx:
         self.real_cash = max(float(self.account["cash"]), 0.0)
         self.market_open = bool(api.clock()["is_open"])
         self.positions = {norm(p["symbol"]): p for p in api.positions()}
+        # what was held when the run started, before any close: the health check's loss numbers pair this with
+        # fills.csv, which also stops at the start of the run (a close's fill is only recorded next run)
+        self.start_positions = dict(self.positions)
         self.sweep_value = sum(float(self.positions[s]["market_value"]) for s in [S.SWEEP_SYMBOL] + list(S.CRISIS_ASSETS)
                                if s in self.positions)
         self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
