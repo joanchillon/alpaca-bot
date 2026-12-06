@@ -1,0 +1,71 @@
+# Architecture
+
+Last reviewed: 2026-12-06 at commit `e7b8583`. Update this file whenever a decision in `docs/DECISIONS.md` changes the design.
+
+Both Alpaca accounts are **paper**. This repo is fully independent of the Kalshi bot: no shared code, keys, servers or data.
+
+## Components
+
+| Program | Runs on | Entry point | Account | Strategies |
+|---|---|---|---|---|
+| GitHub bot loop | GitHub Actions `bot.yml` | `scripts/loop.sh` → `bot.py` every 5 min | paper 1 | daily, swing, calm/pension, crypto, options wheel, cash sweep |
+| Day trading service | Oracle VM, systemd `alpaca-day` (`server/setup.sh`) | `server/main.py` | paper 1 | day (stocks in play), QQQ momentum, overnight, IBS |
+| Account 2 loop | GitHub Actions `day2.yml` | `scripts/day2_loop.sh` → `server/main.py` with `BOT_PROFILE=day2` | paper 2 | day, momentum, SPY momentum, trend day |
+| Pause | `pause.yml` | writes `data/PAUSED.flag` | both | stops new entries, never exits |
+| Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none | results to `results/` |
+| Tests | `tests.yml` | `pytest tests` | none | |
+
+```
+            GitHub (public repo)                         Oracle VM
+  ┌─────────────────────────────────────┐     ┌──────────────────────────┐
+  │ bot.yml loop ──commits data/──► main│──►  │ alpaca-day: server/main  │
+  │ day2.yml loop      lab/backtest ──► │pull │ day, momo, overnight, IBS│
+  └──────┬───────────────┬──────────────┘     └────────────┬─────────────┘
+         │orders         │orders                           │orders, heartbeat
+         ▼               ▼                                 ▼
+   paper account 1   paper account 2                 paper account 1
+```
+
+Two programs trade paper account 1. They stay apart through client order id prefixes (`day-`, `momo-`, `overnight-`, `ibs-` on the server; strategy names on GitHub), separate symbol lists, the `day_today` rule, and the cash sweep keeping money in reserve for server strategies. There is no lock between them.
+
+## Layers and where they live
+
+| Layer | Code |
+|---|---|
+| Broker and market data client | `alpaca_api.py` |
+| Signals (pure functions) | `strategies.py` (`daily_entry`, `swing_exit`, ...), `server/momentum.decide`, `server/overnight.range_position` |
+| Strategy logic, sizing, orders | `strategies.py` functions; one class per server strategy |
+| Portfolio and budgets | `bot.Ctx` (GitHub); `budget()` per server class |
+| Risk | `Ctx.available`, checks inside each strategy, broker setting 1x margin and no shorting |
+| Persistence | `data/` in git (GitHub bot); none on the server (rebuilt from the broker) |
+| Monitoring | `health.py`, `sheet_data.py`, `scripts/loop.sh` issues, server heartbeat in an Alpaca watchlist name |
+| Configuration | `settings.py` (all rules and money shares) |
+
+## Order path today
+
+1. Strategy computes a signal and checks pause, money share, slots and open orders itself.
+2. It calls `Ctx.buy/sell/close/option_order` (GitHub) or `api.submit_order/close_position` (server).
+3. Client order id `<strategy>-<symbol>-<UTC time to the second>`; `close_position` has none.
+4. POSTs are never retried on network errors; a timeout is logged as an error and not looked up.
+5. Fills are read on the next GitHub run from Alpaca's FILL activities and labelled by owner, prefix, `OWNED` and `orders.csv`.
+
+## Invariants to preserve
+
+* No retry of order POSTs on network errors.
+* 1x margin, no shorting at the broker.
+* Exits are never blocked by pause.
+* Day trader sets `placed` before placing, so a failure never repeats the morning entries.
+* Server strategies rebuild from broker state after a restart and never act on a stale bar.
+* One GitHub bot run at a time (`concurrency: alpaca-bot`).
+* No credentials in the repo; research never needs live credentials.
+* Kalshi and Alpaca stay separate.
+
+## Known weaknesses
+
+See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; server pause fails open; a crash after fill recording duplicates fills; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
+
+## Data and timestamps
+
+* Times in `data/*.csv` are UTC (`time_utc`), written without an offset. Trading decisions use `America/New_York`; crypto days use UTC.
+* Live prices: Alpaca IEX latest trade near the close, SIP daily bars up to 16 minutes old. Backtests: Alpaca SIP history, cached outside the repo.
+* `data/` is append only for `fills.csv`, `orders.csv`, `equity.csv`; other files are snapshots.

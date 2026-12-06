@@ -1,0 +1,27 @@
+# Decision log
+
+One entry per design decision. Newest first. Status is Accepted, Proposed or Superseded. Do not reverse an Accepted decision without a new entry approved by Joan.
+
+| # | Date | Decision | Status | Evidence |
+|---|---|---|---|---|
+| 12 | 2026-12-06 | Keep an architecture doc and this log in `docs/`; agents follow `AGENTS.md` | Proposed (this PR) | audit 2026-12-06 |
+| 11 | 2026-12-06 | Fill labels come from the bot's own `orders.csv` first, because closes carry no strategy id | Accepted | PR 4, `b7cc374` |
+| 10 | 2026-12-06 | Health loss check pairs fills with positions as they were at the start of the run | Accepted | PR 5, `42cf594` |
+| 9 | 2026-12-03 | Rules and money shares frozen for the paper test until the Dec 16 review; only bug fixes | Accepted | `19b48cb` |
+| 8 | 2026-12-03 | Second paper account runs day trading only, from GitHub, with its own keys | Accepted | `2fb9bf5` |
+| 7 | 2026-12-03 | Daily and swing skip symbols the day trader traded that day | Accepted | `73d2bb9` |
+| 6 | 2026-12-03 | Server loads new code only in quiet hours | Accepted | `fea5cc7` |
+| 5 | 2026-12-03 | Pause stops new entries in both programs, never exits | Accepted | `4850fe4` |
+| 4 | 2026-12 | No leverage, no shorting: account set to 1x margin | Accepted | `settings.NO_LEVERAGE` |
+| 3 | 2026-12 | Each strategy owns its own symbols, except daily and swing which share a list and are tracked in `OWNED` | Accepted | `bot.py` header |
+| 2 | 2026-12 | Order POSTs are never retried on network errors | Accepted | `alpaca_api._req` |
+| 1 | 2026-12 | Raw market data stays out of the repo; only results are committed | Accepted | `backtest/data.py` |
+
+## Proposed by the 2026-12-06 audit (need Joan's approval one by one)
+
+* One order layer and risk gate that every order passes, with deterministic client ids and lookup after timeouts.
+* Pause stored where both programs read it with credentials, failing closed for new entries.
+* A lease so only one program per role can trade an account.
+* A data only key for research workflows; results pushed to a results branch.
+* Server deploys from a tag that Joan moves, not from `main`.
+* The 5 minute loop moves to the Oracle server if the repo goes private.
