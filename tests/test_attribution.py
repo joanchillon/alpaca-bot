@@ -13,14 +13,13 @@ import tempfile
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import bot  # noqa: E402
 import health  # noqa: E402
 
-CLOSE_ID = "834a0aea-7bc2-4bef-95fb-e58f12573892"
+CLOSE_ID = "syn-close-emr"
 
 
 class FakeApi:
@@ -50,8 +49,8 @@ def _fills(d):
 
 
 def _sell(qty="3", order_id=CLOSE_ID):
-    return {"id": "f-" + qty, "transaction_time": "2026-12-04T20:28:22Z", "symbol": "EMR", "side": "sell",
-            "qty": qty, "price": "166.1", "order_id": order_id}
+    return {"id": "f-" + qty, "transaction_time": "2026-01-06T20:28:22Z", "symbol": "EMR", "side": "sell",
+            "qty": qty, "price": "98.0", "order_id": order_id}
 
 
 def _with_data(fn):
@@ -70,7 +69,7 @@ def _with_data(fn):
 
 def test_close_fill_credited_to_the_strategy_that_placed_it():
     def run(d):
-        _orders_csv(d, [["2026-12-04 20:28:20", "swing", "EMR", "sell all", "8", "", "", "exit", CLOSE_ID, "pending_new"]])
+        _orders_csv(d, [["2026-01-06 20:28:20", "swing", "EMR", "sell all", "8", "", "", "exit", CLOSE_ID, "pending_new"]])
         bot.record_fills(FakeApi([_sell("3"), _sell("6")]), {})
         assert [r["strategy"] for r in _fills(d)] == ["swing", "swing"]
         assert bot.OWNED == {}                      # ownership memory (used for sizing) is not touched
@@ -86,8 +85,8 @@ def test_without_an_order_log_the_old_guess_is_kept():
 
 def test_fixed_owner_symbols_are_not_relabelled():
     def run(d):
-        _orders_csv(d, [["2026-12-04 20:28:20", "swing", "BTC/USD", "sell all", "1", "", "", "x", "o9", "new"]])
-        fill = {"id": "f", "transaction_time": "2026-12-04T20:28:22Z", "symbol": "BTC/USD", "side": "sell",
+        _orders_csv(d, [["2026-01-06 20:28:20", "swing", "BTC/USD", "sell all", "1", "", "", "x", "o9", "new"]])
+        fill = {"id": "f", "transaction_time": "2026-01-06T20:28:22Z", "symbol": "BTC/USD", "side": "sell",
                 "qty": "1", "price": "60000", "order_id": "o9"}
         bot.record_fills(FakeApi([fill]), {})
         assert _fills(d)[0]["strategy"] == "crypto"
@@ -96,10 +95,10 @@ def test_fixed_owner_symbols_are_not_relabelled():
 
 def test_execution_report_credits_closes_on_a_later_day():
     def run(d):
-        _orders_csv(d, [["2026-12-04 20:28:20", "swing", "EMR", "sell all", "8", "", "", "exit", CLOSE_ID, "pending_new"]])
+        _orders_csv(d, [["2026-01-06 20:28:20", "swing", "EMR", "sell all", "8", "", "", "exit", CLOSE_ID, "pending_new"]])
         orders = [{"id": CLOSE_ID, "client_order_id": "6f2c1d0e-uuid", "symbol": "EMR", "status": "filled",
-                   "created_at": "2026-12-04T20:28:20Z"}]
-        ctx = SimpleNamespace(api=FakeApi(orders=orders), now=datetime(2026, 12, 5, tzinfo=timezone.utc),
+                   "created_at": "2026-01-06T20:28:20Z"}]
+        ctx = SimpleNamespace(api=FakeApi(orders=orders), now=datetime(2026, 1, 7, tzinfo=timezone.utc),
                               positions={}, equity=100000.0)
         bot.write_execution(ctx)
         with open(os.path.join(d, "info_execution.csv")) as f:
@@ -109,26 +108,57 @@ def test_execution_report_credits_closes_on_a_later_day():
     _with_data(run)
 
 
-def test_relabel_of_the_real_dec_4_fills():
-    """Replays the repo's own data: 11 fills move from daily to swing, swing shows about -$82, nothing else moves."""
+# Made up data in the shape of data/orders.csv and data/fills.csv (no real account data). Swing buys PG and EMR,
+# then closes both with close(); the close fills were credited to "daily" by the old code. Crypto and day trading
+# rows are there to show other strategies are left alone.
+SYN_ORDERS = [
+    ["2026-01-05 20:26:50", "swing", "PG", "buy", "", "1000.0", "", "signal", "syn-buy-pg", "accepted"],
+    ["2026-01-05 20:26:50", "swing", "EMR", "buy", "", "500.0", "", "signal", "syn-buy-emr", "accepted"],
+    ["2026-01-05 21:00:00", "crypto", "BTC/USD", "buy", "", "300.0", "", "signal", "syn-buy-btc", "accepted"],
+    ["2026-01-06 20:28:20", "swing", "PG", "sell all", "10", "", "", "exit", "syn-close-pg", "pending_new"],
+    ["2026-01-06 20:28:20", "swing", "EMR", "sell all", "5", "", "", "exit", "syn-close-emr", "pending_new"],
+]
+SYN_FILLS = [
+    ["2026-01-05 20:26:52", "swing", "PG", "buy", "10.0", "100.0", "1000.0", "syn-buy-pg"],
+    ["2026-01-05 20:26:52", "swing", "EMR", "buy", "5.0", "100.0", "500.0", "syn-buy-emr"],
+    ["2026-01-05 21:00:01", "crypto", "BTC/USD", "buy", "0.01", "30000.0", "300.0", "syn-buy-btc"],
+    ["2026-01-06 14:35:00", "day", "AMD", "buy", "4.0", "50.0", "200.0", "syn-day-1"],
+    ["2026-01-06 15:10:00", "day", "AMD", "sell", "4.0", "51.0", "204.0", "syn-day-2"],
+    ["2026-01-06 20:28:21", "daily", "PG", "sell", "4.0", "99.0", "396.0", "syn-close-pg"],
+    ["2026-01-06 20:28:22", "daily", "PG", "sell", "6.0", "99.0", "594.0", "syn-close-pg"],
+    ["2026-01-06 20:28:22", "daily", "EMR", "sell", "5.0", "98.0", "490.0", "syn-close-emr"],
+]
+
+
+def test_relabel_of_close_fills_in_saved_data():
+    """Close fills already saved under "daily" move to swing; nothing else moves; second run changes nothing."""
     def run(d):
-        for name in ("fills", "orders"):          # frozen copy of data/ from 2026-12-06 06:20 UTC (commit 8e26082)
-            shutil.copy(os.path.join(HERE, "data", f"{name}_2026-12-06.csv"), os.path.join(d, f"{name}.csv"))
+        _orders_csv(d, SYN_ORDERS)
         path = os.path.join(d, "fills.csv")
-        before = _fills(d)
-        pl_before = health.strategy_pl(path, {})
-        n = bot.relabel_fills()
-        after = _fills(d)
-        pl_after = health.strategy_pl(path, {})
-        assert n == 11
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(bot.FILL_HEADER)
+            w.writerows(SYN_FILLS)
+        old = health.TEST_START
+        health.TEST_START = "2026-01-01"
+        try:
+            before = _fills(d)
+            pl_before = health.strategy_pl(path, {})
+            n = bot.relabel_fills()
+            after = _fills(d)
+            pl_after = health.strategy_pl(path, {})
+        finally:
+            health.TEST_START = old
+        assert n == 3
         assert bot.relabel_fills() == 0                                  # safe to run every time
         changed = [(a, b) for a, b in zip(before, after) if a != b]
-        assert len(changed) == 11 and len(after) == len(before)
+        assert len(changed) == 3 and len(after) == len(before)
         for a, b in changed:
-            assert a["strategy"] == "daily" and b["strategy"] == "swing" and a["time_utc"].startswith("2026-12-04")
+            assert a["strategy"] == "daily" and b["strategy"] == "swing"
             assert {k: v for k, v in a.items() if k != "strategy"} == {k: v for k, v in b.items() if k != "strategy"}
-        assert round(pl_before["swing"]) == -8098 and round(pl_before["daily"]) == 8015
-        assert -83 < pl_after["swing"] < -82 and abs(pl_after.get("daily", 0)) < 0.01
+        # old labels: swing looks like -1500 (buys only), daily like +1480 (sells only); really swing lost 20
+        assert round(pl_before["swing"]) == -1500 and round(pl_before["daily"]) == 1480
+        assert round(pl_after["swing"], 2) == -20.0 and abs(pl_after.get("daily", 0)) < 0.01
         for k in pl_before:                                              # every other strategy is untouched
             if k not in ("swing", "daily"):
                 assert pl_after[k] == pl_before[k]
