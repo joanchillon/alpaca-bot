@@ -1,6 +1,6 @@
 Strategy,Orders 7d,Filled,Part filled,Cancelled,Expired,Rejected,Open,Held now ($),Held now (% of account),Set share (%)
 calm,1,1,0,0,0,0,0,2912,2.9,12.0
-crypto,9,9,0,0,0,0,0,10457,10.5,10.0
+crypto,9,9,0,0,0,0,0,10466,10.5,10.0
 daily,0,0,0,0,0,0,0,0,0.0,14.0
 day,80,59,0,21,0,0,0,0,0.0,10.0
 ibs,0,0,0,0,0,0,0,0,0.0,10.0
