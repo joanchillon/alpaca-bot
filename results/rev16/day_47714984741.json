@@ -1,0 +1,105 @@
+{
+  "tipo": "BACKTEST/OOS",
+  "codigo_sha": "325541b0bbf852fa0c51b83b61a15cc4cfa3096f",
+  "ejecucion": "47714984741",
+  "script": "backtest/rev16_day.py",
+  "datos": {
+    "universo": 152,
+    "dias_con_candidatos": 1976,
+    "desde": "2019-01-23 00:00:00",
+    "hasta": "2026-12-04 00:00:00"
+  },
+  "variantes": {
+    "vivo, peor caso, a tiempo, 3 bp": {
+      "top_n": 10,
+      "stop": 0.1,
+      "delay": 0,
+      "entry_bar": "low"
+    },
+    "vivo, peor caso, 5 min tarde, 3 bp": {
+      "top_n": 10,
+      "stop": 0.1,
+      "delay": 5,
+      "entry_bar": "low"
+    },
+    "vivo, peor caso, 5 min tarde, 10 bp": {
+      "top_n": 10,
+      "stop": 0.1,
+      "delay": 5,
+      "entry_bar": "low",
+      "slip": 0.001
+    },
+    "vivo, mejor caso, a tiempo, 3 bp": {
+      "top_n": 10,
+      "stop": 0.1,
+      "delay": 0,
+      "entry_bar": "close"
+    }
+  },
+  "resultados": {
+    "vivo, peor caso, a tiempo, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "CAGR": -0.13171984399744419,
+        "Sharpe": -2.0842608969234346,
+        "t": -4.139472507575557,
+        "max_DD": -0.43994383038242646,
+        "operaciones": 7602
+      },
+      "OOS 2023+": {
+        "CAGR": -0.16749368901900064,
+        "Sharpe": -3.4564007472230442,
+        "t": -6.833480118494017,
+        "max_DD": -0.5100197354271278,
+        "operaciones": 7613
+      }
+    },
+    "vivo, peor caso, 5 min tarde, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "CAGR": -0.039350429485843,
+        "Sharpe": -1.3643947356301458,
+        "t": -2.7097732850808667,
+        "max_DD": -0.1751333585680287,
+        "operaciones": 2413
+      },
+      "OOS 2023+": {
+        "CAGR": -0.06382440914378085,
+        "Sharpe": -2.4846083744349046,
+        "t": -4.912197158441657,
+        "max_DD": -0.22773928026013934,
+        "operaciones": 2649
+      }
+    },
+    "vivo, peor caso, 5 min tarde, 10 bp": {
+      "BACKTEST 2019-2022": {
+        "CAGR": -0.11813628119131403,
+        "Sharpe": -4.229751073439819,
+        "t": -8.400550194189783,
+        "max_DD": -0.39937704725342504,
+        "operaciones": 2413
+      },
+      "OOS 2023+": {
+        "CAGR": -0.14847561812847965,
+        "Sharpe": -5.985059426515866,
+        "t": -11.83276697065884,
+        "max_DD": -0.4664390535501345,
+        "operaciones": 2649
+      }
+    },
+    "vivo, mejor caso, a tiempo, 3 bp": {
+      "BACKTEST 2019-2022": {
+        "CAGR": 0.04153810002449232,
+        "Sharpe": 0.5415244977182071,
+        "t": 1.0755015237257635,
+        "max_DD": -0.12804523612522756,
+        "operaciones": 7602
+      },
+      "OOS 2023+": {
+        "CAGR": 0.06366454882478179,
+        "Sharpe": 0.9352320022826136,
+        "t": 1.8490012475874464,
+        "max_DD": -0.07194503184985634,
+        "operaciones": 7613
+      }
+    }
+  }
+}
