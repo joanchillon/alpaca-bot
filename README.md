@@ -9,4 +9,4 @@ Trading bot for two Alpaca **paper** accounts. Owner: Joan. Independent of the K
 * Tests: `python -m pytest -q tests`.
 * Pause: run the `pause.yml` workflow (writes `data/PAUSED.flag`; stops new entries, never exits).
 
-A runbook (rebuild the server, restore data, rotate keys) is not written yet; it is roadmap item A 0.2.
+* When something breaks (pause, restart, restore data, rebuild the server, rotate keys): `docs/RUNBOOK.md`.

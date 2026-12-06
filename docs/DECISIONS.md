@@ -4,7 +4,8 @@ One entry per design decision. Newest first. Status is Accepted, Proposed or Sup
 
 | # | Date | Decision | Status | Evidence |
 |---|---|---|---|---|
-| 12 | 2026-12-06 | Keep a README, an architecture doc and this log in `docs/`; agents follow `AGENTS.md` | Proposed (this PR) | audit 2026-12-06, finding C1 |
+| 13 | 2026-12-06 | Keep a runbook in `docs/RUNBOOK.md` (pause, restart, restore data, rebuild server, rotate keys) | Proposed (this PR) | audit 2026-12-06, finding C1; roadmap A 0.2 |
+| 12 | 2026-12-06 | Keep a README at the repo root, and an architecture doc and this log in `docs/`; agents follow `AGENTS.md` | Accepted | audit 2026-12-06, finding C1; PR 6, `be12574` |
 | 11 | 2026-12-06 | Fill labels come from the bot's own `orders.csv` first, because closes carry no strategy id | Accepted | PR 4, `b7cc374` |
 | 10 | 2026-12-06 | Health loss check pairs fills with positions as they were at the start of the run | Accepted | PR 5, `42cf594` |
 | 9 | 2026-12-03 | Rules and money shares frozen for the paper test until the Dec 16 review; only bug fixes | Accepted | `19b48cb` |
