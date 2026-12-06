@@ -35,7 +35,9 @@ jobs:
       - name: Fills from main, results branch as a work tree
         run: |
           git fetch -q origin main
-          git show FETCH_HEAD:data/fills.csv > "$RUNNER_TEMP/fills.csv"
+          mkdir -p "$RUNNER_TEMP/main"
+          git show FETCH_HEAD:data/fills.csv > "$RUNNER_TEMP/main/fills.csv"
+          git show FETCH_HEAD:data/orders.csv > "$RUNNER_TEMP/main/orders.csv" || true
           echo "FILLS_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
           if git ls-remote --exit-code --heads origin research-data >/dev/null; then
             git fetch -q origin research-data
@@ -45,7 +47,7 @@ jobs:
             cd store && git checkout -q --orphan research-data && git rm -rqf --cached . && git clean -fdqx
           fi
       - name: Capture and rebuild
-        run: python scripts/momo_costs.py "$RUNNER_TEMP/fills.csv" store
+        run: python scripts/momo_costs.py "$RUNNER_TEMP/main/fills.csv" store
       - name: Save to research-data
         run: |
           cd store

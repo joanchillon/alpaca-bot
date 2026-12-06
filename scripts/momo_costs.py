@@ -100,6 +100,18 @@ def load_bars(store, sym, day):
     return {datetime.fromtimestamp(t, timezone.utc): c for t, c in zip(ts, cl) if c is not None}
 
 
+def read_fills(fills_path):
+    """Through fills_io.load_fills (labels from orders.csv next to it) once that module exists on main (A 1.x);
+    plain read before. Momentum symbols have a fixed owner, so both give the same rows here."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import fills_io
+        return fills_io.load_fills_file(fills_path)
+    except ImportError:
+        with open(fills_path) as f:
+            return list(csv.DictReader(f))
+
+
 def orders_from_fills(rows):
     orders = OrderedDict()
     for r in rows:
@@ -165,8 +177,7 @@ def main(argv):
     today = date.fromisoformat(argv[3]) if len(argv) > 3 and argv[2] == "--today" else datetime.now(ET).date()
     saved = capture(store, today)
     print(f"raw saved this run: {saved or 'none'}")
-    with open(fills_path) as f:
-        orders = orders_from_fills(list(csv.DictReader(f)))
+    orders = orders_from_fills(read_fills(fills_path))
     sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     n, priced = write_derived(store, fills_path, cost_rows(orders, lambda s, d: load_bars(store, s, d)), sha,
                               os.environ.get("FILLS_SHA"))
