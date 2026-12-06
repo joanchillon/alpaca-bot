@@ -4,7 +4,7 @@ One entry per design decision. Newest first. Status is Accepted, Proposed or Sup
 
 | # | Date | Decision | Status | Evidence |
 |---|---|---|---|---|
-| 14 | 2026-12-06 | Fills carry Alpaca's fill id and are skipped if already in `fills.csv`; `state.json` is saved right after the fills; whole file rewrites are atomic (temp file and rename); an unreadable `state.json` stops the run, entries and exits, until a person restores it. Old duplicates are not edited: reports exclude them through a derived file | Proposed (this PR) | audit 2026-12-06, P1 and P2; roadmap A 1.1 |
+| 14 | 2026-12-06 | Fills carry Alpaca's fill id and are skipped if already in `fills.csv`; `state.json` is saved right after the fills; whole file rewrites are atomic (temp file and rename); an unreadable `state.json` stops the run, entries and exits, until a person restores it. One time schema migration: the `fill_id` column is added, empty, to the earlier rows, without changing any value; the copy before it is the last `bot run` commit before the merge (SHA noted in PR 10). Old duplicates are not edited: reports exclude them through a derived file | Proposed (this PR) | audit 2026-12-06, P1 and P2; roadmap A 1.1 |
 | 13 | 2026-12-06 | Keep a runbook in `docs/RUNBOOK.md` (pause, restart, restore data, rebuild server, rotate keys) | Accepted | audit 2026-12-06, finding C1; roadmap A 0.2; PR 7, `b294acd` |
 | 12 | 2026-12-06 | Keep a README at the repo root, and an architecture doc and this log in `docs/`; agents follow `AGENTS.md` | Accepted | audit 2026-12-06, finding C1; PR 6, `be12574` |
 | 11 | 2026-12-06 | Fill labels come from the bot's own `orders.csv` first, because closes carry no strategy id | Accepted | PR 4, `b7cc374` |
