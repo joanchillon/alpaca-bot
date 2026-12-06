@@ -23,13 +23,13 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 ## 2. The account 1 loop stopped (no `bot run` commit for 15 min)
 
 1. Actions → "Alpaca bot": is a run `in_progress`? If one failed, open its log.
-2. If none is running: Run workflow on `bot.yml` (`main`). The hourly schedule (`:07`, `:37`) also restarts it.
+2. If none is running: the schedule (`:07`, `:37`) may restart it, but GitHub often skips scheduled runs; if no run has started within 30 min, Run workflow on `bot.yml` (`main`) by hand.
 3. If a run fails at once with a Python error: look at the last commit to `main`. A bad code push is fixed with `git revert` of that commit (PR), right after a `bot run` commit.
 4. If it fails on `json.load` of `data/state.json`: see section 4.
 
 ## 3. Account 2 loop stopped
 
-Actions → "Day trading account" → Run workflow (`main`). The hourly schedule (`:17`) restarts it too. It keeps no files in the repo; it rebuilds from the broker on start.
+The schedule (`:17`) may restart it, but GitHub often skips scheduled runs; if not, Actions → "Day trading account" → Run workflow (`main`) by hand. It keeps no files in the repo; it rebuilds from the broker on start.
 
 ## 4. Restore data (`data/` in the repo)
 
