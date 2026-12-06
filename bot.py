@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import settings as S
 import fills_io
 import health
+import orders
 import sheet_data
 import strategies
 from alpaca_api import Alpaca
@@ -192,6 +193,8 @@ class Ctx:
         self.cache = {}
         self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
         self.log = []
+        self.data_dir = DATA
+        self.risk_started = time.monotonic()    # the risk gate's context for this run; main() clears it at the end
 
     # ------------------------------------------------------------ bookkeeping
     def positions_of(self, strategy):
@@ -263,7 +266,7 @@ class Ctx:
         if short > 0 and self.sweep_value > 0:
             self.raise_cash(min(short, self.sweep_value))
         try:
-            res = self.api.submit_order(**order)
+            res = orders.submit(self, strategy, order, est_price=est_price)
         except Exception as e:
             self._record(strategy, symbol, "buy", qty, notional, "", reason, "", f"error: {e}")
             return False
@@ -279,7 +282,7 @@ class Ctx:
         order = {"symbol": symbol, "side": side, "type": "limit", "qty": str(qty), "limit_price": str(limit),
                  "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)}
         try:
-            res = self.api.submit_order(**order)
+            res = orders.submit(self, strategy, order, collateral=collateral)
         except Exception as e:
             self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, "", f"error: {e}")
             return False
@@ -324,8 +327,8 @@ class Ctx:
     def sell(self, strategy, symbol, qty, reason):
         """Sell part of a position (market order)."""
         try:
-            res = self.api.submit_order(symbol=norm(symbol), qty=str(qty), side="sell", type="market",
-                                        time_in_force="day", client_order_id=self._cid(strategy, symbol))
+            res = orders.submit(self, strategy, {"symbol": norm(symbol), "qty": str(qty), "side": "sell", "type": "market",
+                                                 "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)})
         except Exception as e:
             self._record(strategy, symbol, "sell", qty, "", "", reason, "", f"error: {e}")
             return False
@@ -341,7 +344,7 @@ class Ctx:
                 pass
             self.orders.remove(o)
         try:
-            res = self.api.close_position(symbol)
+            res = orders.close(self, strategy, symbol)
         except Exception as e:
             self._record(strategy, symbol, "sell all", "", "", "", reason, "", f"error: {e}")
             return False
@@ -446,14 +449,17 @@ def main(now=None):
             OWNED.pop(sym)
     print(f"{now:%Y-%m-%d %H:%M} UTC  equity {ctx.equity:,.2f}  cash {ctx.cash:,.2f}  "
           f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
-    for name, fn in strategies.ALL:
-        if S.ALLOC.get(name, 0) <= 0:
-            continue
-        try:
-            fn(ctx)
-        except Exception as e:
-            traceback.print_exc()
-            errors.append(f"{name}: {e}")
+    try:
+        for name, fn in strategies.ALL:
+            if S.ALLOC.get(name, 0) <= 0:
+                continue
+            try:
+                fn(ctx)
+            except Exception as e:
+                traceback.print_exc()
+                errors.append(f"{name}: {e}")
+    finally:
+        ctx.risk_started = None                  # no order may use this run's risk context after the strategies
     try:
         strategies.sweep(ctx)                    # last: parks whatever cash is left over
     except Exception as e:
