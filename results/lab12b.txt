@@ -1,0 +1,49 @@
+A. CAGR / worst drop / Sharpe, then SPY+cash held at the same average exposure
+  SPY buy and hold               1995-2026  11.0% / -55.2% / 0.65   exposure 1.00   same exposure static: 11.0% / -55.2% / 0.65
+  SPY buy and hold               1995-2009  8.0% / -55.2% / 0.47   exposure 1.00   same exposure static: 8.0% / -55.2% / 0.47
+  SPY buy and hold               2010-2026  13.8% / -33.7% / 0.84   exposure 1.00   same exposure static: 13.8% / -33.7% / 0.84
+  vol managed 20d                1995-2026  8.9% / -44.5% / 0.73   exposure 0.84   same exposure static: 9.6% / -47.9% / 0.66
+  vol managed 20d                1995-2009  5.8% / -44.5% / 0.49   exposure 0.78   same exposure static: 6.7% / -45.4% / 0.48
+  vol managed 20d                2010-2026  11.7% / -17.6% / 0.95   exposure 0.88   same exposure static: 12.4% / -30.1% / 0.85
+  vol managed 60d                1995-2026  8.7% / -40.3% / 0.69   exposure 0.82   same exposure static: 9.4% / -47.3% / 0.66
+  vol managed 60d                1995-2009  6.3% / -40.3% / 0.53   exposure 0.77   same exposure static: 6.6% / -45.0% / 0.48
+  vol managed 60d                2010-2026  10.8% / -23.1% / 0.85   exposure 0.86   same exposure static: 12.2% / -29.6% / 0.86
+  200d trend                     1995-2026  9.0% / -28.6% / 0.76   exposure 0.78   same exposure static: 9.0% / -45.1% / 0.66
+  200d trend                     1995-2009  8.6% / -28.6% / 0.72   exposure 0.70   same exposure static: 6.1% / -41.4% / 0.48
+  200d trend                     2010-2026  9.4% / -20.8% / 0.81   exposure 0.84   same exposure static: 12.0% / -29.0% / 0.86
+  trend x vol managed 20d        1995-2026  7.8% / -23.9% / 0.78   exposure 0.69   same exposure static: 8.2% / -40.9% / 0.67
+  trend x vol managed 20d        1995-2009  6.5% / -23.9% / 0.69   exposure 0.59   same exposure static: 5.3% / -35.3% / 0.48
+  trend x vol managed 20d        2010-2026  9.0% / -15.2% / 0.86   exposure 0.79   same exposure static: 11.3% / -27.2% / 0.86
+  vol managed 20d, a day later   1995-2026  9.1% / -43.7% / 0.74   exposure 0.84   same exposure static: 9.6% / -47.9% / 0.66
+  vol managed 20d, a day later   1995-2009  6.1% / -43.7% / 0.51   exposure 0.78   same exposure static: 6.7% / -45.4% / 0.48
+  vol managed 20d, a day later   2010-2026  11.7% / -17.1% / 0.94   exposure 0.88   same exposure static: 12.4% / -30.2% / 0.85
+
+B. 2019 to Nov 2026 (all sleeves have data), CAGR / worst drop / Sharpe. No crypto, no T-bill interest.
+  dips            5.6% / -20.4% / 0.53   corr with SPY 0.38
+  swing           10.3% / -30.9% / 0.66   corr with SPY 0.38
+  ibs             12.6% / -11.7% / 1.10   corr with SPY 0.69
+  calm            8.5% / -19.2% / 0.97   corr with SPY 0.53
+  overnight_weak  4.8% / -15.9% / 0.69   corr with SPY 0.33
+  momo            4.6% / -11.2% / 0.68   corr with SPY -0.01
+  wheel           6.7% / -25.1% / 0.60   corr with SPY 0.84
+  pension         1.8% / -9.8% / 0.46   corr with SPY 0.24
+  ALL at live shares       6.8% / -6.3% / 1.18   beta 0.25
+  SPY                      11.9% / -33.7% / 0.75
+  SPY at the same risk (0.34 SPY, rest T-bills) 5.6% / -12.5% / 0.98
+  without dips            7.0% / -7.3% / 1.20
+  without swing           5.8% / -5.4% / 1.22
+  without ibs             6.2% / -6.3% / 1.09
+  without calm            6.8% / -6.3% / 1.15
+  without overnight_weak  7.1% / -7.5% / 1.13
+  without momo            7.2% / -8.2% / 1.06
+  without wheel           6.8% / -6.3% / 1.18
+  without pension         7.6% / -7.0% / 1.16
+                dips  swing   ibs  calm  overnight_weak  momo  wheel  pension
+dips            1.00   0.34  0.33  0.18            0.17 -0.07   0.27     0.11
+swing           0.34   1.00  0.26  0.24            0.11 -0.08   0.25     0.09
+ibs             0.33   0.26  1.00  0.37            0.41  0.04   0.57     0.15
+calm            0.18   0.24  0.37  1.00            0.21 -0.06   0.43     0.11
+overnight_weak  0.17   0.11  0.41  0.21            1.00  0.02   0.27     0.04
+momo           -0.07  -0.08  0.04 -0.06            0.02  1.00   0.00     0.04
+wheel           0.27   0.25  0.57  0.43            0.27  0.00   1.00     0.19
+pension         0.11   0.09  0.15  0.11            0.04  0.04   0.19     1.00
