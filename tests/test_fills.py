@@ -132,3 +132,16 @@ def test_write_atomic_keeps_the_old_file_if_interrupted(data_dir, monkeypatch):
     with open(path) as f:
         assert json.load(f) == {"a": 1}
     assert os.listdir(data_dir) == ["state.json"]                  # no temp file left behind
+
+
+def test_duplicate_finder_flags_only_extra_copies():
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import find_duplicate_fills as fd
+    row = {"time_utc": "2026-12-03 14:41:44", "strategy": "day", "symbol": "ACN", "side": "sell", "qty": "5.0",
+           "price": "250.0", "order_id": "o1", "fill_id": ""}
+    twin = dict(row)                                               # a real second fill with the same numbers
+    new = dict(row, fill_id="f9")
+    act = {"order_id": "o1", "transaction_time": "2026-12-03T14:41:44.123Z", "side": "sell", "qty": "5",
+           "price": "250"}
+    assert [d[0] for d in fd.duplicates([row, twin, new], [act])] == [3]        # one at Alpaca: line 3 is extra
+    assert fd.duplicates([row, twin], [act, dict(act)]) == []                    # two at Alpaca: both real
