@@ -1,0 +1,151 @@
+{
+  "codigo_sha": "a585a1acdc92bd1e0e87b6921665dc6c30b421e3",
+  "ejecucion": "47722011773",
+  "script": "backtest/rev16_delisted_check.py",
+  "resultados": {
+    "BBBY": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-05",
+      "barras": 2086,
+      "primera": "2016-01-04",
+      "ultima": "2026-08-14",
+      "mayor_hueco_dias": 850
+    },
+    "SIVB": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-03",
+      "barras": 1808,
+      "primera": "2016-01-04",
+      "ultima": "2023-03-09",
+      "mayor_hueco_dias": 4
+    },
+    "FRC": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-05",
+      "barras": 1843,
+      "primera": "2016-01-04",
+      "ultima": "2023-04-28",
+      "mayor_hueco_dias": 4
+    },
+    "SBNY": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-03",
+      "barras": 2318,
+      "primera": "2016-01-04",
+      "ultima": "2025-03-21",
+      "mayor_hueco_dias": 4
+    },
+    "WE": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-11",
+      "barras": 767,
+      "primera": "2020-10-21",
+      "ultima": "2023-11-07",
+      "mayor_hueco_dias": 4
+    },
+    "RAD": {
+      "motivo": "quiebra",
+      "salida_aprox": "2023-10",
+      "barras": 1131,
+      "primera": "2019-04-22",
+      "ultima": "2023-10-16",
+      "mayor_hueco_dias": 4
+    },
+    "JCP": {
+      "motivo": "quiebra",
+      "salida_aprox": "2020-05",
+      "barras": 1101,
+      "primera": "2016-01-04",
+      "ultima": "2020-05-18",
+      "mayor_hueco_dias": 4
+    },
+    "LK": {
+      "motivo": "deslistada (fraude)",
+      "salida_aprox": "2020-06",
+      "barras": 281,
+      "primera": "2019-05-17",
+      "ultima": "2020-06-26",
+      "mayor_hueco_dias": 4
+    },
+    "TWTR": {
+      "motivo": "compra",
+      "salida_aprox": "2022-10",
+      "barras": 1718,
+      "primera": "2016-01-04",
+      "ultima": "2022-10-27",
+      "mayor_hueco_dias": 4
+    },
+    "ATVI": {
+      "motivo": "compra",
+      "salida_aprox": "2023-10",
+      "barras": 1959,
+      "primera": "2016-01-04",
+      "ultima": "2023-10-13",
+      "mayor_hueco_dias": 4
+    },
+    "XLNX": {
+      "motivo": "compra",
+      "salida_aprox": "2022-02",
+      "barras": 1540,
+      "primera": "2016-01-04",
+      "ultima": "2022-02-11",
+      "mayor_hueco_dias": 4
+    },
+    "CTXS": {
+      "motivo": "compra",
+      "salida_aprox": "2022-09",
+      "barras": 1698,
+      "primera": "2016-01-04",
+      "ultima": "2022-09-29",
+      "mayor_hueco_dias": 4
+    },
+    "CERN": {
+      "motivo": "compra",
+      "salida_aprox": "2022-06",
+      "barras": 1619,
+      "primera": "2016-01-04",
+      "ultima": "2022-06-07",
+      "mayor_hueco_dias": 4
+    },
+    "SPLK": {
+      "motivo": "compra",
+      "salida_aprox": "2024-03",
+      "barras": 2064,
+      "primera": "2016-01-04",
+      "ultima": "2024-03-15",
+      "mayor_hueco_dias": 4
+    },
+    "SGEN": {
+      "motivo": "compra",
+      "salida_aprox": "2023-12",
+      "barras": 2001,
+      "primera": "2016-01-04",
+      "ultima": "2023-12-13",
+      "mayor_hueco_dias": 4
+    },
+    "PXD": {
+      "motivo": "compra",
+      "salida_aprox": "2024-05",
+      "barras": 2097,
+      "primera": "2016-01-04",
+      "ultima": "2024-05-02",
+      "mayor_hueco_dias": 4
+    },
+    "HZNP": {
+      "motivo": "compra",
+      "salida_aprox": "2023-10",
+      "barras": 1954,
+      "primera": "2016-01-04",
+      "ultima": "2023-10-06",
+      "mayor_hueco_dias": 4
+    },
+    "AAPL": {
+      "motivo": "control (cotiza)",
+      "salida_aprox": "-",
+      "barras": 2747,
+      "primera": "2016-01-04",
+      "ultima": "2026-12-04",
+      "mayor_hueco_dias": 4
+    }
+  }
+}
