@@ -141,7 +141,7 @@ def main():
     D.end = datetime(2019, 12, 31, tzinfo=timezone.utc)          # no se piden precios del OOS
     syms = sorted((set(sig.ticker) - {""}) | {"SPY", "IWM"})
     daily = D.daily(syms)
-    daily = {s: df[df.index <= IS_END] for s, df in daily.items()}      # corte duro: nada del OOS
+    daily = {s: df[df.index <= pd.Timestamp(IS_END)] for s, df in daily.items() if len(df)}      # corte duro: nada del OOS
     daily = {s: df.assign(seg=segment(df)) for s, df in daily.items() if len(df)}
     assert all(df.index.max() <= pd.Timestamp(IS_END) for df in daily.values() if len(df))
     days = daily["SPY"].index[daily["SPY"].index >= IS_START]
