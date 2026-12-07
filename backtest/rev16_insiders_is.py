@@ -129,7 +129,7 @@ def simulate(cand, daily, days, hold, k, routine_filter, cost):
             ret.loc[exit_day] -= side / SLOTS
         open_pos.append({"ticker": s["ticker"], "exit": exit_day})
         trades += 1
-    return ret, trades
+    return ret.astype("float64"), trades
 
 
 def main():
@@ -146,8 +146,8 @@ def main():
     daily = {s: df.assign(seg=segment(df)) for s, df in daily.items() if len(df)}
     assert all(df.index.max() <= pd.Timestamp(IS_END) for df in daily.values() if len(df))
     days = daily["SPY"].index[daily["SPY"].index >= IS_START]
-    spy = daily["SPY"]["c"].pct_change().reindex(days)
-    iwm = daily["IWM"]["c"].pct_change().reindex(days)
+    spy = daily["SPY"]["c"].astype("float64").pct_change().reindex(days)
+    iwm = daily["IWM"]["c"].astype("float64").pct_change().reindex(days)
     cand, drop = prepare(sig, daily)
 
     rows, res = [], {}
@@ -161,7 +161,7 @@ def main():
             out = {"operaciones": n, "CAGR": float(eq.iloc[-1] ** (1 / yrs) - 1),
                    "vol": float(r.std() * math.sqrt(252)), "max_DD": float((eq / eq.cummax() - 1).min())}
             for bn, b in (("SPY", spy), ("IWM", iwm)):
-                df = pd.DataFrame({"s": r, "m": b}).dropna()
+                df = pd.DataFrame({"s": r, "m": b}).astype("float64").dropna()
                 beta, t = ols_nw(df.s.values, df.m.values)
                 out[f"alfa_{bn}"], out[f"t_{bn}"], out[f"beta_{bn}"] = float((1 + beta[0]) ** 252 - 1), float(t[0]), float(beta[1])
             key = f"H={hold}, mín. {k} directivos, {'sin rutinarios' if rf else 'todos'}, coste {cname}"
