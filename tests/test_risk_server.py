@@ -81,7 +81,7 @@ def _daytrader(oto_ok=True, bp=None):
     fake = DayFake(datetime(2026, 12, 3, 9, 0, tzinfo=ET), oto_ok=oto_ok)
     fake.bp = bp
     t = TD._day(fake, [(9, 5), (9, 35, 6)])
-    fake.pos = [{"symbol": "AAA", "qty": "10", "unrealized_pl": "0"}]
+    fake.fill("AAA")
     for hm in [(9, 50), (14, 31), (15, 46)]:
         fake.t = datetime(2026, 12, 3, *hm, tzinfo=ET).astimezone(timezone.utc)
         t.step()
@@ -167,8 +167,8 @@ def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     assert _rows() == []                                  # none would have been blocked
     if name == "day2_momo_short":                         # the short side is a buy of the inverse fund
         assert [(o["symbol"], o["side"]) for o in logged[0]][0] == ("PSQ", "buy")
-    if name == "day_plain_stop":                          # the plain stop and its stop loss both went through
-        assert sorted(o["side"] for o in logged[0]) == ["buy", "buy", "sell"]
+    if name == "day_plain_stop":       # the plain stop, its stop loss and the end of day sell all went through
+        assert sorted(o["side"] for o in logged[0]) == ["buy", "buy", "sell", "sell"]
 
 
 def test_day2_two_x_passes_the_rules(monkeypatch):

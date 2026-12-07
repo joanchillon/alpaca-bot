@@ -177,11 +177,14 @@ def test_paused_still_protects_and_closes_day_trades(monkeypatch):
     monkeypatch.setattr(switch, "read_remote", lambda: "paused\n")
     monkeypatch.setattr(switch, "_cache", {"t": 0.0, "good_t": 0.0, "state": None, "paused": True, "why": None})
     assert switch.paused() is True
-    fake.pos = [{"symbol": "AAA", "qty": "10", "unrealized_pl": "0"}]
+    aaa = next(o for o in fake.hist if o["symbol"] == "AAA")
+    aaa.update(status="filled", filled_qty=aaa["qty"])
+    fake.pos = [{"symbol": "AAA", "qty": aaa["qty"], "unrealized_pl": "0"}]
     fake.t = TD.datetime(2026, 12, 3, 9, 50, tzinfo=TD.ET).astimezone(TD.timezone.utc)
     t.step()
     sl = [o for o in fake.submitted if o["side"] == "sell"]
     assert len(sl) == 1 and sl[0]["symbol"] == "AAA" and sl[0]["type"] == "stop"
     fake.t = TD.datetime(2026, 12, 3, 15, 46, tzinfo=TD.ET).astimezone(TD.timezone.utc)
     t.step()
-    assert fake.closed == ["AAA"]
+    out = [o for o in fake.submitted if o["side"] == "sell" and o["type"] == "market"]
+    assert [(o["symbol"], o["qty"]) for o in out] == [("AAA", aaa["qty"])]       # its own shares, never a whole close
