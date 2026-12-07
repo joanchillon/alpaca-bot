@@ -2,6 +2,7 @@
 Nothing here may block an order."""
 
 import os
+import re
 from datetime import datetime, timezone
 
 import pytest
@@ -120,7 +121,10 @@ def test_health_issues_for_l_and_d(tmp_path):
 def test_lease_file_on_main_is_log_mode_ready():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     got = lease.parse(open(os.path.join(root, "data", "LEASE"), encoding="utf-8").read())
-    assert got == {"server-main": "pending", "server-day2": "github-actions", "bot-main": "github-actions"}
+    # server-main is "pending" until Joan moves it with lease.yml, then an 8-hex installation id (549bb34a, Dec 7)
+    assert set(got) == {"server-main", "server-day2", "bot-main"}
+    assert got["server-main"] == "pending" or re.fullmatch(r"[0-9a-f]{8}", got["server-main"])
+    assert got["server-day2"] == "github-actions" and got["bot-main"] == "github-actions"
 
 
 def test_lease_is_log_only():
