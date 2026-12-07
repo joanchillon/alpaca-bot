@@ -122,9 +122,10 @@ def simulate(cand, daily, days, hold, k, routine_filter, cost):
         r = path.pct_change().dropna()
         r = r[r.index.isin(days)]
         side = cost[0] if s["small"] else cost[1]
-        ret.loc[r.index] += r.values / SLOTS
-        ret.loc[e] -= side / SLOTS
-        if exit_day < days[-1]:                 # salida dentro de la muestra; si no, queda valorada al último cierre
+        ret = ret.add(r.groupby(level=0).sum().reindex(days, fill_value=0.0) / SLOTS)
+        if e in ret.index:
+            ret.loc[e] -= side / SLOTS
+        if exit_day < days[-1] and exit_day in ret.index:                 # salida dentro de la muestra; si no, queda valorada al último cierre
             ret.loc[exit_day] -= side / SLOTS
         open_pos.append({"ticker": s["ticker"], "exit": exit_day})
         trades += 1
@@ -141,7 +142,7 @@ def main():
     D.end = datetime(2019, 12, 31, tzinfo=timezone.utc)          # no se piden precios del OOS
     syms = sorted((set(sig.ticker) - {""}) | {"SPY", "IWM"})
     daily = D.daily(syms)
-    daily = {s: df[df.index <= pd.Timestamp(IS_END)] for s, df in daily.items() if len(df)}      # corte duro: nada del OOS
+    daily = {s: df[(df.index <= pd.Timestamp(IS_END)) & ~df.index.duplicated()] for s, df in daily.items() if len(df)}      # corte duro: nada del OOS
     daily = {s: df.assign(seg=segment(df)) for s, df in daily.items() if len(df)}
     assert all(df.index.max() <= pd.Timestamp(IS_END) for df in daily.values() if len(df))
     days = daily["SPY"].index[daily["SPY"].index >= IS_START]
