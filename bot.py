@@ -475,8 +475,9 @@ def main(now=None):
           f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
     try:
         for name, fn in strategies.ALL:
-            if S.ALLOC.get(name, 0) <= 0:
-                continue
+            if S.ALLOC.get(name, 0) <= 0 and not ctx.positions_of(name):
+                continue                         # a retired strategy still runs while it holds something, so its
+                                                 # exits happen; with no money it opens nothing new
             try:
                 fn(ctx)
             except Exception as e:

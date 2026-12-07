@@ -9,18 +9,22 @@ strategy owns a position. A symbol must not appear in two lists.
 """
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
+# DRAFT for the Dec 16 review, NOT decided (branch claude/review-1216-retire-sleeves): the Quant Validator proposes
+# retiring every sleeve without a proven edge and keeping IBS and crypto. Retired = 0 here: no new entries; what is
+# held leaves by its own exit rules (calm/pension SPY is sold at the next end of day run). Previous shares in the
+# comments. Account 2 (BOT_PROFILE=day2, below) is not changed by this draft.
 ALLOC = {
-    "day": 0.10,         # stocks in play breakouts, on the Oracle server (server/daytrader.py).
+    "day": 0.0,          # was 0.10. Stocks in play breakouts, on the Oracle server (server/daytrader.py).
                          # Unproven: 1 minute backtest ranged -15% to +5% a year; a paper experiment
-    "momo": 0.15,        # QQQ intraday momentum, on the Oracle server (server/momentum.py).
+    "momo": 0.0,         # was 0.15. QQQ intraday momentum, on the Oracle server (server/momentum.py).
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
-    "daily": 0.14,
-    "swing": 0.19,
+    "daily": 0.0,        # was 0.14
+    "swing": 0.0,        # was 0.19
     "crypto": 0.10,
-    "options": 0.10,
-    "calm": 0.12,        # SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
+    "options": 0.0,      # was 0.10 (wheel: no new puts; open options and assigned shares run off)
+    "calm": 0.0,         # was 0.12. SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
     "ibs": 0.10,         # IBS mean reversion on the S&P 500 (server/ibs.py), lab 9 (Dec 3)
-    "overnight": 0.0,    # QQQM/IWM overnight after a weak close: borrows the day trading money,
+    "overnight": 0.0,    # QQQM/IWM overnight: borrows the day + momo money, which is now 0, so it stops buying too,
                          # which is idle every night (server/overnight.py). No money of its own.
 }
 
@@ -128,7 +132,7 @@ CALM_LOOKBACK = 30
 # hold SPY until the last day's close. Uses the calm money (idle about two thirds of the time).
 # 2016-2026: SPY gained 1.23% on average in those 4 days (1.28% before 2023, 1.11% after) vs
 # -0.09% when stocks had beaten bonds. 3.2%/yr invested only 5% of the time.
-PENSION_ON = True
+PENSION_ON = False   # was True (Dec 16 draft: retired with calm)
 PENSION_DAYS_LEFT = 4
 PENSION_GAP = 0.02
 # Lab round 4 (Dec 3): pension held up from 2002 on (75 months, SPY +1.5% in those 4 days, almost surely not luck),
