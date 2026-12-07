@@ -42,4 +42,4 @@ jobs:
           name: day2-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: export/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 7          # public repo: keep little; each export holds everything since Dec 3

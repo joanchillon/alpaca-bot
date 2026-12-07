@@ -43,7 +43,8 @@ def test_export_writes_fills_by_strategy_and_daily_equity(tmp_path):
     D.main(str(tmp_path), "2026-12-03", api=api)
     fills = list(csv.DictReader(open(tmp_path / "fills.csv")))
     assert [(r["strategy"], r["symbol"], r["value"]) for r in fills] == [("momo", "QQQ", "5005.0"), ("unknown", "PSQ", "160.0")]
-    assert fills[0]["time_utc"] == "2026-12-03 15:01:02" and fills[0]["fill_id"] == "f1"
+    assert fills[0]["time_utc"] == "2026-12-03 15:01:02"
+    assert list(fills[0]) == D.FILL_COLS and not any(c == "id" or c.endswith("_id") for c in D.FILL_COLS)   # no account, order or fill ids
     eq = list(csv.DictReader(open(tmp_path / "equity_daily.csv")))
     assert [r["equity"] for r in eq] == ["100000.0", "99500.0"]          # days with no value are left out
     assert {c[0] for c in api.calls} == {"fills", "orders", "history"}

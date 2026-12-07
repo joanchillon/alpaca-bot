@@ -9,7 +9,9 @@ writes to data/.
 
 Output:
     fills.csv         one row per fill: time_utc, strategy (from the order's client_order_id), symbol, side, qty,
-                      price, value, order_id, fill_id
+                      price, value. Nothing else: the repo is public and anyone signed in to GitHub can download
+                      its artifacts, so no account, order or fill ids (each export holds every fill since START,
+                      so the latest one is enough and ids are not needed to join exports)
     equity_daily.csv  date, equity, profit_loss, profit_loss_pct (Alpaca's own daily account history)
 """
 
@@ -23,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from alpaca_api import Alpaca  # noqa: E402
 
 START = "2026-12-03"                       # account 2's paper test started on Dec 3
-FILL_COLS = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value", "order_id", "fill_id"]
+FILL_COLS = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value"]
 EQUITY_COLS = ["date", "equity", "profit_loss", "profit_loss_pct"]
 
 
@@ -46,8 +48,7 @@ def fill_rows(fills, orders):
         qty, price = float(f["qty"]), float(f["price"])
         rows.append({"time_utc": str(f["transaction_time"])[:19].replace("T", " "),
                      "strategy": strategy.get(f.get("order_id"), "unknown"), "symbol": f["symbol"],
-                     "side": f["side"], "qty": f["qty"], "price": f["price"], "value": round(qty * price, 2),
-                     "order_id": f.get("order_id", ""), "fill_id": f.get("id", "")})
+                     "side": f["side"], "qty": f["qty"], "price": f["price"], "value": round(qty * price, 2)})
     return rows
 
 

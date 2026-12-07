@@ -51,7 +51,7 @@ jobs:
           name: day2-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: export/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 7          # public repo: keep little; each export holds everything since Dec 3
       # The server programs' risk gate log (A 2.1b, log mode): the runner is thrown away, so keep it as an
       # artifact of each run, also when the run fails or is cancelled. No keys, nothing written to the repo.
       - name: Keep the risk gate log
