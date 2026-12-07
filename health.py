@@ -1,6 +1,7 @@
 """
 Health checks for the paper test (started 2026-12-02). Run at the end of every GitHub bot run.
-Each problem is reported once (remembered in state.json), as a GitHub issue that GitHub emails to Joan.
+Each problem is reported once (remembered in state.json), as a GitHub issue. Only the critical ones (CRITICAL) mention Joan, so only
+those are emailed to him.
 Nothing here stops trading: on paper every strategy keeps going so we collect the data.
 
 A strategy is flagged as failing when:
@@ -155,7 +156,17 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
     return out
 
 
-def new_alerts(state, found):
+# Problems that need Joan now: their issue mentions him (GitHub emails him only for mentions). The rest, no mention.
+# server-silent: the server is not running; lease-other / dup-server: a second copy may trade (A 2.3).
+CRITICAL = ("server-silent-", "lease-other-", "dup-server-")
+
+
+def is_critical(key):
+    return key.startswith(CRITICAL)
+
+
+def new_alerts_keyed(state, found):
+    """Like new_alerts, but (key, message) pairs, so the caller can split the critical ones."""
     seen = state.setdefault("health_alerted", {})
     fresh = [(k, m) for k, m in found if k not in seen]
     for k, _ in fresh:
@@ -163,4 +174,8 @@ def new_alerts(state, found):
     if len(seen) > 300:                                   # keep the memory small
         for k in sorted(seen, key=seen.get)[:-200]:
             seen.pop(k)
-    return [m for _, m in fresh]
+    return fresh
+
+
+def new_alerts(state, found):
+    return [m for _, m in new_alerts_keyed(state, found)]

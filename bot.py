@@ -23,7 +23,7 @@ import health
 import orders
 import sheet_data
 import strategies
-from alpaca_api import Alpaca
+from alpaca_api import Alpaca, AlpacaError
 from indicators import parse_occ
 
 ET = ZoneInfo("America/New_York")
@@ -441,11 +441,13 @@ def main(now=None):
             if alert:
                 with open(alert, "w") as f:
                     f.write(f"errors\n* {msg}\n")
+            write_critical([msg])                 # the bot is stopped until a person restores the file
             return 1
     paused = read_pause_state(DATA)
     api = Alpaca(live=os.environ.get("LIVE", "").lower() == "true")
     now = now or datetime.now(timezone.utc)
     errors = []
+    orders.RUN_ROWS.clear()
 
     if S.NO_LEVERAGE and not state.get("configured"):
         try:
@@ -467,7 +469,13 @@ def main(now=None):
             print(f"{n} fills read with the strategy from the order log (fills.csv itself is never rewritten)")
     except Exception as e:
         errors.append(f"relabel fills: {e}")
-    ctx = Ctx(api, now, state, paused)
+    try:
+        ctx = Ctx(api, now, state, paused)
+    except AlpacaError as e:
+        if e.status in (401, 403):               # the account itself cannot be read: the keys are wrong or revoked
+            write_critical([f"Alpaca refused the account 1 keys (HTTP {e.status}): the bot cannot trade. "
+                            "Check the GitHub secrets (docs/RUNBOOK.md, rotate keys)."])
+        raise
     for sym in list(OWNED):                      # forget positions that are gone (stopped out, sold elsewhere)
         if sym not in ctx.positions and not ctx.has_open_order(sym):
             OWNED.pop(sym)
@@ -535,12 +543,15 @@ def main(now=None):
     except Exception as e:
         errors.append(f"sheet files: {e}")
 
-    warnings = []
+    warnings, critical = [], []
     try:
-        warnings = health.new_alerts(state, health.check(ctx, owner_of, os.path.join(DATA, "fills.csv"), server_seen,
-                                                         float(state["start_equity"])))
+        fresh = health.new_alerts_keyed(state, health.check(ctx, owner_of, os.path.join(DATA, "fills.csv"),
+                                                            server_seen, float(state["start_equity"])))
+        critical = [m for k, m in fresh if health.is_critical(k)]
+        warnings = [m for k, m in fresh if not health.is_critical(k)]
     except Exception as e:
         errors.append(f"health check: {e}")
+    critical += paused_entries(orders.RUN_ROWS)
 
     save_state(state_path, state)
 
@@ -554,7 +565,24 @@ def main(now=None):
             f.write("Strategy check\n\n" + "\n".join(f"* {w}" for w in warnings) + "\n")
     for w in warnings:
         print("HEALTH:", w)
+    write_critical(critical)
     return 0
+
+
+def paused_entries(rows):
+    """Pause not applied: the risk gate (log mode) saw a new entry go out while the pause was on."""
+    hits = sorted({f"{s} {sym}" for s, sym, why in rows if any(w.startswith("paused") for w in why)})
+    return [f"The pause is on but the bot sent new entries anyway: {', '.join(hits)} (data/risk_log.csv)."] if hits else []
+
+
+def write_critical(lines):
+    """Problems that need Joan now (CRITICAL_FILE): scripts/loop.sh opens an issue that mentions him."""
+    path = os.environ.get("CRITICAL_FILE")
+    for m in lines:
+        print("CRITICAL:", m)
+    if lines and path:
+        with open(path, "a") as f:
+            f.write("".join(f"* {m}\n" for m in lines))
 
 
 if __name__ == "__main__":

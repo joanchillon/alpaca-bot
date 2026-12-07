@@ -9,7 +9,7 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 | Account 1 loop (`bot.py`) | GitHub Actions `bot.yml`, one run loops every 5 min for ~6 h then starts the next | a `bot run <time>` commit on `main` every 5 min |
 | Account 1 server (`server/main.py`) | Oracle VM, systemd `alpaca-day`, user `bot` | heartbeat: the account 1 watchlist named `server <UTC time> v<version>`; a "server silent" issue if it stops (checked only while the market is open) |
 | Account 2 loop (`server/main.py`, `BOT_PROFILE=day2`) | GitHub Actions `day2.yml` | an `in_progress` run of "Day trading account" in the Actions tab |
-| Alerts | GitHub issues opened by `scripts/loop.sh` (emailed to Joan) | issues "Alpaca bot alert", "Alpaca strategy check" |
+| Alerts | GitHub issues opened by `scripts/loop.sh`; only "Alpaca CRITICAL" mentions Joan, so only it is emailed (his GitHub account emails mentions only) | "Alpaca CRITICAL" (server silent, bot failed 3 runs in a row, keys refused, `state.json` unreadable, entries sent while paused, lease or second copy), "Alpaca bot alert", "Alpaca strategy check" |
 
 ## 1. Pause and resume
 
