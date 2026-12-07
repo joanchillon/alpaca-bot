@@ -3,6 +3,7 @@
 import csv
 import os
 import sys
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -53,6 +54,35 @@ def test_export_writes_fills_by_strategy_and_daily_equity(tmp_path):
 def test_orders_follow_the_pages():
     api = Api(n_orders=1200)
     assert len(D.all_orders(api, None)) == 1200
+
+
+class TimeApi:
+    """Pages like Alpaca: oldest first, `after` exclusive and to the second (A-AFT)."""
+
+    def __init__(self, orders):
+        self.all, self.afters = orders, []
+
+    def orders(self, status="all", after=None, limit=500, nested=True):
+        self.afters.append(after)
+        cut = None if after is None else after.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return [o for o in self.all if cut is None or o["submitted_at"] > cut][:limit]
+
+
+def test_orders_sharing_the_page_boundary_second_are_not_lost():
+    # 499 early orders, then 3 in the same second: the first page ends inside that second
+    orders = [{"id": f"a{i}", "submitted_at": f"2026-12-03T14:{i // 60:02d}:{i % 60:02d}Z"} for i in range(499)]
+    orders += [{"id": f"b{i}", "submitted_at": "2026-12-03T15:00:00Z"} for i in range(3)]
+    api = TimeApi(orders)
+    got = D.all_orders(api, None)
+    assert sorted(o["id"] for o in got) == sorted(o["id"] for o in orders)       # none lost, none repeated
+    assert len(got) == len(orders)
+    assert api.afters[1] == datetime(2026, 12, 3, 14, 59, 59, tzinfo=timezone.utc)   # 1 s before the last seen
+
+
+def test_orders_stop_when_a_page_brings_nothing_new():
+    orders = [{"id": f"c{i}", "submitted_at": "2026-12-03T15:00:00Z"} for i in range(600)]
+    got = D.all_orders(TimeApi(orders), None)
+    assert len(got) == 500 and len({o["id"] for o in got}) == 500                  # ends, no endless loop
 
 
 def test_script_only_reads():
