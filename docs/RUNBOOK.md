@@ -55,9 +55,19 @@ The repo history is the backup: every `bot run` commits `data/`.
    ```
    It creates user `bot`, `/home/bot/alpaca.env` (mode 600), clones the repo, installs `alpaca-day.service` and checks the keys.
 3. Check: `systemctl status alpaca-day` shows `active (running)`, and a new heartbeat appears in the watchlist within 10 min.
-4. Make sure the old VM is stopped. Two servers on the same account would both trade (no lease yet, roadmap A 2.3).
+4. Make sure the old VM is stopped. Two servers on the same account would both trade: the lease (A 2.3) only reports it for now (log mode), it does not stop it yet.
+5. Lease: the new server makes its installation id at its first start and shows it in the heartbeat as `@<8 hex>.<process>`. With Joan's yes, run the **Lease** workflow (`lease.yml`): role `server-main`, holder = those 8 characters. Until then `data/LEASE` says `pending` and nothing is reported.
 
 How the server updates itself: it `git pull`s on every start, restarts to load new code only in quiet hours (weekends, before 07:50 or after 16:10 New York) and restarts every night at 02:00 New York.
+
+### Two copies (heartbeat `D!` or `L!`, issue `dup-server-*` or `lease-other-*`)
+
+Log mode: nothing was blocked, both copies may still be trading.
+1. Look at the heartbeat and `data/LEASE`: which installation holds the lease, and which is the other.
+2. Joan stops the copy that is not the holder: `systemctl stop alpaca-day` on that VM, or stops that VM or the test process.
+3. Check in Alpaca that there are no duplicate open orders; cancel the extra one by hand if there is.
+4. `D!` stays in the heartbeat until the server restarts (nightly at 02:00 New York).
+If the installation id file is deleted the server makes a new one and shows `L!` until the lease is moved.
 
 ## 6. Rotate keys (Joan)
 

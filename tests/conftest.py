@@ -17,6 +17,7 @@ import switch  # noqa: E402
 @pytest.fixture(autouse=True)
 def pause_state_running(monkeypatch):
     monkeypatch.setattr(switch, "read_remote", lambda: "running\n")
+    monkeypatch.setattr(switch, "read_lease_remote", lambda: "server-main=pending\nserver-day2=github-actions\n")
     monkeypatch.setattr(switch, "_cache", {"t": 0.0, "good_t": 0.0, "state": None, "paused": True, "why": None})
 
 

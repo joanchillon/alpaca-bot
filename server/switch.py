@@ -8,6 +8,8 @@ fresh and one failed fetch at entry time does not count as paused.
 Not paused only when the file says exactly "running" and the last good read is under 15 minutes old. Anything else
 (paused, empty, missing, a fetch error for over 15 minutes, never read) = paused. Paused stops new entries only;
 exits and closing sells still happen.
+
+The same fetch also reads data/LEASE (A 2.3, lease.py): lease() gives its last good content and age.
 """
 
 import os
@@ -39,6 +41,23 @@ def read_remote():
         return None
 
 
+def read_lease_remote():
+    """Content of data/LEASE in the commit just fetched (no new fetch), or None if it cannot be read."""
+    try:
+        r = subprocess.run(["git", "-C", ROOT, "show", "FETCH_HEAD:data/LEASE"], capture_output=True, text=True,
+                           timeout=60)
+        return r.stdout if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def lease(now=None):
+    """(last good data/LEASE content, its age in seconds); (None, None) if never read. Refreshed by paused()."""
+    now = time.time() if now is None else now
+    t = _cache.get("lease_t")
+    return (_cache.get("lease"), now - t) if t else (None, None)
+
+
 def decide(state, good_age):
     """(paused, reason) from the last good file content and its age in seconds (None = never read)."""
     if good_age is None:
@@ -57,6 +76,9 @@ def paused(now=None):
         content = read_remote()
         if content is not None:
             _cache["state"], _cache["good_t"] = content, now
+            text = read_lease_remote()                     # A 2.3: same fetch, log only
+            if text is not None:
+                _cache["lease"], _cache["lease_t"] = text, now
     age = None if not _cache["good_t"] else now - _cache["good_t"]
     p, why = decide(_cache["state"], age)
     key = "stale" if why.startswith("pause state not read for") else why      # log once per change, not per minute

@@ -153,6 +153,13 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
                                           "order(s) today it would have blocked: logs/risk_log_server.csv on the server."))
     elif rb < 0:
         out.append((f"server-rb-unreadable-{today}", "The Oracle server could not read its risk gate log today."))
+    flags = set((server_seen or "").split())                  # lease, A 2.3 log mode: nothing was blocked
+    if "L!" in flags:
+        out.append((f"lease-other-{today}", "The Oracle server is not the holder named in data/LEASE (log mode, "
+                                            "nothing was stopped): RUNBOOK section 5, rebuild or copy check."))
+    if "D!" in flags:
+        out.append((f"dup-server-{today}", "Two copies of the Oracle server program seem to run on account 1 (log "
+                                           "mode, nothing was stopped): RUNBOOK section 5, two copies."))
     return out
 
 
