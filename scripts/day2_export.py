@@ -18,7 +18,7 @@ Output:
 import csv
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,15 +30,20 @@ EQUITY_COLS = ["date", "equity", "profit_loss", "profit_loss_pct"]
 
 
 def all_orders(api, since):
-    """Every closed order since `since`, following the pages (500 a page, oldest first)."""
+    """Every closed order since `since`, following the pages (500 a page, oldest first).
+
+    Alpaca's `after` is exclusive and goes to the second, so each next page starts 1 s before the last order seen
+    and the repeats are dropped by id: orders that share that second are not lost. The loop ends on a short raw
+    page, or on a page with nothing new (more than 500 orders in one second; never expected here)."""
     out, after, seen = [], since, set()
     while True:
-        page = [o for o in api.orders(status="closed", after=after, limit=500, nested=False) if o["id"] not in seen]
+        raw = api.orders(status="closed", after=after, limit=500, nested=False)
+        page = [o for o in raw if o["id"] not in seen]
         out += page
         seen |= {o["id"] for o in page}
-        if len(page) < 500:
+        if len(raw) < 500 or not page:
             return out
-        after = datetime.fromisoformat(page[-1]["submitted_at"].replace("Z", "+00:00"))
+        after = datetime.fromisoformat(raw[-1]["submitted_at"].replace("Z", "+00:00")) - timedelta(seconds=1)
 
 
 def fill_rows(fills, orders):
