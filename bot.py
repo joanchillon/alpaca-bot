@@ -122,6 +122,30 @@ def write_execution(ctx):
                         round(held.get(k, 0.0) / ctx.equity * 100, 1) if ctx.equity else 0, round(share, 1)])
 
 
+def record_server_blocks(data, server_seen, now):
+    """data/server_risk_blocks.csv: one row per New York day on which the server's risk gate logged orders
+    (A 2.1b), with the highest count the heartbeat showed and when. A derived file, rewritten whole."""
+    n = health.parse_rb(server_seen)
+    if not n:
+        return
+    path = os.path.join(data, "server_risk_blocks.csv")
+    day = str(now.astimezone(ET).date())
+    rows = {}
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            rows = {r["date_et"]: r for r in csv.DictReader(f)}
+    old = rows.get(day)
+    if old and (int(old["rows"]) >= n or n < 0):
+        return
+    rows[day] = {"date_et": day, "rows": n, "seen_utc": now.strftime("%Y-%m-%d %H:%M")}
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=["date_et", "rows", "seen_utc"], lineterminator="\n")
+    w.writeheader()
+    for k in sorted(rows):
+        w.writerow(rows[k])
+    write_atomic(path, buf.getvalue())
+
+
 def write_atomic(path, text):
     """Writes a whole file so that a kill mid write (loop.sh uses timeout) leaves either the old or the new file,
     never half of one: write a temp file next to it, then rename it over the old one."""
@@ -503,6 +527,10 @@ def main(now=None):
                     server_seen = w["name"][len("server "):].replace(" UTC", "")
         except Exception:
             pass
+        try:
+            record_server_blocks(DATA, server_seen, now)
+        except Exception as e:
+            errors.append(f"server risk blocks: {e}")
         sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen, ctx.equity)
     except Exception as e:
         errors.append(f"sheet files: {e}")

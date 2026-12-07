@@ -73,6 +73,7 @@ After rotating: Run workflow on the affected loop and check the next `bot run` c
 * There is no quiet `bot run`: equity is written every run, so a gap of over 15 min between `bot run` commits means the loop stopped.
 * A fill recorded one run late: closes are recorded on the next run by design.
 * `LIVE` must stay `false` (repo variable). If it shows anything else, pause and tell Joan.
+* A health issue "risk gate … logged N order(s)" or ` RB<n>` in the server heartbeat: the risk gate is in log mode (A 2.1b), nothing was stopped. Account 1: the rows are in `logs/risk_log_server.csv` on the Oracle server (Joan), the daily count in `data/server_risk_blocks.csv`. Account 2: the run's artifact `risk-log-server-…` in `day2.yml`.
 
 ## Restore drill
 
