@@ -49,7 +49,7 @@ class Fake:
     def open_orders(self, nested=True):
         return self.open
 
-    def orders(self, status="all", after=None, nested=True):
+    def orders(self, status="all", after=None, nested=True, limit=500):
         return self.hist
 
     def latest_prices(self, syms):
@@ -188,7 +188,7 @@ def test_flatten_only_flat_when_broker_is():
         def open_orders(self, nested=True):
             return []
 
-        def orders(self, status="all", after=None, nested=True):
+        def orders(self, status="all", after=None, nested=True, limit=500):
             return [{"id": "1", "symbol": "AAA", "side": "buy", "qty": "5", "filled_qty": "5", "status": "filled",
                      "client_order_id": "day-in-AAA-1"}] + self.sells
 
@@ -220,7 +220,7 @@ def test_stranded_leaves_other_strategies_shares():
         def positions(self):
             return [{"symbol": "OLD", "qty": "5"}, {"symbol": "SWG", "qty": "7"}]
 
-        def orders(self, status="all", after=None, nested=True):
+        def orders(self, status="all", after=None, nested=True, limit=500):
             return [
                 {"symbol": "OLD", "side": "buy", "filled_qty": "5", "client_order_id": "day-in-OLD-1", "filled_at": "2026-12-03T15:00:00Z"},
                 {"symbol": "SWG", "side": "buy", "filled_qty": "3", "client_order_id": "day-in-SWG-1", "filled_at": "2026-12-03T15:00:00Z"},
@@ -252,7 +252,7 @@ def test_flatten_never_sells_another_strategys_shares():
             if day_left:
                 self.open.append({"id": "l1", "symbol": "PANW", "side": "sell", "type": "stop", "client_order_id": "c0ffee"})
 
-        def orders(self, status="all", after=None, nested=True):
+        def orders(self, status="all", after=None, nested=True, limit=500):
             return self.hist
 
         def open_orders(self, nested=True):
@@ -260,6 +260,7 @@ def test_flatten_never_sells_another_strategys_shares():
 
         def cancel_order(self, oid):
             self.cancelled.append(oid)
+            self.open = [o for o in self.open if o["id"] != oid]
 
         def positions(self):
             return [{"symbol": s, "qty": str(q), "unrealized_pl": "0"} for s, q in self.pos.items() if q]
@@ -293,3 +294,80 @@ def test_flatten_never_sells_another_strategys_shares():
     assert [(o["symbol"], o["side"], o["qty"]) for o in api.sent] == [("PANW", "sell", "2")]
     assert api.closed == [] and api.pos["PANW"] == 4.0
     assert t.flatten() is True and len(api.sent) == 1                    # a retry never sells twice
+
+
+def _orders_api(pages, open_=()):
+    """A broker whose order list comes in the given pages (one per call, keyed by call number)."""
+    class Api:
+        def __init__(self):
+            self.calls, self.sent, self.cancelled = [], [], []
+
+        def orders(self, status="all", after=None, nested=True, limit=500):
+            self.calls.append(after)
+            return pages[min(len(self.calls), len(pages)) - 1]
+
+        def open_orders(self, nested=True):
+            return list(open_)
+
+        def cancel_order(self, oid):
+            self.cancelled.append(oid)
+
+        def positions(self):
+            return [{"symbol": "PANW", "qty": "6", "unrealized_pl": "0"}]
+
+        def account(self):
+            return {"equity": "100000", "cash": "100000"}
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            return {"id": "x"}
+    return Api()
+
+
+def _other(i):
+    return {"id": f"x{i}", "symbol": "SPY", "side": "buy", "qty": "1", "filled_qty": "1", "status": "filled",
+            "client_order_id": f"swing-SPY-{i}", "submitted_at": "2026-12-03T15:00:00Z"}
+
+
+def test_own_orders_follow_the_pages():
+    """The account is shared: a full page must not hide the newest orders (the day trader's own sells)."""
+    import daytrader as DT
+    buy = {"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+           "client_order_id": "day-in-PANW-1", "submitted_at": "2026-12-03T14:37:00Z"}
+    first = [buy] + [_other(i) for i in range(DT.PAGE - 1)]
+    sell = {"id": "d2", "symbol": "PANW", "side": "sell", "qty": "2", "filled_qty": "2", "status": "filled",
+            "client_order_id": "day-sl-PANW-1", "submitted_at": "2026-12-03T14:46:00Z"}
+    api = _orders_api([first, [first[-1], sell]])
+    t = _bare_trader(api)
+    assert t.day_held() == {}                                           # the sell on page 2 was counted
+    assert len(api.calls) == 2 and api.calls[1] < datetime(2026, 12, 3, 15, 0, tzinfo=timezone.utc)
+
+
+def test_cut_order_list_sells_nothing():
+    """A full page that brings nothing new (cannot page on): flatten, the stranded check and protect sell nothing."""
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+    page = [{"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+             "client_order_id": "day-in-PANW-1", "submitted_at": "2026-12-03T14:37:00Z"}] + \
+           [_other(i) for i in range(DT.PAGE - 1)]
+    api = _orders_api([page])
+    t = _bare_trader(api)
+    t.plan = {"PANW": {"kind": "watch", "protected": False, "stop": 1.0}}
+    assert t.flatten() is False
+    t.sell_stranded(datetime(2026, 12, 4).date())
+    t.protect()
+    assert api.sent == []
+
+
+def test_flatten_waits_for_its_own_stop_to_be_gone():
+    """A stop loss whose cancel failed could fill after the end of day sell: no sell while it is still open."""
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+    buy = {"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+           "client_order_id": "day-in-PANW-1"}
+    stop = {"id": "d2", "symbol": "PANW", "side": "sell", "type": "stop", "client_order_id": "day-sl-PANW-1"}
+    api = _orders_api([[buy, dict(stop, status="new", qty="2", filled_qty="0")]], open_=[stop])
+    t = _bare_trader(api)
+    t.plan = {"PANW": {}}
+    assert t.flatten() is False
+    assert api.cancelled == ["d2"] and api.sent == []

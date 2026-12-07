@@ -43,7 +43,7 @@ def test_export_writes_fills_by_strategy_and_daily_equity(tmp_path):
     api = Api()
     D.main(str(tmp_path), "2026-12-03", api=api)
     fills = list(csv.DictReader(open(tmp_path / "fills.csv")))
-    assert [(r["strategy"], r["symbol"], r["value"]) for r in fills] == [("momo", "QQQ", "5005.0"), ("unknown", "PSQ", "160.0")]
+    assert [(r["strategy"], r["symbol"], r["value"], r["strategy_src"]) for r in fills] ==         [("momo", "QQQ", "5005.0", "order"), ("unknown", "PSQ", "160.0", "none")]
     assert fills[0]["time_utc"] == "2026-12-03 15:01:02"
     assert list(fills[0]) == D.FILL_COLS and not any(c == "id" or c.endswith("_id") for c in D.FILL_COLS)   # no account, order or fill ids
     eq = list(csv.DictReader(open(tmp_path / "equity_daily.csv")))
@@ -89,3 +89,24 @@ def test_script_only_reads():
     src = open(os.path.join(ROOT, "scripts", "day2_export.py"), encoding="utf-8").read()
     for word in ("submit_order", "close_position", "cancel_order", "heartbeat", "configure", "DATA"):
         assert word not in src, word
+
+
+def test_exits_with_broker_ids_get_the_strategy_that_opened_the_position():
+    """Forensic report section 5: account 2's exits came out without a strategy. close_position and stop loss legs
+    carry ids the broker made up; they belong to the strategy whose buy opened the position."""
+    orders = [{"id": "a", "client_order_id": "day-in-NVDA-20261203143700"},
+              {"id": "b", "client_order_id": "3f9c2e1a-0b4d-4c55-9e0f-1a2b3c4d5e6f"},          # its stop loss leg
+              {"id": "c", "client_order_id": "momo-QQQ-20261203"},
+              {"id": "d", "client_order_id": "deadbeef-0000-4000-8000-000000000000"}]         # close_position
+    fills = [{"transaction_time": "2026-12-03T20:00:00Z", "symbol": "QQQ", "side": "sell", "qty": "3", "price": "500",
+              "order_id": "d"},
+             {"transaction_time": "2026-12-03T14:37:00Z", "symbol": "NVDA", "side": "buy", "qty": "5", "price": "180",
+              "order_id": "a"},
+             {"transaction_time": "2026-12-03T14:50:00Z", "symbol": "NVDA", "side": "sell", "qty": "5", "price": "178",
+              "order_id": "b"},
+             {"transaction_time": "2026-12-03T15:00:00Z", "symbol": "QQQ", "side": "buy", "qty": "3", "price": "499",
+              "order_id": "c"}]
+    rows = D.fill_rows(fills, orders)
+    assert [(r["symbol"], r["side"], r["strategy"], r["strategy_src"]) for r in rows] == [
+        ("NVDA", "buy", "day", "order"), ("NVDA", "sell", "day", "position"),
+        ("QQQ", "buy", "momo", "order"), ("QQQ", "sell", "momo", "position")]
