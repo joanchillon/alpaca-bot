@@ -1,5 +1,5 @@
 # Who may trade each account (A 2.3, lease.py). Log mode: nothing is blocked yet.
 # Change it only with lease.yml, and only with Joan's yes.
-server-main=pending
+server-main=549bb34a
 server-day2=github-actions
 bot-main=github-actions
