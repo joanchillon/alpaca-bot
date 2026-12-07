@@ -1,7 +1,7 @@
 symbol,strategy,qty,avg_entry_price,current_price,market_value,unrealized_pl
 BAC261231P00045000,options,-1,0.59,2.8,-280,-221
-SGOV,sweep,265,100.449283,100.48,26627.2,8.140005
+SGOV,sweep,265,100.449283,100.4784,26626.776,7.716005
 SH,sweep,137,33.57,34.21,4686.77,87.68
 SOFI270115P00012000,options,-1,0.34,0.54,-54,-20
-SPY,calm,4,738.51,725.44,2901.76,-52.28
+SPY,calm,4,738.51,725.27,2901.08,-52.96
 UUP,sweep,153,30.04,29.95,4582.35,-13.77
