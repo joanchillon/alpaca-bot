@@ -109,3 +109,24 @@ def test_overnight_cut_order_list_sells_nothing_and_tries_again():
     n = N.Overnight(api=api, clock=lambda: datetime(2026, 12, 4, 9, 0, tzinfo=TO.ET).astimezone(timezone.utc))
     n.step()
     assert list(api.orders) == [] and n.sold is False
+
+
+def test_unowned_shares_are_logged_once_a_day(capsys):
+    O._noted.clear()
+    pos = [{"symbol": "SPY", "qty": "10"}, {"symbol": "SH", "qty": "3"}, {"symbol": "QQQ", "qty": "5"}]
+    assert O.note_unowned(pos, ("SPY", "SH"), {"SH": 3.0}, "spym", NOW) == ["SPY"]
+    O.note_unowned(pos, ("SPY", "SH"), {"SH": 3.0}, "spym", NOW)
+    assert capsys.readouterr().out.count("SPY is held") == 1
+
+
+def test_momentum_sends_no_zero_share_closing_order(monkeypatch):
+    import momentum as M
+    monkeypatch.setattr(M.S, "ALLOC", dict(M.S.ALLOC, spym=0.3))
+    api = SharedMomo(0)
+    api.pos = [{"symbol": "SPY", "qty": "10.5"}]
+    api.orders = lambda **k: [_o(1, "SPY", "buy", 10, "calm-SPY-1"), _o(2, "SPY", "buy", 0.5, "spym-SPY-1")]
+    api.t = datetime(2026, 12, 3, 15, 49, tzinfo=TM.ET).astimezone(timezone.utc)
+    m = M.Momentum(api=api, clock=lambda: api.t, symbol="SPY", inverse="SH", key="spym")
+    m.prepared, m.day = True, api.t.astimezone(TM.ET).date()
+    m.step()
+    assert api.submitted == []

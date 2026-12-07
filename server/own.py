@@ -51,6 +51,22 @@ def held(api, prefix, now=None, days=LOOKBACK_DAYS):
     return {s: q for s, q in out.items() if q > 1e-9}
 
 
+_noted = set()
+
+
+def note_unowned(positions, symbols, mine, prefix, now=None):
+    """Logs once a day each of the program's symbols held in the account with none of it its own: shares it will
+    never sell (another strategy's, or its own bought more than LOOKBACK_DAYS ago). Returns those symbols."""
+    day = (now or datetime.now(timezone.utc)).date()
+    out = sorted(p["symbol"] for p in positions if p["symbol"] in symbols and float(p.get("qty") or 0) > 0
+                 and not mine.get(p["symbol"]))
+    for s in out:
+        if (prefix, s, day) not in _noted:
+            _noted.add((prefix, s, day))
+            print(f"[own] {prefix}: {s} is held in the account but none of it is this program's; left alone", flush=True)
+    return out
+
+
 def sellable(api, symbol, qty):
     """Whole shares of `qty` the account can sell now (never more than it holds)."""
     have = sum(float(p.get("qty") or 0) for p in api.positions() if p["symbol"] == symbol)

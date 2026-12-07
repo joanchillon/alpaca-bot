@@ -51,7 +51,9 @@ class Overnight:
         """Its own shares only (own.py, DECISIONS #30): another strategy may hold the same fund. Raises
         own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
         own = O.held(self.api, "overnight-", self.now())
-        return {p["symbol"]: dict(p, qty=str(min(float(p["qty"]), own[p["symbol"]]))) for p in self.api.positions()
+        positions = self.api.positions()
+        O.note_unowned(positions, S.OVERNIGHT_SYMBOLS, own, "overnight", self.now())
+        return {p["symbol"]: dict(p, qty=str(min(float(p["qty"]), own[p["symbol"]]))) for p in positions
                 if p["symbol"] in S.OVERNIGHT_SYMBOLS and own.get(p["symbol"])}
 
     def budget(self):

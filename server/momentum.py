@@ -90,7 +90,9 @@ class Momentum:
         """Its own shares only (own.py, DECISIONS #30): the bot's calm or sweep can hold SPY or SH too. Raises
         own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
         mine = O.held(self.api, f"{self.key}-", self.now())
-        pos = {p["symbol"]: p for p in self.api.positions()}
+        positions = self.api.positions()
+        O.note_unowned(positions, (self.symbol, self.inverse), mine, self.key, self.now())
+        pos = {p["symbol"]: p for p in positions}
         for state, sym in (("long", self.symbol), ("short", self.inverse)):
             if sym in pos and mine.get(sym) and float(pos[sym]["qty"]) > 0:
                 return state, dict(pos[sym], qty=str(min(float(pos[sym]["qty"]), mine[sym])))
@@ -171,6 +173,8 @@ class Momentum:
             return
         if state:
             qty = O.sellable(self.api, pos["symbol"], float(pos["qty"]))
+            if qty < 1:                                    # under one whole share of its own: nothing to send
+                return
             orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(qty),
                                                           side="sell", type="market", time_in_force="cls",
                                                           client_order_id=self.cid(pos["symbol"])))

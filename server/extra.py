@@ -48,7 +48,9 @@ class Base:
         """Its own shares only (own.py, DECISIONS #30): the account is shared, another strategy may hold the same
         fund. Raises own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
         mine = O.held(self.api, f"{self.key}-", self.now())
-        for p in self.api.positions():
+        positions = self.api.positions()
+        O.note_unowned(positions, self.symbols, mine, self.key, self.now())
+        for p in positions:
             if p["symbol"] in self.symbols and mine.get(p["symbol"]) and float(p["qty"]) > 0:
                 return dict(p, qty=str(min(float(p["qty"]), mine[p["symbol"]])))
         return None
