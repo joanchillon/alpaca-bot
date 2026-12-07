@@ -33,8 +33,8 @@
   "server-err-day-2026-12-04": "2026-12-04 14:43",
   "server-err-day-2026-12-07": "2026-12-07 14:42"
  },
- "last_calm": "2026-12-04",
- "last_daily": "2026-12-04",
+ "last_calm": "2026-12-07",
+ "last_daily": "2026-12-07",
  "last_equity_hour": "2026-12-07 20",
  "last_fill_ids": [
   "20261207113308339::0a655a77-ab7d-4a16-a2b7-6a189f58a0f0"
@@ -42,7 +42,7 @@
  "last_fill_time": "2026-12-07T16:33:08.339518Z",
  "last_options": "2026-12-07",
  "last_sweep": "2026-12-04",
- "last_swing": "2026-12-04",
+ "last_swing": "2026-12-07",
  "owned": {
   "SGOV": "sweep",
   "SH": "sweep",
