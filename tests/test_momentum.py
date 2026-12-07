@@ -72,7 +72,9 @@ def test_live_rule_matches_backtest():
 class FakeApi:
     def __init__(self):
         self.t = None
+        from broker_book import Book
         self.submitted, self.closed, self.pos = [], [], []
+        self.orders = Book(self.positions, ("momo", "spym"))
 
     def account(self):
         return {"equity": "100000"}
@@ -116,6 +118,8 @@ class FakeApi:
         self.submitted.append(o)
         if o["side"] == "buy":
             self.pos = [{"symbol": o["symbol"], "qty": o["qty"]}]
+        elif o.get("time_in_force") != "cls":            # a market sell fills now; a closing order at the bell
+            self.pos = []
         return {"id": "1"}
 
     def open_orders(self, nested=True):

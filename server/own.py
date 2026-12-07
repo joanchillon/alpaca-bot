@@ -1,0 +1,57 @@
+"""What a server program itself holds in an account it shares with other strategies (DECISIONS #30).
+
+The account is shared: the bot's swing book, calm or sweep can hold the same stock or fund as a server program
+(SPY, SH, QQQ...). A program that reads "the position in SPY" as its own would sell the others' shares, as the day
+trader did with PANW on Dec 3 (#29). So each program counts its own shares from its own orders, named by its
+client_order_id prefix ("momo-", "overnight-", ...): what its buys filled minus what its sells sold. A sell that can
+still fill counts in full, so a retry never sells twice. It sells only those shares, with its own tagged order, and
+never closes a whole position.
+"""
+
+from datetime import datetime, timedelta, timezone
+
+PAGE = 500                # orders per page
+LOOKBACK_DAYS = 10        # longest a server program holds: overnight, over a long weekend
+DONE = ("canceled", "expired", "rejected")
+
+
+class OrdersIncomplete(RuntimeError):
+    """The order list could not be read in full: counting from it could overcount, so sell nothing."""
+
+
+def all_orders(api, after):
+    """Every order of the account since `after`, oldest first, following the pages: a cut list would miss the
+    newest orders (the program's own sells). Each next page starts 1 s before the last order seen (Alpaca's `after`
+    is exclusive, to the second) and repeats are dropped by id; a full page with nothing new raises."""
+    out, seen = [], set()
+    while True:
+        raw = api.orders(status="all", after=after, nested=True, limit=PAGE)
+        page = [o for o in raw if o.get("id") not in seen]
+        out += page
+        seen |= {o.get("id") for o in page}
+        if len(raw) < PAGE:
+            return out
+        if not page or not raw[-1].get("submitted_at"):
+            raise OrdersIncomplete(f"more than {PAGE} orders in one second, or no time to page on")
+        after = datetime.fromisoformat(str(raw[-1]["submitted_at"]).replace("Z", "+00:00")) - timedelta(seconds=1)
+
+
+def held(api, prefix, now=None, days=LOOKBACK_DAYS):
+    """{symbol: shares} the program with client_order_id prefix `prefix` (e.g. "momo-") holds now. Raises
+    OrdersIncomplete when the order list cannot be read in full."""
+    now = now or datetime.now(timezone.utc)
+    out = {}
+    for o in all_orders(api, now - timedelta(days=days)):
+        if not str(o.get("client_order_id", "")).startswith(prefix):
+            continue
+        q = float(o.get("filled_qty") or 0)
+        if o.get("side") == "sell" and o.get("status") not in DONE:
+            q = max(q, float(o.get("qty") or 0))
+        out[o["symbol"]] = out.get(o["symbol"], 0.0) + (q if o.get("side") == "buy" else -q)
+    return {s: q for s, q in out.items() if q > 1e-9}
+
+
+def sellable(api, symbol, qty):
+    """Whole shares of `qty` the account can sell now (never more than it holds)."""
+    have = sum(float(p.get("qty") or 0) for p in api.positions() if p["symbol"] == symbol)
+    return int(min(qty, have) + 1e-9)
