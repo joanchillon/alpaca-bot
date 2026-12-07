@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write             # saves data/ back to the repo
-  issues: write               # problems arrive as issues, which GitHub emails to you
+  issues: write               # problems arrive as issues; only critical ones mention (and email) you
   actions: write              # lets the loop start its next run
 
 concurrency:
@@ -38,6 +38,7 @@ jobs:
           BOT_DATA_DIR: data
           ALERT_FILE: /tmp/bot_alert.md
           HEALTH_FILE: /tmp/bot_health.md
+          CRITICAL_FILE: /tmp/bot_critical.md
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOOP_MINUTES: "345"
         run: scripts/loop.sh

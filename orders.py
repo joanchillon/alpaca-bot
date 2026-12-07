@@ -26,7 +26,11 @@ class RiskBlocked(Exception):
     pass
 
 
+RUN_ROWS = []          # (strategy, symbol, reasons) logged by the bot in this run; bot.py reads it at the end
+
+
 def _log(ctx, mode, strategy, order, cost, why):
+    RUN_ROWS.append((strategy, order.get("symbol"), list(why)))
     _write(getattr(ctx, "data_dir", None), "risk_log.csv", getattr(ctx, "now", None), mode, strategy, order, cost, why)
 
 
