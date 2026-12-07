@@ -1,0 +1,149 @@
+{
+ "tipo": "A-INV ajuste",
+ "etiqueta": "SEMI-VISTO (el largo ya se vio en 2019-2022 y 2023+); como mucho prometedor",
+ "codigo_sha": "6fe6815939ae271ff9f3c17bf05537491fa85a09",
+ "ejecucion": "47939711245",
+ "ajuste": {
+  "principal": {
+   "operaciones": 7602,
+   "media_diaria_pb": -11.189662988096188,
+   "t_nw5": -6.9518334512446405,
+   "CAGR": -0.24837525885662504,
+   "Sharpe": -3.4520928077663546,
+   "caida_max": -0.6768131934454981,
+   "acierto": 0.8196527229676401,
+   "ret_medio_op_pb": -14.631051052575128,
+   "alfa_spy_misma_vol_anual": -0.3324899741533887,
+   "t_alfa": -5.157924491882626,
+   "max_op_frac": null,
+   "tramos_t": [
+    -5.496972002207755,
+    -4.9461763989022325,
+    -2.4302054355051896
+   ],
+   "peor_operacion_pct": -0.254745901103364,
+   "peor_operacion_contrib_cartera": -0.025474590110336398,
+   "boot_1d": {
+    "bloque_dias": 1,
+    "sharpe_ic90": [
+     -4.061901109137899,
+     -2.8196696415485953
+    ],
+    "caida_max_ic90": [
+     -0.7537493991241502,
+     -0.5828911128376691
+    ]
+   },
+   "coste_medio_lado_pb": 3.1723283951591683
+  },
+  "5pb": {
+   "operaciones": 7602,
+   "media_diaria_pb": -13.986459710970992,
+   "t_nw5": -8.680219951845888,
+   "CAGR": -0.29959962125396034,
+   "Sharpe": -4.305380780459952,
+   "caida_max": -0.7552510748327881,
+   "acierto": 0.824388318863457,
+   "ret_medio_op_pb": -18.28800441029356,
+   "alfa_spy_misma_vol_anual": -0.40308122420117487,
+   "t_alfa": -6.242574993559479,
+   "max_op_frac": null,
+   "tramos_t": [
+    -6.903432242507336,
+    -5.855038304520294,
+    -3.3326287435120596
+   ],
+   "peor_operacion_pct": -0.25548803669724734,
+   "peor_operacion_contrib_cartera": -0.025548803669724736
+  },
+  "0pb_informativo": {
+   "operaciones": 7602,
+   "media_diaria_pb": -6.3354046846858365,
+   "t_nw5": -3.9607414910399985,
+   "CAGR": -0.15045708066437136,
+   "Sharpe": -1.9612448035424963,
+   "caida_max": -0.480214663889478,
+   "acierto": 0.8271507498026835,
+   "ret_medio_op_pb": -8.283862479055145,
+   "alfa_spy_misma_vol_anual": -0.20998943748277216,
+   "t_alfa": -3.2770295070329487,
+   "max_op_frac": null,
+   "tramos_t": [
+    -3.267869641759947,
+    -3.3247135005863915,
+    -0.8077543335427347
+   ],
+   "peor_operacion_pct": -0.2543608562691131,
+   "peor_operacion_contrib_cartera": -0.02543608562691131
+  },
+  "peor_caso_vivo_principal_informativo": {
+   "operaciones": 7602,
+   "media_diaria_pb": -3.923108308329817,
+   "t_nw5": -3.102223327519434,
+   "CAGR": -0.09619539479448846,
+   "Sharpe": -1.4762556377287597,
+   "caida_max": -0.3378562579639637,
+   "acierto": 0.8514864509339648,
+   "ret_medio_op_pb": -5.129662797263665,
+   "alfa_spy_misma_vol_anual": -0.14027331506527202,
+   "t_alfa": -2.694269886155841,
+   "max_op_frac": null,
+   "tramos_t": [
+    -3.037978430113163,
+    -2.701931751098317,
+    -0.30908795441443954
+   ],
+   "peor_operacion_pct": -0.254745901103364,
+   "peor_operacion_contrib_cartera": -0.025474590110336398
+  },
+  "comparaciones_informativas": {
+   "a_original_largo": {
+    "operaciones": 7602,
+    "expectativa_bruta_pb": -1.214593430123251,
+    "coste_ida_vuelta_pb": 6.344656790318337,
+    "expectativa_neta_pb": -7.559250220441588,
+    "acierto": 0.13851617995264404,
+    "payoff": 4.963608567576848,
+    "media_diaria_pb": -5.781229393943357,
+    "t_nw5": -4.589595372028453
+   },
+   "b_invertido_mismas_salidas": {
+    "operaciones": 7602,
+    "expectativa_bruta_pb": -8.283862479055148,
+    "coste_ida_vuelta_pb": 6.344656790318337,
+    "expectativa_neta_pb": -14.628519269373488,
+    "acierto": 0.8196527229676401,
+    "payoff": 0.14040756152536532,
+    "media_diaria_pb": -11.187726708830708,
+    "t_nw5": -6.952915899771457
+   },
+   "c_invertido_stop_propio": {
+    "operaciones": 7602,
+    "expectativa_bruta_pb": -4.5561912524221455,
+    "coste_ida_vuelta_pb": 6.344656790318337,
+    "expectativa_neta_pb": -10.900848042740483,
+    "acierto": 0.13772691397000789,
+    "payoff": 4.445072363058337,
+    "media_diaria_pb": -8.336845756631101,
+    "t_nw5": -7.046651156542351
+   },
+   "d_no_operar": {
+    "media_diaria_pb": 0.0
+   },
+   "mfe_corto_R_mediana": 3.4747173088066834,
+   "mae_corto_R_mediana": 3.824399197544997,
+   "mae_corto_R_p95": 13.55077783250604,
+   "squeezes_2atr_frac": 0.012102078400420942
+  }
+ },
+ "pasa_ajuste": false,
+ "realismo": {
+  "senales_con_ssr_frac_ajuste": 0.029334385687976847,
+  "activos_hoy": {
+   "consultados": 83,
+   "shortable": 82,
+   "easy_to_borrow": 82,
+   "error": "Alpaca HTTP 404: {\"code\":40410000,\"message\":\"asset not found for MMC\"}"
+  }
+ }
+}
