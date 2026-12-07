@@ -17,6 +17,11 @@ Pregunta de Joan: si el day trader pierde, ¿ganaría vendiendo en corto con las
   15:45 a mercado. Coste en las dos patas.
 - Realismo (informativo): % de símbolos shortable / easy-to-borrow hoy (GET /v2/assets, sesgo de hoy); señales con la
   Rule 201 activa (mínimo de hoy antes de la entrada o de ayer ≤ 90% del cierre anterior); peor operación.
+- v2 (comparaciones informativas, no deciden; nada se optimiza): (a) original en largo (peor caso del vivo);
+  (b) invertido con las mismas salidas (la regla que decide); (c) invertido con stop propio recalculado (compra stop a
+  0,1 ATR por encima de la entrada, fill en max(stop, apertura) si se atraviesa, o 15:45); (d) no operar (0).
+  Para cada una: expectativa por operación, payoff, acierto, coste por operación aparte, MAE/MFE en R (distancia al stop)
+  hasta la salida, y squeezes (subida intradía > 2 ATR sobre la entrada antes de las 15:45).
 Datos: clave de solo datos (A 3.1). Escribe results/rev16/day_inv_<run>.md/.json; no sobrescribe.
 """
 import json
@@ -88,7 +93,24 @@ def espejo(cand, minutes, daily=None):
             prev = dd[dd.index < r["date"]].tail(2)
             if len(prev) == 2 and prev["l"].iloc[-1] <= 0.9 * prev["c"].iloc[0]:
                 ssr = True
-        rows.append({"date": r["date"], "symbol": r["symbol"], "entry": entry, "stop_pct": (entry - stop) / entry,
+        dist = entry - stop
+        rest = np.nonzero((np.arange(len(mins)) >= j) & (mins < EOD))[0]
+        hi_path, lo_path = h[rest], l[rest]
+        sstop = entry + STOP_K * r["atr"]                       # (c) corto con stop propio por arriba
+        ex_c = None
+        if c[j] > sstop:
+            ex_c = sstop
+        else:
+            for k in rest[1:]:
+                if h[k] > sstop:
+                    ex_c = max(sstop, o[k])
+                    break
+        if ex_c is None:
+            ex_c = c[rest[-1]]
+        rows.append({"date": r["date"], "symbol": r["symbol"], "entry": entry, "stop_pct": dist / entry,
+                     "exit_stop_propio": ex_c,
+                     "mfe_corto_R": float((entry - np.nanmin(lo_path)) / dist), "mae_corto_R": float((np.nanmax(hi_path) - entry) / dist),
+                     "squeeze_2atr": bool(np.nanmax(hi_path) - entry > 2 * r["atr"]),
                      "ssr": ssr,
                      "exit_conservador": out["conservador_corto"], "exit_peor": out["peor_caso_vivo"]})
     t = pd.DataFrame(rows).drop_duplicates(["date", "symbol"])
@@ -119,6 +141,25 @@ def stats(r, ret, t, spy):
             "peor_operacion_pct": float(ret.min()), "peor_operacion_contrib_cartera": float(contrib.min())}
 
 
+def comparaciones(t, dates, c_pr):
+    """Informativo: original, invertido (mismas salidas), invertido con stop propio, no operar."""
+    def resumen(ret_bruto, cost):
+        net = ret_bruto - 2 * cost
+        w, lo = net[net > 0], net[net <= 0]
+        r = (t["weight"] * net).groupby(t["date"]).sum().reindex(dates).fillna(0.0)
+        return {"operaciones": int(len(net)), "expectativa_bruta_pb": float(ret_bruto.mean() * 1e4),
+                "coste_ida_vuelta_pb": float(np.mean(2 * cost) * 1e4), "expectativa_neta_pb": float(net.mean() * 1e4),
+                "acierto": float((net > 0).mean()), "payoff": float(w.mean() / -lo.mean()) if len(w) and len(lo) and lo.mean() < 0 else None,
+                "media_diaria_pb": float(r.mean() * 1e4), "t_nw5": nw_t(r.values, 5)}
+    largo = t["exit_peor"] / t["entry"] - 1
+    return {"a_original_largo": resumen(largo, c_pr),
+            "b_invertido_mismas_salidas": resumen(1 - t["exit_conservador"] / t["entry"], c_pr),
+            "c_invertido_stop_propio": resumen(1 - t["exit_stop_propio"] / t["entry"], c_pr),
+            "d_no_operar": {"media_diaria_pb": 0.0},
+            "mfe_corto_R_mediana": float(t["mfe_corto_R"].median()), "mae_corto_R_mediana": float(t["mae_corto_R"].median()),
+            "mae_corto_R_p95": float(t["mae_corto_R"].quantile(0.95)), "squeezes_2atr_frac": float(t["squeeze_2atr"].mean())}
+
+
 def bloque(t, dates, spy, cmap, p90):
     c_pr = t["symbol"].map(cmap).fillna(p90) + DERIVA
     out = {}
@@ -130,6 +171,7 @@ def bloque(t, dates, spy, cmap, p90):
         if nombre == "principal":
             out[nombre]["boot_1d"] = boot_sharpe_dd(r.values, 1)
             out[nombre]["coste_medio_lado_pb"] = float(np.mean(c_pr) * 1e4)
+    out["comparaciones_informativas"] = comparaciones(t, dates, c_pr)
     return out
 
 
@@ -209,6 +251,9 @@ def main():
     for per in ("ajuste_2019_2022", "oos_2023"):
         if isinstance(res.get(per), dict):
             for k, s in res[per].items():
+                if k == "comparaciones_informativas":
+                    L.append(f"| {per} | comparaciones (informativo) | {json.dumps(s)} |")
+                    continue
                 L.append(f"| {per} | {k} | {s['operaciones']} | {s['media_diaria_pb']:.2f} | {s['t_nw5']:.2f} | "
                          f"{s['CAGR']:.1%} | {s['caida_max']:.1%} | {s['acierto']:.1%} |")
     L += ["", f"Realismo (informativo): {json.dumps(res['realismo_informativo'])}", f"Pasa el ajuste: {pasa_a}. OOS: {res['oos_2023'] if not pasa_a else res.get('aprueba_oos')}"]
