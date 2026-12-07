@@ -322,14 +322,33 @@ class DayTrader:
         except OrdersIncomplete as e:
             log(f"stop losses not placed this time: {e}")
             return
-        for s, p in self.plan.items():
-            if p["kind"] == "watch" and not p["protected"] and s in pos and own.get(s):
-                qty = int(min(float(pos[s]["qty"]), own[s]))            # its own shares, not another strategy's
+        todo = [s for s, p in self.plan.items() if p["kind"] == "watch" and not p["protected"] and s in pos and own.get(s)]
+        last = self.api.latest_prices(todo) if todo else {}
+        for s in todo:
+            p = self.plan[s]
+            qty = int(min(float(pos[s]["qty"]), own[s]))                # its own shares, not another strategy's
+            if qty < 1:
+                p["protected"] = True
+                continue
+            try:
+                if last.get(s) and last[s] <= p["stop"]:                 # already through its stop (after a restart)
+                    raise AlpacaError(422, f"price {last[s]} at or under the stop {p['stop']}")
                 orders.server_submit(self.api, "day", dict(symbol=s, qty=str(qty), side="sell", type="stop",
                                                           stop_price=str(p["stop"]), time_in_force="day",
                                                           client_order_id=self.cid(s, "sl")))
                 p["protected"] = True
                 log(f"stop loss placed for {s} at {p['stop']}")
+            except AlpacaError as e:
+                if e.status == 422 and "stop" in str(e).lower():        # the stop is already crossed: get out now
+                    p["protected"] = True
+                    log(f"{s}: stop loss {p['stop']} already crossed ({str(e)[:100]}), selling its own shares")
+                    try:
+                        self.sell_own(s, qty, "stop loss already crossed")
+                    except AlpacaError as e2:
+                        p["protected"] = False
+                        log(f"could not sell {s}: {e2}; trying again")
+                else:                                                   # anything else: try again next step
+                    log(f"stop loss for {s} not placed ({e.status}): {str(e)[:120]}; trying again")
 
     def cancel_entries(self):
         for o in self.my_orders():

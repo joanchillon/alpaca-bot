@@ -151,6 +151,7 @@ def _restarted(fake, hm=(12, 30)):
 
 
 def _plain_entry_filled(fake):
+    fake.latest_prices = lambda syms: {x: 11.0 for x in syms}           # above the recomputed stop
     fake.hist.append({"id": "p1", "symbol": "AAA", "side": "buy", "type": "stop", "stop_price": "10.81", "qty": "50",
                       "filled_qty": "50", "status": "filled", "client_order_id": "day-in-AAA-20261203093506",
                       "filled_at": "2026-12-03T17:15:00Z"})
@@ -420,3 +421,34 @@ def test_flatten_waits_for_its_own_stop_to_be_gone():
     t.plan = {"PANW": {}}
     assert t.flatten() is False
     assert api.cancelled == ["d2"] and api.sent == []
+
+
+def test_restart_under_the_stop_sells_its_shares_at_market():
+    """The Architect's case: after the handover the price is already under the recomputed stop, which the broker
+    would refuse; its own shares are sold at market instead."""
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    fake.latest_prices = lambda syms: {x: 10.0 for x in syms}
+    t = _restarted(fake)
+    out = [o for o in fake.submitted if o["side"] == "sell"]
+    assert [(o["type"], o["qty"]) for o in out] == [("market", "50")] and t.plan["AAA"]["protected"]
+
+
+def test_refused_stop_never_breaks_the_step():
+    """Any other refusal: logged, tried again next step, and the 15:45 sell still runs."""
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    real = fake.submit_order
+
+    def refuse_stops(**o):
+        if o.get("type") == "stop" and o["side"] == "sell":
+            raise AlpacaError(403, "insufficient qty")
+        return real(**o)
+    fake.submit_order = refuse_stops
+    DT._time.sleep = lambda s: None
+    t = _restarted(fake)
+    assert t.plan["AAA"]["protected"] is False
+    fake.t = datetime(2026, 12, 3, 15, 46, tzinfo=ET).astimezone(timezone.utc)
+    t.step()
+    out = [o for o in fake.submitted if o["side"] == "sell"]
+    assert [(o["type"], o["qty"]) for o in out] == [("market", "50")]
