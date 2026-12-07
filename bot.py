@@ -370,7 +370,7 @@ class Ctx:
             book = own.all_orders(self.api, self.now - timedelta(days=own.LOOKBACK_DAYS))
             held = defaultdict(float)
             for prefix in SERVER_PREFIXES:
-                for s, q in own.count(book, prefix).items():
+                for s, q in own.count(book, prefix, pending=False).items():   # what filled: its pending sells stay its own
                     held[norm(s)] += q
             ids = set()
             for o in book:

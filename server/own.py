@@ -45,9 +45,11 @@ def held(api, prefix, now=None, days=LOOKBACK_DAYS):
     return count(all_orders(api, now - timedelta(days=days)), prefix)
 
 
-def count(orders, prefix):
+def count(orders, prefix, pending=True):
     """{symbol: shares} from an order list (legs inside their parents) for the orders whose client id starts with
-    `prefix`, and their legs."""
+    `prefix`, and their legs. pending=True (the program itself): a market or closing sell on its way out counts in
+    full, so it never sells twice. pending=False (the bot, about another program's shares): only what filled, so
+    shares that program is still selling stay its own until they go."""
     flat = []
     for o in orders:
         if str(o.get("client_order_id", "")).startswith(prefix):
@@ -56,7 +58,7 @@ def count(orders, prefix):
     out = {}
     for o in flat:
         q = float(o.get("filled_qty") or 0)
-        if o.get("side") == "sell" and o.get("status") not in DONE and o.get("type") not in RESTING:
+        if pending and o.get("side") == "sell" and o.get("status") not in DONE and o.get("type") not in RESTING:
             q = max(q, float(o.get("qty") or 0))      # a market or closing sell on its way out
         out[o["symbol"]] = out.get(o["symbol"], 0.0) + (q if o.get("side") == "buy" else -q)
     return {s: q for s, q in out.items() if q > 1e-9}

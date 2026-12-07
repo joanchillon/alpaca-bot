@@ -254,3 +254,17 @@ def test_close_sells_nothing_when_server_orders_cannot_be_read(tmp_path):
     ctx.api.orders = broken
     assert ctx.close("swing", "MSFT", "exit") is False
     assert ctx.api.closed == [] and ctx.api.submitted == []
+
+
+def test_close_leaves_shares_the_server_is_still_selling(tmp_path):
+    """The Architect's case: overnight holds 10 SPY with its opening sell waiting, calm holds 20. calm's close sells
+    its 20, not 30: the 10 stay overnight's until its own sell fills (else 40 sold on 30 held, a short of 10)."""
+    held = [{"symbol": "SPY", "qty": "30", "market_value": "18000", "current_price": "600", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+    opg = {"id": "s2", "symbol": "SPY", "side": "sell", "type": "market", "time_in_force": "opg", "qty": "10",
+           "filled_qty": "0", "status": "accepted", "client_order_id": "overnight-SPY-2", "submitted_at": "2026-12-02T13:00:00Z"}
+    ctx.api.history = [_server_order(1, "SPY", "buy", 10, "overnight-SPY-1"), opg]
+    ctx.orders = [dict(opg)]
+    assert ctx.close("calm", "SPY", "hold period over") is True
+    assert [(o["symbol"], o["side"], o["qty"]) for o in ctx.api.submitted] == [("SPY", "sell", "20")]
+    assert ctx.api.closed == []
