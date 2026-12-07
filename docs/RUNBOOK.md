@@ -10,6 +10,7 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 | Account 1 server (`server/main.py`) | Oracle VM, systemd `alpaca-day`, user `bot` | heartbeat: the account 1 watchlist named `server <UTC time> v<version>`; a "server silent" issue if it stops (checked only while the market is open) |
 | Account 2 loop (`server/main.py`, `BOT_PROFILE=day2`) | GitHub Actions `day2.yml` | an `in_progress` run of "Day trading account" in the Actions tab |
 | Alerts | GitHub issues opened by `scripts/loop.sh`; only "Alpaca CRITICAL" mentions Joan, so only it is emailed (his GitHub account emails mentions only) | "Alpaca CRITICAL" (server silent, bot failed 3 runs in a row, keys refused, `state.json` unreadable, entries sent while paused, lease or second copy), "Alpaca bot alert", "Alpaca strategy check" |
+| Outside watchdog | healthchecks.io check, pinged by `scripts/loop.sh` after each good run (secret `ALPACA_HC_PING_URL`; empty = off) | healthchecks.io emails Joan when no good run arrives within 5 min + 15 min grace: the account 1 loop died, or every run fails |
 
 ## 1. Pause and resume
 
