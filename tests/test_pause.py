@@ -169,22 +169,18 @@ def test_old_flag_on_main_pauses_the_server(monkeypatch):
 
 
 def test_paused_still_protects_and_closes_day_trades(monkeypatch):
-    """With PAUSE_STATE=paused after the entries, the stop loss still goes in and the close still flattens."""
+    """With PAUSE_STATE=paused, a restarted day trader still puts back a missing stop loss and still flattens."""
     import test_daytrader as TD
-    fake = TD.Fake(TD.datetime(2026, 12, 3, 9, 0, tzinfo=TD.ET), oto_ok=False)
-    t = TD._day(fake, [(9, 5), (9, 35, 6)])                     # running: entries placed
-    assert [o for o in fake.submitted if o["side"] == "buy"]
     monkeypatch.setattr(switch, "read_remote", lambda: "paused\n")
     monkeypatch.setattr(switch, "_cache", {"t": 0.0, "good_t": 0.0, "state": None, "paused": True, "why": None})
     assert switch.paused() is True
-    aaa = next(o for o in fake.hist if o["symbol"] == "AAA")
-    aaa.update(status="filled", filled_qty=aaa["qty"])
-    fake.pos = [{"symbol": "AAA", "qty": aaa["qty"], "unrealized_pl": "0"}]
-    fake.t = TD.datetime(2026, 12, 3, 9, 50, tzinfo=TD.ET).astimezone(TD.timezone.utc)
-    t.step()
+    fake = TD.Fake(TD.datetime(2026, 12, 3, 12, 30, tzinfo=TD.ET))
+    TD._plain_entry_filled(fake)
+    t = TD._restarted(fake)
     sl = [o for o in fake.submitted if o["side"] == "sell"]
     assert len(sl) == 1 and sl[0]["symbol"] == "AAA" and sl[0]["type"] == "stop"
+    TD.DT._time.sleep = lambda s: None
     fake.t = TD.datetime(2026, 12, 3, 15, 46, tzinfo=TD.ET).astimezone(TD.timezone.utc)
     t.step()
     out = [o for o in fake.submitted if o["side"] == "sell" and o["type"] == "market"]
-    assert [(o["symbol"], o["qty"]) for o in out] == [("AAA", aaa["qty"])]       # its own shares, never a whole close
+    assert [(o["symbol"], o["qty"]) for o in out] == [("AAA", "50")]              # its own shares, never a whole close

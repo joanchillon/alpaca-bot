@@ -175,16 +175,45 @@ class DayTrader:
         return float(self.api.account()["equity"]) * S.ALLOC.get("day", 0)
 
     def recover(self, today):
-        """After a restart during the day: rebuild today's plan from today's 'day-' orders."""
+        """After a restart during the day: rebuild today's plan from today's 'day-' orders. An entry sent as an oto
+        carries its stop loss at the broker. A plain stop entry (sent before DECISIONS #32) has its stop loss only
+        once protect() sees the fill: if it filled while no program was running (account 2's handover, a restart),
+        nothing protects it. So such an entry gets its stop loss again, from today's ATR; with no ATR, its own
+        shares are sold rather than left without a stop."""
         start = datetime.combine(today, time(0, 0), ET)
-        for o in self.api.orders(status="all", after=start):
+        plain = []
+        for o in self._all_orders(start):
             cid = str(o.get("client_order_id", ""))
             if cid.startswith("day-in-") and o["symbol"] not in self.plan:
-                self.plan[o["symbol"]] = {"entry": float(o.get("stop_price") or 0), "stop": None,
-                                          "qty": int(float(o["qty"])), "kind": "recovered", "protected": True}
+                entry = float(o.get("stop_price") or 0)
+                oto = o.get("order_class") == "oto" or bool(o.get("legs"))
+                self.plan[o["symbol"]] = {"entry": entry, "stop": None, "qty": int(float(o["qty"])),
+                                          "kind": "recovered" if oto else "watch", "protected": oto}
+                if not oto:
+                    plain.append(o["symbol"])
         if self.plan:
             self.prepared = self.placed = True
             log(f"recovered today's plan for {sorted(self.plan)}")
+        if plain:
+            stops = {o["symbol"] for o in self.my_orders() if o.get("side") == "sell" and o.get("type") == "stop"}
+            try:
+                daily = self.api.history_bars(plain, "1Day", self.now() - timedelta(days=45), self.now())
+            except AlpacaError:
+                daily = {}
+            for s in plain:
+                p = self.plan[s]
+                if s in stops:                     # protect() placed it before the restart
+                    p["protected"] = True
+                    continue
+                a = atr14([b for b in daily.get(s, []) if b["t"].astimezone(ET).date() < today])
+                if a:
+                    p["stop"] = round(p["entry"] - STOP_ATR * a, 2)
+                    log(f"{s}: plain stop entry from before the restart, stop loss {p['stop']} to be placed")
+                else:
+                    p["protected"] = True          # nothing to place: sell its own shares, never leave them bare
+                    held = self.day_held().get(s, 0)
+                    if held:
+                        self.sell_own(s, held, "no stop loss could be set after a restart")
 
     def stranded(self, today):
         """Positions from day trades of earlier days (should never exist): symbols bought by a 'day-' order in the
@@ -276,14 +305,11 @@ class DayTrader:
                 if "stop price must be greater" in str(e):    # it moved above the high in the meantime: same as the skip above
                     log(f"skip {s}: already above its high {hi:.2f}")
                     continue
-                log(f"oto refused for {s} ({e.status}), using a plain stop and watching it")
-                try:
-                    orders.server_submit(self.api, "day", order, est_price=entry)
-                except AlpacaError as e2:
-                    log(f"skip {s}: entry refused ({e2.status}) {str(e2)[:120]}")
-                    continue
-                kind = "watch"
-            self.plan[s] = {"entry": entry, "stop": stop, "qty": qty, "kind": kind, "protected": kind == "oto"}
+                # no plain stop fallback (DECISIONS #32): its stop loss would exist only once protect() saw the fill,
+                # so a fill while no program runs (account 2's handover, a restart) would be left without one
+                log(f"skip {s}: oto refused ({e.status}) {str(e)[:120]}")
+                continue
+            self.plan[s] = {"entry": entry, "stop": stop, "qty": qty, "kind": kind, "protected": True}
             log(f"buy stop {s} x{qty} at {entry} stop {stop} (rel volume {rv:.1f}, {kind})")
 
     def protect(self):

@@ -130,15 +130,64 @@ def test_full_day_with_oto():
     assert fake.closed == []                                              # never a whole-position close
 
 
-def test_plain_stop_gets_protected_after_fill():
+def test_oto_refused_skips_the_stock():
+    """DECISIONS #32: no plain stop fallback, whose stop loss would only exist once the fill is seen."""
     fake = Fake(datetime(2026, 12, 3, 9, 0, tzinfo=ET), oto_ok=False)
     t = _day(fake, [(9, 5), (9, 35, 6)])
-    assert all("order_class" not in o for o in fake.submitted)
-    fake.fill("AAA")
-    fake.t = datetime(2026, 12, 3, 9, 50, tzinfo=ET).astimezone(timezone.utc)
-    t.step()
+    assert fake.submitted == [] and t.plan == {}
+
+
+def _restarted(fake, hm=(12, 30)):
+    """A new program after a restart (account 2's handover) mid-day."""
+    fake.t = datetime(2026, 12, 3, *hm, tzinfo=ET).astimezone(timezone.utc)
+    t = DT.DayTrader(api=fake, clock=lambda: fake.t)
+    old = DT.UNIVERSE
+    DT.UNIVERSE = ["AAA", "BBB"]
+    try:
+        t.step()
+    finally:
+        DT.UNIVERSE = old
+    return t
+
+
+def _plain_entry_filled(fake):
+    fake.hist.append({"id": "p1", "symbol": "AAA", "side": "buy", "type": "stop", "stop_price": "10.81", "qty": "50",
+                      "filled_qty": "50", "status": "filled", "client_order_id": "day-in-AAA-20261203093506",
+                      "filled_at": "2026-12-03T17:15:00Z"})
+    fake.pos = [{"symbol": "AAA", "qty": "50", "unrealized_pl": "0"}]
+
+
+def test_restart_puts_back_the_stop_of_a_plain_entry_that_filled_unwatched():
+    """A plain stop entry (sent before #32) that filled during the handover has no stop loss at the broker: the new
+    program places it from today's ATR, for its own 50 shares."""
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    t = _restarted(fake)
     sl = [o for o in fake.submitted if o["side"] == "sell"]
-    assert len(sl) == 1 and sl[0]["symbol"] == "AAA" and sl[0]["type"] == "stop"
+    assert len(sl) == 1 and sl[0]["type"] == "stop" and sl[0]["qty"] == "50" and sl[0]["symbol"] == "AAA"
+    assert float(sl[0]["stop_price"]) < 10.81 and t.plan["AAA"]["protected"]
+    fake.t = datetime(2026, 12, 3, 12, 31, tzinfo=ET).astimezone(timezone.utc)
+    t.step()
+    assert len([o for o in fake.submitted if o["side"] == "sell"]) == 1          # placed once
+
+
+def test_restart_keeps_a_stop_already_placed():
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    fake.open.append({"id": "sl1", "symbol": "AAA", "side": "sell", "type": "stop", "stop_price": "10.6", "qty": "50",
+                      "client_order_id": "day-sl-AAA-20261203094000"})
+    _restarted(fake)
+    assert [o for o in fake.submitted if o["side"] == "sell"] == []
+
+
+def test_restart_without_an_atr_sells_rather_than_leave_no_stop():
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    fake.history_bars = lambda syms, tf, start, now: {}
+    DT._time.sleep = lambda s: None
+    _restarted(fake)
+    out = [o for o in fake.submitted if o["side"] == "sell"]
+    assert [(o["type"], o["qty"]) for o in out] == [("market", "50")]
 
 
 def test_place_skips_refused_entries_and_never_repeats():

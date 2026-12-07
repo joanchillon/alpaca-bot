@@ -135,7 +135,6 @@ def _scenario(name, monkeypatch):
     else:
         monkeypatch.setattr(S, "OVERNIGHT_WEAK", None)
     return {"day": lambda: _daytrader(),
-            "day_plain_stop": lambda: _daytrader(oto_ok=False),
             "momo": lambda: _momentum(),
             "ibs_buy": lambda: _ibs(),
             "ibs_sell": lambda: _ibs(held=20),
@@ -148,7 +147,7 @@ def _scenario(name, monkeypatch):
             "day2_extra": lambda: _extra(monkeypatch)}[name]()
 
 
-SCENARIOS = ["day", "day_plain_stop", "momo", "ibs_buy", "ibs_sell", "overnight_buy", "overnight_sell",
+SCENARIOS = ["day", "momo", "ibs_buy", "ibs_sell", "overnight_buy", "overnight_sell",
              "day2_day", "day2_momo_long", "day2_momo_short", "day2_spym", "day2_extra"]
 
 
@@ -167,8 +166,6 @@ def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     assert _rows() == []                                  # none would have been blocked
     if name == "day2_momo_short":                         # the short side is a buy of the inverse fund
         assert [(o["symbol"], o["side"]) for o in logged[0]][0] == ("PSQ", "buy")
-    if name == "day_plain_stop":       # the plain stop, its stop loss and the end of day sell all went through
-        assert sorted(o["side"] for o in logged[0]) == ["buy", "buy", "sell", "sell"]
 
 
 def test_day2_two_x_passes_the_rules(monkeypatch):
