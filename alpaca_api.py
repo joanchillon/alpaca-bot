@@ -23,6 +23,10 @@ def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def iso_ms(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def parse_time(t):
     return datetime.fromisoformat(t.replace("Z", "+00:00"))
 
@@ -184,6 +188,20 @@ class Alpaca:
         page = self._req("GET", f"{DATA}/v2/stocks/trades/latest",
                          params={"symbols": ",".join(symbols), "feed": self.feed})
         return {s: t["p"] for s, t in (page.get("trades") or {}).items()}
+
+    def quote_before(self, symbol, crypto, t, window_s=5, feed="sip"):
+        """The last quote at or before t, within window_s seconds (A 2.1s). Never a later one: that would be
+        look-ahead. None when there is none. Stocks: feed "sip" (the national best bid/offer; the free plan allows
+        it for times older than 15 minutes) or "iex". Crypto: Alpaca's own crypto book (feed is ignored)."""
+        params = {"symbols": symbol, "start": iso_ms(t - timedelta(seconds=window_s)), "end": iso_ms(t),
+                  "limit": 1, "sort": "desc"}
+        if crypto:
+            url = f"{DATA}/v1beta3/crypto/us/quotes"
+        else:
+            url, params["feed"] = f"{DATA}/v2/stocks/quotes", feed
+        page = self._req("GET", url, params=params)
+        quotes = [q for q in (page.get("quotes") or {}).get(symbol) or [] if parse_time(q["t"]) <= t]
+        return max(quotes, key=lambda q: parse_time(q["t"])) if quotes else None
 
     def crypto_bars(self, symbols, timeframe, start):
         params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": iso(start), "limit": 10000}

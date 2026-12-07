@@ -44,6 +44,16 @@ jobs:
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
           BOT_PROFILE: day2
         run: timeout 300 python scripts/day2_export.py export
+      # Account 2's execution cost report (A 2.1s): read only, measured with account 2's own keys here (they are
+      # never added to bot.yml). No order ids: the artifact is public. A failure here never fails the run.
+      - name: Execution cost report
+        if: always()
+        continue-on-error: true
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+          BOT_PROFILE: day2
+        run: timeout 300 python scripts/slippage.py export --since 2026-12-03 --no-ids --budget 240
       - name: Keep the export
         if: always()
         uses: actions/upload-artifact@v4

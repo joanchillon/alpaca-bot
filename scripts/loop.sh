@@ -6,6 +6,7 @@
 set -u
 end=$((SECONDS + ${LOOP_MINUTES:-345} * 60))
 fails=0
+last_slip=-3600
 git config user.name "alpaca-bot"
 git config user.email "alpaca-bot@users.noreply.github.com"
 
@@ -37,6 +38,12 @@ while :; do
     fails=$((fails + 1))
     [ -f /tmp/bot_alert.md ] || echo "The bot run failed. Open the Actions tab for details." > /tmp/bot_alert.md
     [ $fails -eq 3 ] && echo "* The bot has failed 3 runs in a row (15 minutes): it is not trading. Open the Actions tab." >> /tmp/bot_critical.md
+  fi
+  # Execution cost report (A 2.1s, read only): once an hour, in its own process with its own timeout, and only
+  # when this beat left time for it, so it never delays the next bot run. A failure never fails the loop.
+  if [ $((SECONDS - last_slip)) -ge 3600 ] && [ $((SECONDS - start)) -lt 150 ]; then
+    last_slip=$SECONDS
+    timeout 120 python scripts/slippage.py data --budget 90 || echo "slippage report failed (the bot run itself is fine)"
   fi
   [ -f /tmp/bot_critical.md ] && alert "Alpaca CRITICAL" /tmp/bot_critical.md yes yes
   [ -f /tmp/bot_health.md ] && alert "Alpaca strategy check" /tmp/bot_health.md yes no
