@@ -12,6 +12,7 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
 import settings as S
 from alpaca_api import Alpaca, AlpacaError
 
@@ -97,8 +98,9 @@ class Overnight:
                 continue
             qty = math.floor(money * size.get(sym, 1.0) / px)
             if qty >= 1:
-                self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="cls",
-                                      client_order_id=self.cid(sym))
+                orders.server_submit(self.api, "overnight", dict(symbol=sym, qty=str(qty), side="buy", type="market",
+                                                                 time_in_force="cls", client_order_id=self.cid(sym)),
+                                     est_price=px)
                 log(f"closing buy {qty} {sym} (~${qty * px:,.0f}, {size.get(sym, 1.0):.0%} size)")
 
     def sell(self, at_open):
@@ -108,11 +110,11 @@ class Overnight:
             if qty < 1 or sym in selling:
                 continue
             if at_open:
-                self.api.submit_order(symbol=sym, qty=str(qty), side="sell", type="market", time_in_force="opg",
-                                      client_order_id=self.cid(sym))
+                orders.server_submit(self.api, "overnight", dict(symbol=sym, qty=str(qty), side="sell", type="market",
+                                                                 time_in_force="opg", client_order_id=self.cid(sym)))
                 log(f"opening sell {qty} {sym}")
             else:
-                self.api.close_position(sym)
+                orders.server_close(self.api, "overnight", sym)
                 log(f"sold {sym} (missed the opening order)")
 
     def step(self):

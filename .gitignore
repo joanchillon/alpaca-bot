@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# the server programs' risk log (A 2.1b): stays on the machine, so git pull never meets it
+logs/
