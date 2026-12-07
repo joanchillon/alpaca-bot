@@ -19,9 +19,6 @@ import test_bot as TB  # noqa: E402
 ET = ZoneInfo("America/New_York")
 ORDER_CALLS = {"submit_order", "close_position"}
 ALLOWED = {"alpaca_api.py", "orders.py"}
-# The server programs still call the broker directly; A 2.1b moves them behind the gate and empties this set.
-SERVER_PENDING_A21B = {"server/daytrader.py", "server/extra.py", "server/ibs.py", "server/momentum.py",
-                       "server/overnight.py"}
 
 
 # ---------------------------------------------------------------- one door
@@ -48,8 +45,7 @@ def _order_calls():
 
 def test_only_orders_py_sends_orders():
     calls = {f for f in _order_calls() if f not in ALLOWED}
-    assert "bot.py" not in calls and "strategies.py" not in calls
-    assert calls == SERVER_PENDING_A21B, calls        # nothing new outside the gate; A 2.1b shrinks this to nothing
+    assert calls == set(), calls                      # bot and server programs alike (A 2.1a, A 2.1b): no exceptions
 
 
 def test_no_raw_order_posts_outside_the_client():

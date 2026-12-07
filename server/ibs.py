@@ -12,6 +12,7 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
 import settings as S
 from alpaca_api import Alpaca
 from overnight import range_position
@@ -58,12 +59,12 @@ class IBS:
             px = self.api.latest_prices([S.IBS_BUY]).get(S.IBS_BUY)
             n = math.floor(money / px) if px else 0
             if n >= 1:
-                self.api.submit_order(symbol=S.IBS_BUY, qty=str(n), side="buy", type="market", time_in_force="cls",
-                                      client_order_id=self.cid())
+                orders.server_submit(self.api, "ibs", dict(symbol=S.IBS_BUY, qty=str(n), side="buy", type="market",
+                                                           time_in_force="cls", client_order_id=self.cid()), est_price=px)
                 log(f"closing buy {n} {S.IBS_BUY} (~${n * px:,.0f})")
         elif qty > 0 and pos > S.IBS_SELL_ABOVE:
-            self.api.submit_order(symbol=S.IBS_BUY, qty=str(qty), side="sell", type="market", time_in_force="cls",
-                                  client_order_id=self.cid())
+            orders.server_submit(self.api, "ibs", dict(symbol=S.IBS_BUY, qty=str(qty), side="sell", type="market",
+                                                       time_in_force="cls", client_order_id=self.cid()))
             log(f"closing sell {qty} {S.IBS_BUY}")
 
     def step(self):

@@ -12,6 +12,7 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
 import settings as S
 from alpaca_api import Alpaca
 
@@ -55,13 +56,13 @@ class Base:
         px = self.api.latest_prices([sym]).get(sym)
         qty = math.floor(self.money() / px) if px else 0
         if qty >= 1:
-            self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="day",
-                                  client_order_id=self.cid(sym))
+            orders.server_submit(self.api, self.key, dict(symbol=sym, qty=str(qty), side="buy", type="market",
+                                                          time_in_force="day", client_order_id=self.cid(sym)), est_price=px)
             log(self.key, f"buy {qty} {sym}: {why}")
         self.entered = True
 
     def sell(self, pos, why):
-        self.api.close_position(pos["symbol"])
+        orders.server_close(self.api, self.key, pos["symbol"])
         log(self.key, f"sell {pos['symbol']}: {why}")
 
     def today_bars(self, sym, until=None):

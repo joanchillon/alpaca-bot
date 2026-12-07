@@ -19,6 +19,7 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
 import settings as S
 from alpaca_api import Alpaca, AlpacaError
 
@@ -137,7 +138,7 @@ class Momentum:
         action = decide(state, price, upper, lower, vwap)
         log(f"check {j}: QQQ {price:.2f} band {lower:.2f}-{upper:.2f} vwap {vwap:.2f} holding {state} -> {action}")
         if action == "exit":
-            self.api.close_position(pos["symbol"])
+            orders.server_close(self.api, self.key, pos["symbol"])
         elif action in ("enter_long", "enter_short") and not __import__("switch").paused() \
                 and not any(o["symbol"] in (self.symbol, self.inverse) for o in self.api.open_orders(nested=False)):
             sym = self.symbol if action == "enter_long" else self.inverse
@@ -145,8 +146,9 @@ class Momentum:
             px = price if sym == self.symbol else (self.api.latest_prices([self.inverse]).get(self.inverse) or 0)
             qty = math.floor(notional / px) if px else 0
             if qty >= 1:
-                self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="day",
-                                      client_order_id=self.cid(sym))
+                orders.server_submit(self.api, self.key, dict(symbol=sym, qty=str(qty), side="buy", type="market",
+                                                              time_in_force="day", client_order_id=self.cid(sym)),
+                                     est_price=px)
 
     def close_at_bell(self):
         state, pos = self.holding()
@@ -154,8 +156,9 @@ class Momentum:
             log(f"closing sell for {pos['symbol']} already in")
             return
         if state:
-            self.api.submit_order(symbol=pos["symbol"], qty=str(int(float(pos["qty"]))), side="sell", type="market",
-                                  time_in_force="cls", client_order_id=self.cid(pos["symbol"]))
+            orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(int(float(pos["qty"]))),
+                                                          side="sell", type="market", time_in_force="cls",
+                                                          client_order_id=self.cid(pos["symbol"])))
             log(f"market on close sell for {pos['symbol']}")
 
     def step(self):
@@ -179,7 +182,7 @@ class Momentum:
                 log(f"close order refused ({e.status}), selling now")
                 state, pos = self.holding()
                 if state:
-                    self.api.close_position(pos["symbol"])
+                    orders.server_close(self.api, self.key, pos["symbol"])
             self.moc_sent = True
             return 30
         for j in CHECK_BARS:

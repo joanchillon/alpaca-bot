@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "backtest"))
 
 from alpaca_api import Alpaca, AlpacaError  # noqa: E402
+import orders  # noqa: E402
 import settings as S  # noqa: E402
 import universes as U  # noqa: E402
 
@@ -193,7 +194,8 @@ class DayTrader:
             order = {"symbol": s, "qty": str(qty), "side": "buy", "type": "stop", "stop_price": str(entry),
                      "time_in_force": "day", "client_order_id": self.cid(s, "in")}
             try:
-                self.api.submit_order(**order, order_class="oto", stop_loss={"stop_price": str(stop)})
+                orders.server_submit(self.api, "day", dict(order, order_class="oto", stop_loss={"stop_price": str(stop)}),
+                                     est_price=entry)
                 kind = "oto"
             except AlpacaError as e:
                 if "stop price must be greater" in str(e):    # it moved above the high in the meantime: same as the skip above
@@ -201,7 +203,7 @@ class DayTrader:
                     continue
                 log(f"oto refused for {s} ({e.status}), using a plain stop and watching it")
                 try:
-                    self.api.submit_order(**order)
+                    orders.server_submit(self.api, "day", order, est_price=entry)
                 except AlpacaError as e2:
                     log(f"skip {s}: entry refused ({e2.status}) {str(e2)[:120]}")
                     continue
@@ -217,8 +219,9 @@ class DayTrader:
         for s, p in self.plan.items():
             if p["kind"] == "watch" and not p["protected"] and s in pos:
                 qty = int(float(pos[s]["qty"]))
-                self.api.submit_order(symbol=s, qty=str(qty), side="sell", type="stop", stop_price=str(p["stop"]),
-                                      time_in_force="day", client_order_id=self.cid(s, "sl"))
+                orders.server_submit(self.api, "day", dict(symbol=s, qty=str(qty), side="sell", type="stop",
+                                                          stop_price=str(p["stop"]), time_in_force="day",
+                                                          client_order_id=self.cid(s, "sl")))
                 p["protected"] = True
                 log(f"stop loss placed for {s} at {p['stop']}")
 
@@ -241,7 +244,7 @@ class DayTrader:
         for p in self.api.positions():
             if p["symbol"] in self.plan:
                 try:
-                    self.api.close_position(p["symbol"])
+                    orders.server_close(self.api, "day", p["symbol"])
                     log(f"sold {p['symbol']} at the end of the day")
                 except AlpacaError as e:
                     log(f"could not sell {p['symbol']}: {e}")
@@ -306,7 +309,7 @@ class DayTrader:
         if not getattr(self, "checked_stranded", False) and t >= time(9, 30, 30):
             self.checked_stranded = True
             for s in self.stranded(today):
-                self.api.close_position(s)
+                orders.server_close(self.api, "day", s)
                 log(f"sold {s}: left over from an earlier day's day trade")
         if not self.placed and time(9, 35, 5) <= t < time(9, 40):
             self.placed = True                     # first: an error inside must never lead to a second round of entries

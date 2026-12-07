@@ -38,6 +38,16 @@ def reduces(order, held_qty):
     return False
 
 
+def cap_share(strategy):
+    """Share of equity one strategy may tie up: its ALLOC; the sweep may park all idle cash; overnight borrows the
+    money of the day trading strategies it is funded by (settings.OVERNIGHT_FUNDED_BY)."""
+    if strategy == "sweep":
+        return 1.0
+    if strategy == "overnight":
+        return sum(S.ALLOC.get(k, 0.0) for k in getattr(S, "OVERNIGHT_FUNDED_BY", ()))
+    return S.ALLOC.get(strategy, 0.0)
+
+
 def reasons(order, ctx, strategy, cost, held_qty):
     """Why the order would be blocked ([] = allowed). ctx: dict with equity, cash_left (money strategies may still
     spend this run), paused, live, age (seconds, None = no context)."""
@@ -51,10 +61,10 @@ def reasons(order, ctx, strategy, cost, held_qty):
     if ctx.get("paused"):
         out.append("paused: no new entries")
     if order["side"] == "sell" and not is_option(order["symbol"]):
-        out.append(f"would open a short ({order.get('qty')} to sell, {held_qty:g} held): no shorting on account 1")
+        out.append(f"would open a short ({order.get('qty')} to sell, {held_qty:g} held): no stock shorts (the inverse funds are bought)")
     if cost > ctx["cash_left"] * CASH_SLACK + 0.01:
         out.append(f"cost {cost:,.2f} over the cash left this run {ctx['cash_left']:,.2f}")
-    cap = ctx["equity"] * (1.0 if strategy == "sweep" else S.ALLOC.get(strategy, 0.0))
+    cap = ctx["equity"] * cap_share(strategy)
     if cost > cap * CASH_SLACK + 0.01:
         out.append(f"cost {cost:,.2f} over the {strategy} cap {cap:,.2f}")
     return out
