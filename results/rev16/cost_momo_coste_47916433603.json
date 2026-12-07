@@ -1,0 +1,44 @@
+{
+  "etiqueta": "MERCADO (quotes SIP)",
+  "codigo_sha": "a9e4ebb588ea66fae3235150329c4783c7898348",
+  "ejecucion": "47916433603",
+  "coste_por_lado": {
+    "QQQ": {
+      "principal_pb": 0.04139981540192224,
+      "con_abs_deriva_pb": 3.3903671412541176,
+      "principal_x2_pb": 0.08279963080384448,
+      "media_horquilla_media_recortada_pb": 0.16201540144336235,
+      "deriva_con_signo_media_pb": -0.12061558604144011,
+      "media_horquilla_mediana_pb": 0.14304210129685999,
+      "media_horquilla_p90_pb": 0.276929436956998,
+      "eventos": 184,
+      "eventos_con_quote": 184,
+      "cls_media_horquilla_15_59_pb": 0.08919221120985876
+    },
+    "PSQ": {
+      "principal_pb": 1.8602243290780998,
+      "con_abs_deriva_pb": 6.126480308363831,
+      "principal_x2_pb": 3.7204486581561995,
+      "media_horquilla_media_recortada_pb": 1.7804476547681007,
+      "deriva_con_signo_media_pb": 0.07977667430999899,
+      "media_horquilla_mediana_pb": 1.8086453246514758,
+      "media_horquilla_p90_pb": 1.9393375835805275,
+      "eventos": 198,
+      "eventos_con_quote": 198,
+      "cls_media_horquilla_15_59_pb": 1.778328205344184
+    }
+  },
+  "cobertura": {
+    "dias_sorteados": 60,
+    "dias_con_quotes": 60,
+    "eventos_momo_ultimo_ano": 460,
+    "fallos_por_hora_y_simbolo": {
+      "absurda(cruzada o 0)|QQQ|evento+60": 1,
+      "absurda(cruzada o 0)|QQQ|15:59": 1,
+      "absurda(cruzada o 0)|QQQ|15:30": 1,
+      "absurda(cruzada o 0)|QQQ|15:45": 2,
+      "absurda(cruzada o 0)|QQQ|10:30": 1,
+      "absurda(cruzada o 0)|QQQ|12:00": 1
+    }
+  }
+}
