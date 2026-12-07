@@ -12,7 +12,7 @@ Both Alpaca accounts are **paper**. This repo is fully independent of the Kalshi
 | Day trading service | Oracle VM, systemd `alpaca-day` (`server/setup.sh`) | `server/main.py` | paper 1 | day (stocks in play), QQQ momentum, overnight, IBS |
 | Account 2 loop | GitHub Actions `day2.yml` | `scripts/day2_loop.sh` → `server/main.py` with `BOT_PROFILE=day2` | paper 2 | day, momentum, SPY momentum, trend day |
 | Pause | `pause.yml` | writes `data/PAUSE_STATE` (`running`/`paused`); bot reads it after `git pull`, server via `git fetch`; anything but `running` = paused | both | stops new entries, never exits; fails closed (A 2.2) |
-| Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none | results to `results/` |
+| Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none (data only key of a separate empty paper account, A 3.1) | results to `results/` |
 | Tests | `tests.yml` | `pytest tests` | none | |
 
 ```
@@ -36,7 +36,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 | Signals (pure functions) | `strategies.py` (`daily_entry`, `swing_exit`, ...), `server/momentum.decide`, `server/overnight.range_position` |
 | Strategy logic, sizing, orders | `strategies.py` functions; one class per server strategy |
 | Portfolio and budgets | `bot.Ctx` (GitHub); `budget()` per server class |
-| Risk | `Ctx.available`, checks inside each strategy, broker setting 1x margin and no shorting (account 1 only) |
+| Risk | `Ctx.available`, checks inside each strategy, broker setting 1x margin and no shorting (account 1 only); GitHub bot orders pass `orders.py` → `risk.py` (log mode, A 2.1a) |
 | Persistence | `data/` in git (GitHub bot); none on the server (rebuilt from the broker) |
 | Monitoring | `health.py`, `sheet_data.py`, `scripts/loop.sh` issues, server heartbeat in an Alpaca watchlist name |
 | Configuration | `settings.py` (all rules and money shares) |
@@ -52,6 +52,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 ## Invariants to preserve
 
 * No retry of order POSTs on network errors.
+* GitHub bot orders go only through `orders.submit` / `orders.close` (test: no `submit_order` or `close_position` call outside `orders.py` and `alpaca_api.py`, except the server files until A 2.1b). `risk.reasons` is pure and uses today's limits; orders that only reduce are exempt. `ENFORCE = False`: would-be blocks are logged to `data/risk_log.csv`, the order still goes out.
 * A fill is recorded once: `fills.csv` keeps Alpaca's `fill_id` and `record_fills` skips ids already there; `state.json` is saved right after.
 * Whole file rewrites (`state.json`, CSV header changes) go through `write_atomic` (temp file, then rename).
 * `fills.csv` is raw: rows are only appended, never edited. Every reader goes through `fills_io.load_fills`, which takes the strategy from `orders.csv` when the bot logged the order under another strategy (the label as written stays in `strategy_recorded`).
@@ -67,7 +68,7 @@ Two programs trade paper account 1. They stay apart through client order id pref
 
 ## Known weaknesses
 
-See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; research workflows hold the account 1 keys; any push to `main` is deployed to the server.
+See the audit of 2026-12-06 (project files) for the ranked list and roadmap. The main ones: no central order and risk gate; no lease between the two account 1 programs; timed out orders not reconciled; any push to `main` is deployed to the server.
 
 ## Data and timestamps
 
