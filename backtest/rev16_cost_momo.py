@@ -177,6 +177,8 @@ def main():
              "## MERCADO (informativo): media horquilla por símbolo y hora, 60 días al azar (pb)", "",
              tab.to_markdown(index=False, floatfmt=".2f"), "",
              "## Momo con las reglas vivas y el coste medido (BACKTEST / OOS semi-vistos; informativo para el 16 dic)", "",
+             "Aviso: el coste se midió en el último año y se aplica también a 2019-2022 y 2023+, cuando las horquillas eran otras. "
+             "La truncación a 0 se aplica a la media de cada pata, no evento a evento.", "",
              "| versión | periodo | CAGR | Sharpe | t | caída máx. | operaciones |", "|---|---|---|---|---|---|---|", *lines_m, "",
              "## PAPER descompuesto (solo contraste): punto medio en el momento de los 6 fills", "",
              pd.DataFrame(paper).to_markdown(index=False)]
