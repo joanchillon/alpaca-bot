@@ -1,0 +1,755 @@
+{
+  "tipo": "OOS (\u00fanico disparo)",
+  "codigo_sha": "2e704014e6a28e8c0cd694c702dbf5f662642ee8",
+  "ejecucion": "47893468735",
+  "script": "backtest/rev16_insiders_oos.py",
+  "registro": "research/registro/alpaca-2026-12-07-compras-insiders-v4-oos.md (sha256 6f209727...)",
+  "claves": "lab.yml solo ALPACA_DATA_* (confirmado por el Alpaca operator; lab.yml @6718182d)",
+  "pares": 9964,
+  "reutilizados_descartados": 203,
+  "simbolos_quitados_por_forma": [
+    "ACIC.",
+    "ACRG.A.U",
+    "ALPPRQ",
+    "AMCJXAMCLX",
+    "AXIA3",
+    "CC0I",
+    "CSAN3",
+    "CTAPRA",
+    "DIVALL",
+    "ECIAPK",
+    "FTCRED",
+    "GRAYBAR",
+    "ICR.PR.A",
+    "IDAHOPWR",
+    "ISOS.U.",
+    "M6697",
+    "MOBIVITY",
+    "N.A.",
+    "NASDAQ",
+    "NASDAQILPT",
+    "NASDAQSEVN",
+    "NASDAQTRMT",
+    "NICHXUNIQX",
+    "NONE.",
+    "NSH.",
+    "PEV1215",
+    "PPTINC",
+    "PRTFTM",
+    "RANGER",
+    "SBSP3",
+    "TOMZ.OTCQX",
+    "TSERIES",
+    "VR196458",
+    "WEB2537",
+    "WESTGATE",
+    "ZRPTDX",
+    "ZRPTIX",
+    "ZVAMIX"
+  ],
+  "simbolos_rechazados_por_alpaca": [],
+  "senales_perdidas_por_simbolo_principal": {
+    "perdidas": 13,
+    "total": 16751
+  },
+  "resultados": {
+    "20|1|True": {
+      "eventos": 5694,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 17192,
+        "sin_simbolo_o_precios": 1765,
+        "ok": 5694,
+        "evento_vivo_mismo_emisor": 5095,
+        "simbolo_quitado_por_filtro_o_rechazo": 23
+      },
+      "niveles_referencia": {
+        "sic_tercil": 5558,
+        "tercil": 136
+      },
+      "celda_mediana": 105.0,
+      "base_20bp": {
+        "media_ar": -0.003983766479642409,
+        "t_mes_entrada": -1.2936706803549325
+      },
+      "30bp": {
+        "media_ar": -0.005983766479642411,
+        "t_mes_entrada": -1.9431418212793656
+      },
+      "10bp": {
+        "media_ar": -0.0019837664796424075,
+        "t_mes_entrada": -0.6441995394304997
+      },
+      "por_anio": {
+        "2020": {
+          "n": 1051,
+          "media_ar": -0.016226625516656573
+        },
+        "2021": {
+          "n": 858,
+          "media_ar": -3.558897550367811e-05
+        },
+        "2022": {
+          "n": 949,
+          "media_ar": -0.004502004709697819
+        },
+        "2023": {
+          "n": 815,
+          "media_ar": 0.004201267698331892
+        },
+        "2024": {
+          "n": 627,
+          "media_ar": -0.0011144121713661387
+        },
+        "2025": {
+          "n": 857,
+          "media_ar": -0.004525163670432471
+        },
+        "2026": {
+          "n": 537,
+          "media_ar": -0.00032342008142593695
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 2148,
+          "media_ar": -0.005358991919629147
+        },
+        "1": {
+          "n": 1830,
+          "media_ar": -0.003516302452098912
+        },
+        "2": {
+          "n": 1716,
+          "media_ar": -0.0027608497694519
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.004563323908514907,
+        "t_mes_entrada": -1.478940052478118
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.006500951795075793,
+        "t_mes_entrada": -1.52726333691576
+      }
+    },
+    "20|1|False": {
+      "eventos": 5766,
+      "motivos": {
+        "sin_simbolo_o_precios": 1807,
+        "fuera_de_universo_o_sin_datos": 17560,
+        "ok": 5766,
+        "evento_vivo_mismo_emisor": 5387,
+        "simbolo_quitado_por_filtro_o_rechazo": 24
+      },
+      "niveles_referencia": {
+        "sic_tercil": 5629,
+        "tercil": 137
+      },
+      "celda_mediana": 105.0,
+      "base_20bp": {
+        "media_ar": -0.0038045960808721175,
+        "t_mes_entrada": -1.2620187226013122
+      },
+      "30bp": {
+        "media_ar": -0.0058045960808721184,
+        "t_mes_entrada": -1.9254367022108712
+      },
+      "10bp": {
+        "media_ar": -0.0018045960808721155,
+        "t_mes_entrada": -0.5986007429917531
+      },
+      "por_anio": {
+        "2020": {
+          "n": 1059,
+          "media_ar": -0.015135219196169298
+        },
+        "2021": {
+          "n": 867,
+          "media_ar": -1.797868516698108e-05
+        },
+        "2022": {
+          "n": 958,
+          "media_ar": -0.004549297126268657
+        },
+        "2023": {
+          "n": 831,
+          "media_ar": 0.003802285928625602
+        },
+        "2024": {
+          "n": 636,
+          "media_ar": -3.3704286181138414e-06
+        },
+        "2025": {
+          "n": 869,
+          "media_ar": -0.004966556350002454
+        },
+        "2026": {
+          "n": 546,
+          "media_ar": -0.0006903081547524159
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 2182,
+          "media_ar": -0.005204825428283061
+        },
+        "1": {
+          "n": 1850,
+          "media_ar": -0.003368815585793457
+        },
+        "2": {
+          "n": 1734,
+          "media_ar": -0.002507533497160955
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.004428945716668162,
+        "t_mes_entrada": -1.4664281735053468
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.006330204469050764,
+        "t_mes_entrada": -1.5085949247602886
+      }
+    },
+    "20|2|True": {
+      "eventos": 2865,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 10023,
+        "sin_simbolo_o_precios": 905,
+        "ok": 2865,
+        "evento_vivo_mismo_emisor": 2945,
+        "simbolo_quitado_por_filtro_o_rechazo": 13
+      },
+      "niveles_referencia": {
+        "sic_tercil": 2788,
+        "tercil": 77
+      },
+      "celda_mediana": 110.0,
+      "base_20bp": {
+        "media_ar": -0.007253313733833132,
+        "t_mes_entrada": -2.164045455633407
+      },
+      "30bp": {
+        "media_ar": -0.009253313733833132,
+        "t_mes_entrada": -2.7607507782059577
+      },
+      "10bp": {
+        "media_ar": -0.005253313733833131,
+        "t_mes_entrada": -1.5673401330608556
+      },
+      "por_anio": {
+        "2020": {
+          "n": 608,
+          "media_ar": -0.021702118785229308
+        },
+        "2021": {
+          "n": 407,
+          "media_ar": -0.0032167912282225638
+        },
+        "2022": {
+          "n": 464,
+          "media_ar": -0.011520357479546063
+        },
+        "2023": {
+          "n": 426,
+          "media_ar": 0.0035256159418276716
+        },
+        "2024": {
+          "n": 303,
+          "media_ar": -0.005615821832697611
+        },
+        "2025": {
+          "n": 415,
+          "media_ar": -0.0006883581679585112
+        },
+        "2026": {
+          "n": 242,
+          "media_ar": -0.0018422539744833819
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1249,
+          "media_ar": -0.00766680300860151
+        },
+        "1": {
+          "n": 893,
+          "media_ar": -0.0038122938736930524
+        },
+        "2": {
+          "n": 723,
+          "media_ar": -0.010789112670097844
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.00798629802702685,
+        "t_mes_entrada": -2.41680879555431
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.009883422354508418,
+        "t_mes_entrada": -2.063563149835753
+      }
+    },
+    "20|2|False": {
+      "eventos": 2929,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 10355,
+        "sin_simbolo_o_precios": 950,
+        "ok": 2929,
+        "evento_vivo_mismo_emisor": 3055,
+        "simbolo_quitado_por_filtro_o_rechazo": 13
+      },
+      "niveles_referencia": {
+        "sic_tercil": 2849,
+        "tercil": 80
+      },
+      "celda_mediana": 110.0,
+      "base_20bp": {
+        "media_ar": -0.006942647860456907,
+        "t_mes_entrada": -2.184833248329497
+      },
+      "30bp": {
+        "media_ar": -0.008942647860456907,
+        "t_mes_entrada": -2.8142280533789097
+      },
+      "10bp": {
+        "media_ar": -0.004942647860456906,
+        "t_mes_entrada": -1.5554384432800847
+      },
+      "por_anio": {
+        "2020": {
+          "n": 617,
+          "media_ar": -0.019841962608754617
+        },
+        "2021": {
+          "n": 415,
+          "media_ar": -0.0030117888814049664
+        },
+        "2022": {
+          "n": 471,
+          "media_ar": -0.011476974136088934
+        },
+        "2023": {
+          "n": 438,
+          "media_ar": 0.003189994232506343
+        },
+        "2024": {
+          "n": 315,
+          "media_ar": -0.0057502588503125585
+        },
+        "2025": {
+          "n": 423,
+          "media_ar": -0.001264674565913495
+        },
+        "2026": {
+          "n": 250,
+          "media_ar": -0.0019516241776145798
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1283,
+          "media_ar": -0.0075321740241814285
+        },
+        "1": {
+          "n": 914,
+          "media_ar": -0.003380021468720059
+        },
+        "2": {
+          "n": 732,
+          "media_ar": -0.010357782360441768
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.0077620401445128995,
+        "t_mes_entrada": -2.4734429852996
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.009706903141709904,
+        "t_mes_entrada": -2.0905977413017
+      }
+    },
+    "60|1|True": {
+      "eventos": 4943,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 17074,
+        "sin_simbolo_o_precios": 1765,
+        "ok": 4943,
+        "evento_vivo_mismo_emisor": 5964,
+        "simbolo_quitado_por_filtro_o_rechazo": 23
+      },
+      "niveles_referencia": {
+        "sic_tercil": 4826,
+        "tercil": 117
+      },
+      "celda_mediana": 102.0,
+      "base_20bp": {
+        "media_ar": 0.0005930971582078905,
+        "t_mes_entrada": 0.1628129920937515
+      },
+      "30bp": {
+        "media_ar": -0.0014069028417921122,
+        "t_mes_entrada": -0.3862133852563252
+      },
+      "10bp": {
+        "media_ar": 0.002593097158207893,
+        "t_mes_entrada": 0.7118393694438281
+      },
+      "por_anio": {
+        "2020": {
+          "n": 914,
+          "media_ar": -0.005192010706417974
+        },
+        "2021": {
+          "n": 761,
+          "media_ar": -0.0028434014264197443
+        },
+        "2022": {
+          "n": 801,
+          "media_ar": 0.005442025614361283
+        },
+        "2023": {
+          "n": 683,
+          "media_ar": 0.011806694633366324
+        },
+        "2024": {
+          "n": 558,
+          "media_ar": 0.005179177463418477
+        },
+        "2025": {
+          "n": 753,
+          "media_ar": -0.00912981276704397
+        },
+        "2026": {
+          "n": 473,
+          "media_ar": 0.0029656206374145226
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1871,
+          "media_ar": 0.0025384645387718117
+        },
+        "1": {
+          "n": 1570,
+          "media_ar": 0.001570169553793904
+        },
+        "2": {
+          "n": 1502,
+          "media_ar": -0.0028515007313428004
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -1.3821716969127692e-05,
+        "t_mes_entrada": -0.00379943656180277
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.009235427360312262,
+        "t_mes_entrada": -1.9532169495476783
+      }
+    },
+    "60|1|False": {
+      "eventos": 4990,
+      "motivos": {
+        "sin_simbolo_o_precios": 1807,
+        "fuera_de_universo_o_sin_datos": 17439,
+        "ok": 4990,
+        "evento_vivo_mismo_emisor": 6284,
+        "simbolo_quitado_por_filtro_o_rechazo": 24
+      },
+      "niveles_referencia": {
+        "sic_tercil": 4872,
+        "tercil": 118
+      },
+      "celda_mediana": 103.0,
+      "base_20bp": {
+        "media_ar": 0.0002894713132170944,
+        "t_mes_entrada": 0.08041002629236765
+      },
+      "30bp": {
+        "media_ar": -0.0017105286867829077,
+        "t_mes_entrada": -0.4751547058305887
+      },
+      "10bp": {
+        "media_ar": 0.0022894713132170967,
+        "t_mes_entrada": 0.6359747584153241
+      },
+      "por_anio": {
+        "2020": {
+          "n": 921,
+          "media_ar": -0.004824837662642633
+        },
+        "2021": {
+          "n": 769,
+          "media_ar": -0.004056247785619326
+        },
+        "2022": {
+          "n": 808,
+          "media_ar": 0.005826676694393595
+        },
+        "2023": {
+          "n": 689,
+          "media_ar": 0.01104986414807435
+        },
+        "2024": {
+          "n": 563,
+          "media_ar": 0.006652343850419041
+        },
+        "2025": {
+          "n": 759,
+          "media_ar": -0.009696762548894558
+        },
+        "2026": {
+          "n": 481,
+          "media_ar": 0.0006250600979630517
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1897,
+          "media_ar": 0.0021585523528613224
+        },
+        "1": {
+          "n": 1583,
+          "media_ar": 0.0010546000425177824
+        },
+        "2": {
+          "n": 1510,
+          "media_ar": -0.00286075750180813
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.000371851332073487,
+        "t_mes_entrada": -0.1033223317804115
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.009572921936481113,
+        "t_mes_entrada": -2.0329603147065645
+      }
+    },
+    "60|2|True": {
+      "eventos": 2608,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 9962,
+        "sin_simbolo_o_precios": 905,
+        "ok": 2608,
+        "evento_vivo_mismo_emisor": 3263,
+        "simbolo_quitado_por_filtro_o_rechazo": 13
+      },
+      "niveles_referencia": {
+        "sic_tercil": 2536,
+        "tercil": 72
+      },
+      "celda_mediana": 109.0,
+      "base_20bp": {
+        "media_ar": -0.0033666464869130342,
+        "t_mes_entrada": -0.6873241562697694
+      },
+      "30bp": {
+        "media_ar": -0.005366646486913036,
+        "t_mes_entrada": -1.0956379836594667
+      },
+      "10bp": {
+        "media_ar": -0.0013666464869130323,
+        "t_mes_entrada": -0.2790103288800719
+      },
+      "por_anio": {
+        "2020": {
+          "n": 558,
+          "media_ar": -0.000852598701959219
+        },
+        "2021": {
+          "n": 376,
+          "media_ar": -0.02010087692050853
+        },
+        "2022": {
+          "n": 413,
+          "media_ar": 0.010352156841175686
+        },
+        "2023": {
+          "n": 375,
+          "media_ar": 0.002083376131486144
+        },
+        "2024": {
+          "n": 276,
+          "media_ar": 0.004738210615432021
+        },
+        "2025": {
+          "n": 385,
+          "media_ar": -0.005654559626038396
+        },
+        "2026": {
+          "n": 225,
+          "media_ar": -0.021928807727164695
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1128,
+          "media_ar": 0.005226737262732519
+        },
+        "1": {
+          "n": 815,
+          "media_ar": 0.0022371160401059194
+        },
+        "2": {
+          "n": 665,
+          "media_ar": -0.024810862019425263
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.004056830535992788,
+        "t_mes_entrada": -0.8315585116476066
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.011959250510236302,
+        "t_mes_entrada": -1.924652568725707
+      },
+      "calendario": {
+        "meses": 83,
+        "media_mensual_ar": -5.4743843832945055e-05,
+        "t_nw3": -0.03261938383470648
+      },
+      "criterio": {
+        "t_menor": -0.6873241562697694,
+        "t>=2,24": false,
+        "media_30bp>0": false,
+        "anios_positivos": 3,
+        ">=4_de_7": false,
+        ">=300_eventos": true,
+        "APRUEBA": false
+      }
+    },
+    "60|2|False": {
+      "eventos": 2656,
+      "motivos": {
+        "fuera_de_universo_o_sin_datos": 10291,
+        "sin_simbolo_o_precios": 950,
+        "ok": 2656,
+        "evento_vivo_mismo_emisor": 3392,
+        "simbolo_quitado_por_filtro_o_rechazo": 13
+      },
+      "niveles_referencia": {
+        "sic_tercil": 2581,
+        "tercil": 75
+      },
+      "celda_mediana": 109.0,
+      "base_20bp": {
+        "media_ar": -0.0034791414143059353,
+        "t_mes_entrada": -0.7084776756235069
+      },
+      "30bp": {
+        "media_ar": -0.005479141414305937,
+        "t_mes_entrada": -1.115749235618342
+      },
+      "10bp": {
+        "media_ar": -0.0014791414143059333,
+        "t_mes_entrada": -0.30120611562867183
+      },
+      "por_anio": {
+        "2020": {
+          "n": 565,
+          "media_ar": 0.0012822565291060388
+        },
+        "2021": {
+          "n": 383,
+          "media_ar": -0.021927452073980846
+        },
+        "2022": {
+          "n": 419,
+          "media_ar": 0.010881824899930507
+        },
+        "2023": {
+          "n": 380,
+          "media_ar": 0.0023012092063313706
+        },
+        "2024": {
+          "n": 286,
+          "media_ar": 0.0032924299629639563
+        },
+        "2025": {
+          "n": 391,
+          "media_ar": -0.005441872793921485
+        },
+        "2026": {
+          "n": 232,
+          "media_ar": -0.025063220816672428
+        }
+      },
+      "por_tercil": {
+        "0": {
+          "n": 1155,
+          "media_ar": 0.004257306119990511
+        },
+        "1": {
+          "n": 829,
+          "media_ar": 0.0028632582090491678
+        },
+        "2": {
+          "n": 672,
+          "media_ar": -0.0246003411016181
+        }
+      },
+      "deslistadas_-30%": {
+        "media_ar": -0.004269804064908345,
+        "t_mes_entrada": -0.8699533945866333
+      },
+      "frente_a_IWM": {
+        "media_ar": -0.012396108898098099,
+        "t_mes_entrada": -1.995290777160236
+      }
+    }
+  },
+  "cartera_10": {
+    "base_20bp": {
+      "operaciones": 276,
+      "CAGR": 0.009622012359659982,
+      "vol": 0.3416656685025186,
+      "max_DD": -0.6276055068388942,
+      "alfa_SPY": -0.10369384105550451,
+      "t_SPY": -1.0821923932832618,
+      "beta_SPY": 1.1475357823857115,
+      "SPY_escalado_CAGR": 0.20321279740103182,
+      "alfa_IWM": -0.05470580563420721,
+      "t_IWM": -0.6735274210192613,
+      "beta_IWM": 1.0516718827487186,
+      "IWM_escalado_CAGR": 0.09304696993081762
+    },
+    "30bp": {
+      "operaciones": 276,
+      "CAGR": 0.0015788007905168655,
+      "vol": 0.34163575134090146,
+      "max_DD": -0.6337704714558325,
+      "alfa_SPY": -0.11166922095103744,
+      "t_SPY": -1.165547510354084,
+      "beta_SPY": 1.147273509842543,
+      "SPY_escalado_CAGR": 0.20320244521307518,
+      "alfa_IWM": -0.06269314828845102,
+      "t_IWM": -0.771742894980805,
+      "beta_IWM": 1.0514400039069465,
+      "IWM_escalado_CAGR": 0.09304675459113465
+    }
+  },
+  "descartes_cartera": {
+    "siguen_cotizando": {
+      "sin_simbolo": 0,
+      "sin_precios_en_Alpaca": 1201,
+      "sin_historia_o_hueco": 1144,
+      "sin_acciones_XBRL": 3631,
+      "precio<5": 3627,
+      "capitalizacion_fuera_rango": 6120,
+      "volumen<1M": 829,
+      "ok": 9687
+    },
+    "dejaron_de_cotizar": {
+      "sin_simbolo": 0,
+      "sin_precios_en_Alpaca": 232,
+      "sin_historia_o_hueco": 331,
+      "sin_acciones_XBRL": 687,
+      "precio<5": 670,
+      "capitalizacion_fuera_rango": 712,
+      "volumen<1M": 175,
+      "ok": 1294
+    }
+  }
+}
