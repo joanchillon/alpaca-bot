@@ -15,6 +15,7 @@ from collections import Counter
 
 sys.path.insert(0, __file__.rsplit("scripts", 1)[0])
 
+import fills_io  # noqa: E402
 from alpaca_api import Alpaca  # noqa: E402
 
 
@@ -41,8 +42,7 @@ def duplicates(rows, activities):
 
 
 def main(fills_path, out_path):
-    with open(fills_path) as f:
-        rows = list(csv.DictReader(f))
+    rows = fills_io.load_fills_file(fills_path)
     activities = Alpaca().fills()                                  # GET /v2/account/activities/FILL, all pages
     dups = duplicates(rows, activities)
     with open(out_path, "w", newline="") as f:

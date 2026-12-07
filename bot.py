@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import settings as S
+import fills_io
 import health
 import sheet_data
 import strategies
@@ -46,37 +47,14 @@ def norm(symbol):
 
 
 def order_book():
-    """Order id -> strategy, from data/orders.csv (the bot's own log of every order it placed, closes included).
-    Closing orders carry no strategy prefix in their order id, so this log is the only reliable owner for them."""
-    path = os.path.join(DATA, "orders.csv")
-    if not os.path.exists(path):
-        return {}
-    known = set(S.ALLOC) | {"sweep"}
-    with open(path) as f:
-        return {r["order_id"]: r["strategy"] for r in csv.DictReader(f)
-                if r.get("order_id") and r.get("strategy") in known}
+    return fills_io.order_book(DATA)
 
 
 def relabel_fills():
-    """Fixes the strategy on fills whose order the bot logged under another strategy (for example the 11 swing
-    closes of 2026-12-04 that were credited to daily). Changes only the strategy column; returns rows changed."""
-    path = os.path.join(DATA, "fills.csv")
-    book = order_book()
-    if not book or not os.path.exists(path):
-        return 0
-    with open(path) as f:
-        rows = list(csv.reader(f))
-    if not rows or "strategy" not in rows[0] or "order_id" not in rows[0]:
-        return 0
-    si, oi = rows[0].index("strategy"), rows[0].index("order_id")
-    changed = 0
-    for r in rows[1:]:
-        if len(r) > max(si, oi) and r[oi] in book and r[si] != book[r[oi]]:
-            r[si] = book[r[oi]]
-            changed += 1
-    if changed:
-        write_atomic(path, csv_text(rows))
-    return changed
+    """How many fills read with another strategy than the one written (from the order log, for example the 11 swing
+    closes of 2026-12-04 written as daily). Read only: fills.csv is raw and never rewritten (A 1.x); every reader
+    gets the corrected label through fills_io.load_fills."""
+    return sum(r["strategy"] != r["strategy_recorded"] for r in fills_io.load_fills(DATA))
 
 
 def read_pause_state(data):
@@ -380,11 +358,7 @@ FILL_HEADER = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value"
 
 def recorded_fill_ids():
     """Alpaca fill ids already in fills.csv. Rows written before 2026-12 A 1.1 have no id and are not matched."""
-    path = os.path.join(DATA, "fills.csv")
-    if not os.path.exists(path):
-        return set()
-    with open(path) as f:
-        return {r["fill_id"] for r in csv.DictReader(f) if r.get("fill_id")}
+    return {r["fill_id"] for r in fills_io.load_fills(DATA) if r.get("fill_id")}
 EQUITY_HEADER = ["time_utc", "equity", "cash"] + list(S.ALLOC)
 
 
@@ -463,7 +437,7 @@ def main(now=None):
     try:
         n = relabel_fills()
         if n:
-            print(f"relabelled {n} fills from the order log")
+            print(f"{n} fills read with the strategy from the order log (fills.csv itself is never rewritten)")
     except Exception as e:
         errors.append(f"relabel fills: {e}")
     ctx = Ctx(api, now, state, paused)
