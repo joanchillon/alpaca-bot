@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import engine as E  # noqa: E402
 import data as DM  # noqa: E402
 from alpaca_api import DATA, iso  # noqa: E402
+from boot_risk import boot_sharpe_dd  # noqa: E402
 from rev16_momo import BASE, IS_END, OOS_START, daily_from_trades, psq_short_returns, sha, stats  # noqa: E402
 
 SYMS = ["QQQ", "PSQ", "SPY"]
@@ -166,6 +167,8 @@ def main():
                               ("último año 2025-12..2026-11", Y0, Y1)):
                 tt = t[(pd.to_datetime(t["date"]) >= (a or "1900")) & (pd.to_datetime(t["date"]) <= (b or "2100"))] if len(t) else t
                 s_ = stats(r.loc[a:b], tt)
+                if s_:
+                    s_["bootstrap_1dia"] = boot_sharpe_dd(r.loc[a:b].dropna().values, 1)
                 out.setdefault(name, {})[lab] = s_
                 if s_:
                     lines_m.append(f"| {name} | {lab} | {s_['CAGR'] * 100:.1f}% | {s_['Sharpe']:.2f} | {s_['t']:.2f} | "

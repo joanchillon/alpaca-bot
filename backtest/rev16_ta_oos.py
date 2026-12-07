@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import data as DM  # noqa: E402
 from rev16_momo import sha  # noqa: E402
 from rev16_var_faseA import nw_t  # noqa: E402
+from boot_risk import boot_sharpe_dd  # noqa: E402
 
 FONDOS = ["SPY", "QQQ", "IWM", "DIA", "EFA", "EWJ", "EWG", "EWU", "XLK", "XLF", "XLE", "XLV", "TLT", "GLD"]
 START, END = "2016-01-04", "2026-11-30"
@@ -166,6 +167,7 @@ def main():
         "adicion_spy_ibs": add["alfa_anual"] > 0 and add["t_nw"] >= T_MIN,
     }
     aprueba = all(gates.values()) and a["alfa_anual"] > 0
+    boot = {k: boot_sharpe_dd(port[k].values, 20) for k in ("R2", "IBS")}
     run = os.environ.get("GITHUB_RUN_ID") or datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     outdir = os.path.join(os.path.dirname(HERE), "results", "rev16")
     os.makedirs(outdir, exist_ok=True)
@@ -182,12 +184,13 @@ def main():
               f"Días-fondo con R2 dentro: {solo_r2}; con R2 e IBS dentro a la vez: {ambos}",
               f"Sensibilidad efectivo 0% (no decide): alfa {sens0['alfa_anual'] * 100:.2f}%/año, t {sens0['t_nw']:.2f}",
               "Puerta que decide (Validador): adición sobre SPY + IBS; si R2 pasa frente a SPY pero no sobre IBS: 'lo mismo que IBS, no aporta'.",
+              f"Bootstrap por bloques de 20 días (IC 90%, protocolo v1.4): {json.dumps(boot)}",
               f"Puertas: {json.dumps(gates)}", f"APRUEBA: {aprueba}"]
     open(md, "w", encoding="utf-8").write("\n".join(lines))
     json.dump({"tipo": "A-TA fase B (OOS)", "codigo_sha": sha(), "ejecucion": run, "registro": REGISTRO,
                "periodo": [START, END], "cobertura": cobertura, "resultados": res, "tramos_t": thirds,
                "operaciones": len(tp), "concentracion": conc, "corr_R2_IBS": float(port["R2"].corr(port["IBS"])),
-               "dias_fondo_R2": solo_r2, "dias_fondo_R2_e_IBS": ambos, "sensibilidad_efectivo_0": sens0, "adicion": add, "puertas": gates, "aprueba": aprueba},
+               "dias_fondo_R2": solo_r2, "dias_fondo_R2_e_IBS": ambos, "sensibilidad_efectivo_0": sens0, "adicion": add, "puertas": gates, "aprueba": aprueba, "bootstrap": boot},
               open(js, "w"), indent=2, default=str)
     sys.stdout.reconfigure(encoding="utf-8")
     print("\n".join(lines))
