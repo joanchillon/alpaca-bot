@@ -187,7 +187,10 @@ class Alpaca:
     def latest_prices(self, symbols):
         page = self._req("GET", f"{DATA}/v2/stocks/trades/latest",
                          params={"symbols": ",".join(symbols), "feed": self.feed})
-        return {s: t["p"] for s, t in (page.get("trades") or {}).items()}
+        trades = page.get("trades") or {}
+        # remembered for the decision log (A 2.1s): how old the price a program sized with was
+        self.last_trades = {**getattr(self, "last_trades", {}), **{s: (t["p"], t.get("t")) for s, t in trades.items()}}
+        return {s: t["p"] for s, t in trades.items()}
 
     def quote_before(self, symbol, crypto, t, window_s=5, feed="sip"):
         """The last quote at or before t, within window_s seconds (A 2.1s). Never a later one: that would be

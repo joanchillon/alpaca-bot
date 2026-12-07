@@ -27,7 +27,9 @@ run. Newest first, within a time budget; with a previous report (account 1, data
 Paced: at most one request a second. Account 1's keys are also the server's (alpaca-day sends orders with them) and
 Alpaca's 200 requests/minute limit is per key, so a burst here must never earn a server order a 429.
 
-    python scripts/slippage.py <out_dir> [--since YYYY-MM-DD] [--no-ids] [--budget SECONDS]
+    python scripts/slippage.py <out_dir> [--since YYYY-MM-DD] [--no-ids] [--budget SECONDS] [--decisions CSV]
+
+--decisions: the decision log to read (default <out_dir>/decisions.csv; account 2: logs/decisions_server.csv).
 
 Writes <out_dir>/slippage.csv (one row per order) and <out_dir>/slippage_summary.csv (per strategy and reference),
 both derived and rewritten whole (atomically). --no-ids leaves out order ids: account 2's artifact is public.
@@ -226,14 +228,15 @@ def read_previous(path):
         return [r for r in csv.DictReader(f) if r.get("order_id")]
 
 
-def main(out_dir, since, ids=True, budget=90.0, api=None, now=None, clock=time.monotonic, sleep=time.sleep):
+def main(out_dir, since, ids=True, budget=90.0, api=None, now=None, clock=time.monotonic, sleep=time.sleep,
+         decisions_path=None):
     api = Paced(api or Alpaca(), clock, sleep)
     now = now or datetime.now(timezone.utc)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "slippage.csv")
     previous = read_previous(path) if ids else []
     done = {r["order_id"] for r in previous}
-    decisions = read_decisions(os.path.join(out_dir, "decisions.csv"))
+    decisions = read_decisions(decisions_path or os.path.join(out_dir, "decisions.csv"))
     orders = [o for o in all_orders(api, datetime.fromisoformat(since).replace(tzinfo=timezone.utc))
               if float(o.get("filled_qty") or 0) > 0 and o.get("filled_avg_price") and o.get("filled_at")
               and o.get("submitted_at") and o["id"] not in done
@@ -264,5 +267,6 @@ if __name__ == "__main__":
     a.add_argument("--since", default="2026-12-01")
     a.add_argument("--no-ids", action="store_true")
     a.add_argument("--budget", type=float, default=90.0)
+    a.add_argument("--decisions", default=None)
     args = a.parse_args()
-    main(args.out_dir, args.since, ids=not args.no_ids, budget=args.budget)
+    main(args.out_dir, args.since, ids=not args.no_ids, budget=args.budget, decisions_path=args.decisions)
