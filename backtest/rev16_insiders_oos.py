@@ -17,6 +17,7 @@ Escribe results/rev16/insiders_oos_<run>.md y .json.
 """
 import json
 import math
+import re
 import os
 import sys
 from collections import Counter, defaultdict
@@ -77,7 +78,22 @@ def main():
     D = Data()
     D.end = datetime(2026, 11, 30, tzinfo=timezone.utc)
     syms = sorted(set(uni.sym) | (set(sig.ticker) - {""}) | {"SPY", "IWM", "BIL"})
-    raw = D.daily(syms, start=PX_START)
+    # Run 47857385336 cayó con HTTP 400 "invalid symbol: AXIA3" (ticker extranjero en la SEC) antes de
+    # calcular nada. Solo símbolos con forma de ticker de EE. UU.; si Alpaca rechaza alguno más, se quita y se reintenta.
+    syms = [s for s in syms if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z]{1,2})?", s)]
+    from alpaca_api import AlpacaError
+    malos = []
+    while True:
+        try:
+            raw = D.daily(syms, start=PX_START)
+            break
+        except AlpacaError as e:
+            m = re.search(r"invalid symbol: ([A-Z0-9.\-/]+)", str(e))
+            if not m or m.group(1) not in syms or len(malos) >= 200:
+                raise
+            malos.append(m.group(1))
+            syms.remove(m.group(1))
+    print(f"simbolos pedidos {len(syms)}, rechazados por Alpaca {len(malos)}: {malos[:20]}", flush=True)
     raw = {s: df[(df.index <= pd.Timestamp(END)) & ~df.index.duplicated()] for s, df in raw.items() if len(df)}
     grid = raw["SPY"].index[raw["SPY"].index >= pd.Timestamp("2019-06-01")]
 
