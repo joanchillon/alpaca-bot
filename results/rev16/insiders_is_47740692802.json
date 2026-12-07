@@ -1,0 +1,317 @@
+{
+  "tipo": "BACKTEST (dentro de muestra)",
+  "codigo_sha": "f408a186b150f23bb3b8d1bf68a5f928a1301b85",
+  "ejecucion": "47740692802",
+  "script": "backtest/rev16_insiders_is.py",
+  "senales": "backtest/ref/insider_signals_is.csv",
+  "corte": "2019-12-31",
+  "variantes": [
+    [
+      20,
+      1,
+      true
+    ],
+    [
+      20,
+      1,
+      false
+    ],
+    [
+      20,
+      2,
+      true
+    ],
+    [
+      20,
+      2,
+      false
+    ],
+    [
+      60,
+      1,
+      true
+    ],
+    [
+      60,
+      1,
+      false
+    ],
+    [
+      60,
+      2,
+      true
+    ],
+    [
+      60,
+      2,
+      false
+    ]
+  ],
+  "principal": [
+    60,
+    2,
+    true
+  ],
+  "costes": {
+    "base": [
+      0.0011,
+      0.0006
+    ],
+    "estres": [
+      0.0022,
+      0.0012
+    ],
+    "validador_30bp": [
+      0.0031,
+      0.0006
+    ]
+  },
+  "tickers_con_precio": 2990,
+  "candidatos": 5759,
+  "descartes": {
+    "siguen_cotizando": {
+      "sin_simbolo": 91,
+      "sin_precios_en_Alpaca": 566,
+      "sin_historia_o_hueco": 486,
+      "sin_acciones_XBRL": 1614,
+      "precio<5": 969,
+      "capitalizacion_fuera_rango": 2446,
+      "volumen<1M": 386,
+      "ok": 4019
+    },
+    "dejaron_de_cotizar": {
+      "sin_simbolo": 40,
+      "sin_precios_en_Alpaca": 473,
+      "sin_historia_o_hueco": 347,
+      "sin_acciones_XBRL": 722,
+      "precio<5": 1056,
+      "capitalizacion_fuera_rango": 1325,
+      "volumen<1M": 241,
+      "ok": 1740
+    }
+  },
+  "registro": "research/registro/alpaca-2026-12-07-compras-insiders-v2.md (sha256 69329e39...)",
+  "resultados": {
+    "H=20, m\u00edn. 1 directivos, sin rutinarios, coste base": {
+      "operaciones": 474,
+      "CAGR": 0.13525177742297156,
+      "vol": 0.19938589648065913,
+      "max_DD": -0.31637553725883705,
+      "alfa_SPY": -0.02556868424134917,
+      "t_SPY": -0.3636689833927831,
+      "beta_SPY": 1.0908920311883126,
+      "alfa_IWM": -0.005364875162242599,
+      "t_IWM": -0.09322986224346298,
+      "beta_IWM": 1.0075772461124464,
+      "principal": false
+    },
+    "H=20, m\u00edn. 1 directivos, sin rutinarios, coste estres": {
+      "operaciones": 474,
+      "CAGR": 0.11352486290118913,
+      "vol": 0.1994676846667432,
+      "max_DD": -0.3280990374602899,
+      "alfa_SPY": -0.04429433864758392,
+      "t_SPY": -0.6352853520222878,
+      "beta_SPY": 1.0914331912756898,
+      "alfa_IWM": -0.02443224245956177,
+      "t_IWM": -0.427830708864694,
+      "beta_IWM": 1.0078390308984553,
+      "principal": false
+    },
+    "H=20, m\u00edn. 1 directivos, todos, coste base": {
+      "operaciones": 476,
+      "CAGR": 0.12056555694043491,
+      "vol": 0.20665968075183036,
+      "max_DD": -0.4104143046734158,
+      "alfa_SPY": -0.03708269137799036,
+      "t_SPY": -0.46358729919013836,
+      "beta_SPY": 1.0929338615071087,
+      "alfa_IWM": -0.016332601141305858,
+      "t_IWM": -0.24023078358469957,
+      "beta_IWM": 1.0044372734731013,
+      "principal": false
+    },
+    "H=20, m\u00edn. 1 directivos, todos, coste estres": {
+      "operaciones": 476,
+      "CAGR": 0.09909456410460216,
+      "vol": 0.2067926467269644,
+      "max_DD": -0.4244393682441183,
+      "alfa_SPY": -0.055572824070270865,
+      "t_SPY": -0.7001310359279046,
+      "beta_SPY": 1.0933080327697235,
+      "alfa_IWM": -0.03520123779118278,
+      "t_IWM": -0.521394637335998,
+      "beta_IWM": 1.0047034689434238,
+      "principal": false
+    },
+    "H=20, m\u00edn. 2 directivos, sin rutinarios, coste base": {
+      "operaciones": 438,
+      "CAGR": 0.10552922917247654,
+      "vol": 0.1980866284174475,
+      "max_DD": -0.3708421462548197,
+      "alfa_SPY": -0.04773462049179178,
+      "t_SPY": -0.6739979653646513,
+      "beta_SPY": 1.066769986682892,
+      "alfa_IWM": -0.029138184725066463,
+      "t_IWM": -0.5348891228331668,
+      "beta_IWM": 0.9901285224719941,
+      "principal": false
+    },
+    "H=20, m\u00edn. 2 directivos, sin rutinarios, coste estres": {
+      "operaciones": 438,
+      "CAGR": 0.08556496836720462,
+      "vol": 0.19815302592070913,
+      "max_DD": -0.38463167036798207,
+      "alfa_SPY": -0.06501240326736046,
+      "t_SPY": -0.9257574466635604,
+      "beta_SPY": 1.067340783705528,
+      "alfa_IWM": -0.04667610235171005,
+      "t_IWM": -0.8635134038657267,
+      "beta_IWM": 0.990199414096844,
+      "principal": false
+    },
+    "H=20, m\u00edn. 2 directivos, todos, coste base": {
+      "operaciones": 448,
+      "CAGR": 0.1831040647017872,
+      "vol": 0.20130388658528667,
+      "max_DD": -0.29198359990997114,
+      "alfa_SPY": 0.018616482677073387,
+      "t_SPY": 0.2324132825485097,
+      "beta_SPY": 1.073766721699479,
+      "alfa_IWM": 0.03855999181248859,
+      "t_IWM": 0.6211671345429107,
+      "beta_IWM": 0.9971009093837763,
+      "principal": false
+    },
+    "H=20, m\u00edn. 2 directivos, todos, coste estres": {
+      "operaciones": 448,
+      "CAGR": 0.1611474174203169,
+      "vol": 0.20138855676934386,
+      "max_DD": -0.2953240691186736,
+      "alfa_SPY": -0.00037203691441234366,
+      "t_SPY": -0.00468480121018824,
+      "beta_SPY": 1.0743441447923832,
+      "alfa_IWM": 0.01928559280417863,
+      "t_IWM": 0.31321559328058823,
+      "beta_IWM": 0.9971576158318078,
+      "principal": false
+    },
+    "H=60, m\u00edn. 1 directivos, sin rutinarios, coste base": {
+      "operaciones": 161,
+      "CAGR": 0.11302079111984975,
+      "vol": 0.20454118956310602,
+      "max_DD": -0.37923285557718633,
+      "alfa_SPY": -0.03926552061632327,
+      "t_SPY": -0.5421846677285604,
+      "beta_SPY": 1.0617078081517324,
+      "alfa_IWM": -0.016498102240650625,
+      "t_IWM": -0.2590053504458738,
+      "beta_IWM": 0.9577937493986642,
+      "principal": false
+    },
+    "H=60, m\u00edn. 1 directivos, sin rutinarios, coste estres": {
+      "operaciones": 161,
+      "CAGR": 0.10563813011240719,
+      "vol": 0.20457706135741943,
+      "max_DD": -0.3830665110526933,
+      "alfa_SPY": -0.04562823094970703,
+      "t_SPY": -0.6323249396245159,
+      "beta_SPY": 1.0616644279220533,
+      "alfa_IWM": -0.0230208361818649,
+      "t_IWM": -0.3625096465735386,
+      "beta_IWM": 0.9578149967266186,
+      "principal": false
+    },
+    "H=60, m\u00edn. 1 directivos, todos, coste base": {
+      "operaciones": 162,
+      "CAGR": 0.07185448990405341,
+      "vol": 0.1955355596943161,
+      "max_DD": -0.3788884841164122,
+      "alfa_SPY": -0.06735771292106774,
+      "t_SPY": -0.9406161852674136,
+      "beta_SPY": 0.9997090925473691,
+      "alfa_IWM": -0.04998055335348284,
+      "t_IWM": -0.8467641210162123,
+      "beta_IWM": 0.9256702181752388,
+      "principal": false
+    },
+    "H=60, m\u00edn. 1 directivos, todos, coste estres": {
+      "operaciones": 162,
+      "CAGR": 0.06479429985940155,
+      "vol": 0.1955698433002684,
+      "max_DD": -0.3830078323097649,
+      "alfa_SPY": -0.0734578592242493,
+      "t_SPY": -1.0287812912213814,
+      "beta_SPY": 0.9994355223123003,
+      "alfa_IWM": -0.05621893726510774,
+      "t_IWM": -0.9544958130630743,
+      "beta_IWM": 0.9255590646915817,
+      "principal": false
+    },
+    "H=60, m\u00edn. 2 directivos, sin rutinarios, coste base": {
+      "operaciones": 160,
+      "CAGR": 0.19902865276373793,
+      "vol": 0.20991398102958467,
+      "max_DD": -0.310837261532077,
+      "alfa_SPY": 0.03994726091352896,
+      "t_SPY": 0.48525296973062904,
+      "beta_SPY": 1.0385063869690574,
+      "alfa_IWM": 0.05383340173215179,
+      "t_IWM": 0.7953167395221674,
+      "beta_IWM": 1.0007037314722567,
+      "principal": true
+    },
+    "H=60, m\u00edn. 2 directivos, sin rutinarios, coste estres": {
+      "operaciones": 160,
+      "CAGR": 0.1911780839683801,
+      "vol": 0.2099434242735149,
+      "max_DD": -0.3151373336405199,
+      "alfa_SPY": 0.03306421838090756,
+      "t_SPY": 0.4034949616355334,
+      "beta_SPY": 1.0389769090122551,
+      "alfa_IWM": 0.04690763972378531,
+      "t_IWM": 0.6957556520863988,
+      "beta_IWM": 1.000888042173228,
+      "principal": true
+    },
+    "H=60, m\u00edn. 2 directivos, sin rutinarios, coste validador_30bp": {
+      "operaciones": 160,
+      "CAGR": 0.1915412854597076,
+      "vol": 0.2099796463116122,
+      "max_DD": -0.3148311043129356,
+      "alfa_SPY": 0.033329631277002614,
+      "t_SPY": 0.4064694558420943,
+      "beta_SPY": 1.0393294484824984,
+      "alfa_IWM": 0.04720236544374612,
+      "t_IWM": 0.6996269704624674,
+      "beta_IWM": 1.0010945754227956,
+      "principal": true
+    },
+    "H=60, m\u00edn. 2 directivos, todos, coste base": {
+      "operaciones": 160,
+      "CAGR": 0.16810664746522308,
+      "vol": 0.21133806674952954,
+      "max_DD": -0.3173556306950185,
+      "alfa_SPY": 0.008261387494141514,
+      "t_SPY": 0.09861686699222832,
+      "beta_SPY": 1.0706538750548529,
+      "alfa_IWM": 0.023629270136938274,
+      "t_IWM": 0.3412763155184557,
+      "beta_IWM": 1.0220757353504146,
+      "principal": false
+    },
+    "H=60, m\u00edn. 2 directivos, todos, coste estres": {
+      "operaciones": 160,
+      "CAGR": 0.1605795144579878,
+      "vol": 0.21136379405587466,
+      "max_DD": -0.32064158847366364,
+      "alfa_SPY": 0.0016862471822038927,
+      "t_SPY": 0.020221153606390985,
+      "beta_SPY": 1.0711585108171404,
+      "alfa_IWM": 0.01701269025898955,
+      "t_IWM": 0.2466883670812506,
+      "beta_IWM": 1.0222245226891133,
+      "principal": false
+    }
+  }
+}
