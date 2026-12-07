@@ -9,6 +9,7 @@ import pytest
 import requests
 
 import orders
+from alpaca_api import AlpacaError
 
 
 class Api:
@@ -78,7 +79,12 @@ def test_stop_entry_source_is_the_order_price(tmp_path):
 
 @pytest.mark.parametrize("exc,status", [(requests.Timeout("read timed out"), "timeout"),
                                         (requests.ConnectionError("reset"), "timeout"),
-                                        (RuntimeError("Alpaca HTTP 422"), "error")])
+                                        (AlpacaError(503, "service unavailable"), "timeout"),
+                                        (AlpacaError(500, "internal"), "timeout"),
+                                        (AlpacaError(408, "request timeout"), "timeout"),
+                                        (AlpacaError(422, "qty must be > 0"), "error"),
+                                        (AlpacaError(403, "insufficient buying power"), "error"),
+                                        (RuntimeError("boom"), "error")])
 def test_timeout_and_error_rows_written_and_exception_unchanged(tmp_path, exc, status):
     with pytest.raises(type(exc)):
         orders.server_submit(Api(fail=exc), "momo", order(), est_price=500.0)

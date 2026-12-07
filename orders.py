@@ -13,7 +13,7 @@ Decision log (A 2.1s PR 1): every order that passes the gate gets one row, writt
 timed out or failed has its row too (status timeout / error, for the reconciliation of A 2.3). The row holds the
 price the program decided with, how old that price was (est_price_ts) or where it came from (est_src), the
 client_order_id (the key: no Alpaca ids, account 2's log goes into a public artifact) and how long the call took.
-A blocked order (RiskBlocked) has no row: it is in the risk log. Writing never raises and never delays a retry.
+A 408 or 5xx answer counts as a timeout too (the order may exist). A blocked order (RiskBlocked) has no row: it is in the risk log. Writing never raises and never delays a retry.
 Bot: data/decisions.csv (append only, raw). Server: logs/decisions_server.csv (git-ignored, like the risk log).
 scripts/slippage.py reads it for slip_decision_bp.
 """
@@ -95,6 +95,11 @@ def _decide(data_dir, name, api, strategy, order, est_price, call):
         status, err = "timeout", str(e)[:200]
         raise
     except Exception as e:
+        # 408 or 5xx on a send: Alpaca may have created the order all the same, so it is as doubtful as a timeout
+        # (A 2.3 reconciles both). Another 4xx is a plain refusal.
+        code = getattr(e, "status", None)
+        if isinstance(code, int) and (code == 408 or code >= 500):
+            status = "timeout"
         err = str(e)[:200]
         raise
     finally:
