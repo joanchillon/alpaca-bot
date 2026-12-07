@@ -1,0 +1,44 @@
+name: Lease
+
+# Moves the lease (data/LEASE, A 2.3): which installation may trade each account. Changing the holder is a change of
+# control: run it only with Joan's yes. The installation id is in the server's heartbeat ("@<id>.<process>").
+# Log mode (PR 1): the server only reports L! / D!; nothing is blocked yet.
+on:
+  workflow_dispatch:
+    inputs:
+      role:
+        description: "which program"
+        type: choice
+        options: [server-main, server-day2, bot-main]
+        default: server-main
+      holder:
+        description: "8 hex characters from the heartbeat, or github-actions, pending or none"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lease
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          ROLE: ${{ inputs.role }}
+          HOLDER: ${{ inputs.holder }}
+        run: |
+          set -eu
+          case "$ROLE" in server-main|server-day2|bot-main) ;; *) echo "bad role"; exit 1;; esac
+          echo "$HOLDER" | grep -Eqx '[0-9a-f]{8}|github-actions|pending|none' || { echo "bad holder"; exit 1; }
+          test -f data/LEASE
+          grep -q "^$ROLE=" data/LEASE || echo "$ROLE=" >> data/LEASE
+          sed -i "s/^$ROLE=.*/$ROLE=$HOLDER/" data/LEASE
+          cat data/LEASE
+          git config user.name "alpaca-bot"
+          git config user.email "alpaca-bot@users.noreply.github.com"
+          git add data/LEASE
+          git diff --cached --quiet || { git commit -q -m "lease: $ROLE=$HOLDER"; git pull -q --rebase; git push -q; }
