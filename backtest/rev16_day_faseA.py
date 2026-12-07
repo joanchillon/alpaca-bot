@@ -111,7 +111,7 @@ def main():
     daily = D.daily(sorted(set(member.columns)))
     daily = {s: d[d.index <= END] for s, d in daily.items()}
     have = [s for s in member.columns if s in daily and len(daily[s]) > 20]
-    top100 = top_by_dollar_volume(daily, member[have], 100)
+    top100 = top_by_dollar_volume(daily, member[have], 100).shift(1).fillna(False)   # ranking con datos hasta ayer (anti-futuro)
     prev = {s: base[s]["c"].shift() for s in ("SPY", "QQQ")}
     spy_r = spy_d["c"].pct_change()
     r3 = {k: pd.Series(0.0, index=days) for k in F3}
