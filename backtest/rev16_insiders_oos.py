@@ -80,7 +80,8 @@ def main():
     syms = sorted(set(uni.sym) | (set(sig.ticker) - {""}) | {"SPY", "IWM", "BIL"})
     # Run 47857385336 cayó con HTTP 400 "invalid symbol: AXIA3" (ticker extranjero en la SEC) antes de
     # calcular nada. Solo símbolos con forma de ticker de EE. UU.; si Alpaca rechaza alguno más, se quita y se reintenta.
-    syms = [s for s in syms if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z]{1,2})?", s)]
+    quitados = sorted(s for s in syms if not re.fullmatch(r"[A-Z]{1,5}(\.[A-Z]{1,2})?", s))   # solo la forma del ticker
+    syms = [s for s in syms if s not in set(quitados)]
     from alpaca_api import AlpacaError
     malos = []
     while True:
@@ -172,6 +173,8 @@ def main():
         col_of[(p[0], p[1])].append(j)
 
     # ---- eventos
+    fuera = set(quitados) | set(malos)
+
     def events(hold, k, rf):
         n_col, v_col = ("n_no_rutinarios", "valor_no_rutinarios") if rf else ("n_directivos", "valor")
         s = sig[(sig[n_col] >= k) & (sig[v_col] >= 100000)].sort_values("filing_date")
@@ -181,6 +184,9 @@ def main():
             sig_dates[r.issuer_cik].append(pd.Timestamp(r.filing_date))
         for r in s.itertuples():
             cols = col_of.get((r.issuer_cik, r.ticker), [])
+            if r.ticker and r.ticker in fuera:
+                motivos["simbolo_quitado_por_filtro_o_rechazo"] += 1
+                continue
             if not r.ticker or not cols:
                 motivos["sin_simbolo_o_precios"] += 1
                 continue
@@ -332,13 +338,21 @@ def main():
                      f"{o['base_20bp']['media_ar'] * 100:.2f}% | {o['base_20bp']['t_mes_entrada']:.2f} | "
                      f"{o['30bp']['media_ar'] * 100:.2f}% | {o['10bp']['media_ar'] * 100:.2f}% | "
                      f"{o['frente_a_IWM']['media_ar'] * 100:.2f}% |")
+    pm = res.get("60|2|True", {}).get("motivos", {})
+    perd = pm.get("simbolo_quitado_por_filtro_o_rechazo", 0)
+    tot = sum(pm.values()) if pm else 0
+    lines += ["", f"Símbolos quitados por forma: {len(quitados)}; rechazados por Alpaca: {len(malos)}. "
+              f"Señales de la variante principal perdidas por eso: {perd} de {tot} ({perd / tot * 100 if tot else 0:.2f}%)."
+              + (" **MÁS DEL 2%: avisar al Validador antes de interpretar.**" if tot and perd / tot > 0.02 else "")]
     lines += ["", "Cartera de 10 posiciones (secundaria): " + json.dumps(cart, default=float)]
     open(md, "w", encoding="utf-8").write("\n".join(lines))
     json.dump({"tipo": "OOS (único disparo)", "codigo_sha": sha(), "ejecucion": run,
                "script": "backtest/rev16_insiders_oos.py",
                "registro": "research/registro/alpaca-2026-12-07-compras-insiders-v4-oos.md (sha256 6f209727...)",
                "claves": "lab.yml solo ALPACA_DATA_* (confirmado por el Alpaca operator; lab.yml @6718182d)",
-               "pares": N, "reutilizados_descartados": dropped, "resultados": res, "cartera_10": cart,
+               "pares": N, "reutilizados_descartados": dropped,
+               "simbolos_quitados_por_forma": quitados, "simbolos_rechazados_por_alpaca": malos,
+               "senales_perdidas_por_simbolo_principal": {"perdidas": perd, "total": tot}, "resultados": res, "cartera_10": cart,
                "descartes_cartera": drop}, open(js, "w"), indent=2, default=str)
     sys.stdout.reconfigure(encoding="utf-8")
     print("\n".join(lines))
