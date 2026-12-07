@@ -1,0 +1,60 @@
+"""Account 2's export (scripts/day2_export.py): read only, fills labelled by strategy, daily equity."""
+
+import csv
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import day2_export as D  # noqa: E402
+
+
+class Api:
+    """Only the GET methods the export may use; anything else would fail the test."""
+
+    def __init__(self, n_orders=3):
+        self.calls = []
+        self.all = [{"id": f"o{i}", "client_order_id": f"momo-QQQ-2026120{i}", "submitted_at": f"2026-12-0{3 + i % 3}T15:00:00Z"}
+                    for i in range(n_orders)]
+
+    def fills(self, after=None):
+        self.calls.append(("fills", after))
+        return [{"id": "f1", "transaction_time": "2026-12-03T15:01:02.5Z", "symbol": "QQQ", "side": "buy",
+                 "qty": "10", "price": "500.5", "order_id": "o0"},
+                {"id": "f2", "transaction_time": "2026-12-03T20:59:00Z", "symbol": "PSQ", "side": "sell",
+                 "qty": "4", "price": "40", "order_id": "zzz"}]
+
+    def orders(self, status="all", after=None, limit=500, nested=True):
+        self.calls.append(("orders", status))
+        assert status == "closed"
+        i = 0 if not hasattr(self, "_page") else self._page
+        self._page = i + limit
+        return self.all[i:i + limit]
+
+    def portfolio_history(self, period="1M", timeframe="1D"):
+        self.calls.append(("history", period))
+        return {"timestamp": [1764738000, 1764824400, 1764910800], "equity": [100000.0, None, 99500.0],
+                "profit_loss": [0.0, None, -500.0], "profit_loss_pct": [0.0, None, -0.005]}
+
+
+def test_export_writes_fills_by_strategy_and_daily_equity(tmp_path):
+    api = Api()
+    D.main(str(tmp_path), "2026-12-03", api=api)
+    fills = list(csv.DictReader(open(tmp_path / "fills.csv")))
+    assert [(r["strategy"], r["symbol"], r["value"]) for r in fills] == [("momo", "QQQ", "5005.0"), ("unknown", "PSQ", "160.0")]
+    assert fills[0]["time_utc"] == "2026-12-03 15:01:02" and fills[0]["fill_id"] == "f1"
+    eq = list(csv.DictReader(open(tmp_path / "equity_daily.csv")))
+    assert [r["equity"] for r in eq] == ["100000.0", "99500.0"]          # days with no value are left out
+    assert {c[0] for c in api.calls} == {"fills", "orders", "history"}
+
+
+def test_orders_follow_the_pages():
+    api = Api(n_orders=1200)
+    assert len(D.all_orders(api, None)) == 1200
+
+
+def test_script_only_reads():
+    src = open(os.path.join(ROOT, "scripts", "day2_export.py"), encoding="utf-8").read()
+    for word in ("submit_order", "close_position", "cancel_order", "heartbeat", "configure", "DATA"):
+        assert word not in src, word
