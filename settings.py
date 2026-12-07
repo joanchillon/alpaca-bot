@@ -10,7 +10,7 @@ strategy owns a position. A symbol must not appear in two lists.
 
 # Share of total account value each strategy may use. Must add up to 1.0 or less.
 # DRAFT for the Dec 16 review, NOT decided (branch claude/review-1216-retire-sleeves): the Quant Validator proposes
-# retiring every sleeve without a proven edge and keeping IBS and crypto. Retired = 0 here: no new entries; what is
+# retiring every sleeve without a proven edge and keeping IBS; Joan chose on Dec 7 to retire crypto too. Retired = 0 here: no new entries; what is
 # held leaves by its own exit rules (calm/pension SPY is sold at the next end of day run). Previous shares in the
 # comments. Account 2 (BOT_PROFILE=day2, below) is not changed by this draft.
 ALLOC = {
@@ -20,7 +20,7 @@ ALLOC = {
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
     "daily": 0.0,        # was 0.14
     "swing": 0.0,        # was 0.19
-    "crypto": 0.10,
+    "crypto": 0.0,       # was 0.10 (Joan, Dec 7: retire the Turtle crypto on Dec 16 without testing it)
     "options": 0.0,      # was 0.10 (wheel: no new puts; open options and assigned shares run off)
     "calm": 0.0,         # was 0.12. SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
     "ibs": 0.10,         # IBS mean reversion on the S&P 500 (server/ibs.py), lab 9 (Dec 3)
