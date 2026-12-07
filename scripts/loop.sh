@@ -21,12 +21,18 @@ alert() {   # $1 title, $2 file, $3 comment on an open issue (yes/no), $4 mentio
   fi
 }
 
+hc_ping() {   # outside watchdog: healthchecks.io emails Joan if no good run arrives in time (also if this loop dies)
+  [ -n "${HC_PING_URL:-}" ] || return 0   # not set up yet: nothing to do
+  curl -fsS -m 10 --retry 3 -o /dev/null "$HC_PING_URL" || echo "watchdog ping failed (the run itself is fine)"
+}
+
 while :; do
   start=$SECONDS
   git pull -q --rebase || git rebase --abort 2>/dev/null
   rm -f /tmp/bot_alert.md /tmp/bot_health.md /tmp/bot_critical.md
   if timeout 280 python bot.py; then
     fails=0
+    hc_ping
   else
     fails=$((fails + 1))
     [ -f /tmp/bot_alert.md ] || echo "The bot run failed. Open the Actions tab for details." > /tmp/bot_alert.md

@@ -39,6 +39,7 @@ jobs:
           ALERT_FILE: /tmp/bot_alert.md
           HEALTH_FILE: /tmp/bot_health.md
           CRITICAL_FILE: /tmp/bot_critical.md
+          HC_PING_URL: ${{ secrets.ALPACA_HC_PING_URL }}   # outside watchdog (healthchecks.io); empty = off
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOOP_MINUTES: "345"
         run: scripts/loop.sh

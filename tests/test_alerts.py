@@ -100,3 +100,24 @@ def test_loop_alert_mentions_only_when_asked(tmp_path, mention):
     out = log.read_text()
     assert "* problem" in out and "issue create" in out
     assert ("@owner" in out) == (mention == "yes")
+
+
+@pytest.mark.skipif(BASH is None, reason="needs bash")
+@pytest.mark.parametrize("url", ["", "https://hc-ping.example/abc"])
+def test_loop_watchdog_ping_only_when_set(tmp_path, url):
+    """hc_ping() of scripts/loop.sh: no secret = nothing happens; with it, one curl to that address."""
+    src = open(os.path.join(ROOT, "scripts", "loop.sh"), encoding="utf-8").read()
+    func = src[src.index("hc_ping() {"):src.index("\n}\n", src.index("hc_ping() {")) + 3]
+    fake = tmp_path / "curl"
+    fake.write_text('#!/usr/bin/env bash\necho "CURL $*" >> "$LOG"\n')
+    fake.chmod(0o755)
+    log = tmp_path / "log"
+    script = tmp_path / "t.sh"
+    script.write_text(func.replace("\r\n", "\n") + "\nhc_ping\n")
+    env = dict(os.environ, PATH=f"{tmp_path.as_posix()}:{os.environ.get('PATH', '')}", LOG=log.as_posix(),
+               HC_PING_URL=url)
+    subprocess.run([BASH, script.as_posix()], env=env, check=True, cwd=tmp_path)
+    if url:
+        assert log.read_text().count("CURL") == 1 and url in log.read_text()
+    else:
+        assert not log.exists()
