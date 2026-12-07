@@ -26,8 +26,8 @@ def order(i, **kw):
 class Api:
     """Only GET methods; quotes keyed by the time asked for."""
 
-    def __init__(self, orders, sip_ok=True):
-        self.all, self.sip_ok, self.calls = orders, sip_ok, []
+    def __init__(self, orders, sip_ok=True, error=403):
+        self.all, self.sip_ok, self.error, self.calls = orders, sip_ok, error, []
 
     def orders(self, status="all", after=None, limit=500, nested=True):
         assert status == "closed"
@@ -38,7 +38,7 @@ class Api:
     def quote_before(self, symbol, crypto, t, window_s=5, feed="sip"):
         self.calls.append(("quote", symbol, t, feed))
         if feed == "sip" and not self.sip_ok:
-            raise AlpacaError(403, "subscription does not permit querying recent SIP data")
+            raise AlpacaError(self.error, "subscription does not permit querying recent SIP data")
         if t.second == 0:                                  # at submit: 499.95 x 500.05, mid 500
             return {"t": "2026-12-07T15:00:00.4Z", "bp": 499.95, "ap": 500.05}
         return {"t": "2026-12-07T15:00:01.4Z", "bp": 500.00, "ap": 500.10}   # at fill: mid 500.05
@@ -66,7 +66,7 @@ def test_sell_sign_makes_cost_positive(tmp_path):
 
 def test_quotes_never_after_the_moment(tmp_path):
     api = Api([order(1)])
-    S.main(str(tmp_path), "2026-12-01", api=api, now=NOW)
+    S.main(str(tmp_path), "2026-12-01", api=api, now=NOW, sleep=lambda s: None)
     asked = [c[2] for c in api.calls if c[0] == "quote"]
     assert asked == [parse_time("2026-12-07T15:00:00.500Z"), parse_time("2026-12-07T15:00:01.500Z")]
 
@@ -99,7 +99,7 @@ def test_auction_orders_use_the_close(tmp_path):
 def test_options_have_no_reference(tmp_path):
     o = order(1, asset_class="us_option", symbol="SPY261218P00500000")
     api = Api([o])
-    r = S.main(str(tmp_path), "2026-12-01", api=api, now=NOW)[0]
+    r = S.main(str(tmp_path), "2026-12-01", api=api, now=NOW, sleep=lambda s: None)[0]
     assert r["ref_type"] == "none" and "slip_arrival_bp" not in r
     assert not [c for c in api.calls if c[0] in ("quote", "bars")]
 
@@ -114,7 +114,7 @@ def test_recent_and_unfilled_orders_wait(tmp_path):
 def test_previous_report_is_kept_and_not_refetched(tmp_path):
     S.main(str(tmp_path), "2026-12-01", api=Api([order(1)]), now=NOW)
     api = Api([order(1), order(2, submitted_at="2026-12-07T16:00:00Z", filled_at="2026-12-07T16:00:01Z")])
-    rows = S.main(str(tmp_path), "2026-12-01", api=api, now=NOW)
+    rows = S.main(str(tmp_path), "2026-12-01", api=api, now=NOW, sleep=lambda s: None)
     assert [r["order_id"] for r in rows] == ["o1", "o2"]
     assert all(c[2].hour == 16 for c in api.calls if c[0] == "quote")
 
@@ -137,9 +137,9 @@ def test_budget_stops_early_and_one_bad_order_never_stops_the_report(tmp_path):
     bad = order(2, filled_avg_price="x", filled_at="2026-12-07T15:30:00Z")
     rows = S.main(str(tmp_path), "2026-12-01", api=Api([order(1), bad]), now=NOW)
     assert [r["order_id"] for r in rows] == ["o1"]
-    ticks = iter([0, 0, 1000, 1000])
+    t = [0.0]                                                   # each paced call after the first waits 1 s
     rows = S.main(str(tmp_path / "b"), "2026-12-01", api=Api([order(1), order(4, filled_at="2026-12-07T15:10:00Z")]),
-                  now=NOW, budget=10, clock=lambda: next(ticks))
+                  now=NOW, budget=0.5, clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + s))
     assert len(rows) == 1
 
 
@@ -147,3 +147,28 @@ def test_no_write_methods_used():
     src = open(os.path.join(ROOT, "scripts", "slippage.py")).read()
     for bad in ("submit_order", "cancel_order", "close_position", "heartbeat", '"POST"', '"DELETE"', '"PUT"'):
         assert bad not in src
+
+
+def test_other_sip_errors_skip_the_order_instead_of_iex(tmp_path):
+    rows = S.main(str(tmp_path), "2026-12-01", api=Api([order(1)], sip_ok=False, error=429), now=NOW,
+                  sleep=lambda s: None)
+    assert rows == []
+
+
+def test_requests_are_paced_one_a_second(tmp_path):
+    t = [0.0]
+    stamps, slept = [], []
+
+    class Timed(Api):
+        def quote_before(self, *a, **kw):
+            stamps.append(t[0])
+            return super().quote_before(*a, **kw)
+
+    def sleep(s):
+        slept.append(s)
+        t[0] += s
+
+    S.main(str(tmp_path), "2026-12-01", api=Timed([order(1), order(2, filled_at="2026-12-07T15:10:00Z")]), now=NOW,
+           clock=lambda: t[0], sleep=sleep, budget=1e9)
+    assert len(stamps) == 4 and all(b - a >= 1.0 for a, b in zip(stamps, stamps[1:]))
+    assert slept

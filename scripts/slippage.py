@@ -14,8 +14,8 @@ nothing from the server), it compares the fill with the market at two moments:
                             empty until that file exists)
     sign: +1 buy, -1 sell, so a positive number is always a cost.
 
-Auction orders (time_in_force cls / opg, IBS) are measured against the day's official close / open (SIP daily bar):
-ref_type close / open. Options have no quotes here (no OPRA feed): ref_type none.
+Auction orders (time_in_force cls / opg, IBS) are measured against the day's close / open from the SIP daily bar
+(its "c" is the last consolidated trade, nearly always the official close): ref_type close / open. Options have no quotes here (no OPRA feed): ref_type none.
 
 PAPER: every number here comes from paper fills, which Alpaca simulates. They are a bound and a bug detector, NOT the
 cost a live account would pay. The useful cost for the Dec 16 review is the quoted half spread (SIP = national best
@@ -23,6 +23,9 @@ bid/offer; IEX only an upper bound, labelled in `feed`) plus the measured drift.
 
 Only orders filled more than 16 minutes ago are measured (the free plan's SIP limit); newer ones wait for the next
 run. Newest first, within a time budget; with a previous report (account 1, data/) only new orders are fetched.
+
+Paced: at most one request a second. Account 1's keys are also the server's (alpaca-day sends orders with them) and
+Alpaca's 200 requests/minute limit is per key, so a burst here must never earn a server order a 429.
 
     python scripts/slippage.py <out_dir> [--since YYYY-MM-DD] [--no-ids] [--budget SECONDS]
 
@@ -54,6 +57,30 @@ SUMMARY_COLS = ["strategy", "ref_type", "feed", "n", "median_half_spread_submit_
                 "median_slip_decision_bp", "median_fill_latency_s", "label"]
 SIP_DELAY = timedelta(minutes=16)
 WINDOW_S = 5
+MIN_GAP_S = 1.0                    # seconds between two requests
+
+
+class Paced:
+    """Wraps the API so two calls are always at least MIN_GAP_S apart."""
+
+    def __init__(self, api, clock=time.monotonic, sleep=time.sleep, gap=MIN_GAP_S):
+        self._api, self._clock, self._sleep, self._gap, self._last = api, clock, sleep, gap, None
+
+    def __getattr__(self, name):
+        f = getattr(self._api, name)
+        if not callable(f):
+            return f
+
+        def paced(*a, **kw):
+            if self._last is not None:
+                wait = self._gap - (self._clock() - self._last)
+                if wait > 0:
+                    self._sleep(wait)
+            try:
+                return f(*a, **kw)
+            finally:
+                self._last = self._clock()
+        return paced
 
 
 def bp(x, ref):
@@ -83,12 +110,15 @@ def read_decisions(path):
 
 
 def quotes(api, symbol, crypto, t):
-    """(quote, feed): SIP first for stocks, IEX if SIP is refused."""
+    """(quote, feed): SIP first for stocks, IEX only if SIP is refused (403). Any other error (429, 5xx) skips the
+    order, which is measured again next run."""
     if crypto:
         return api.quote_before(symbol, True, t, WINDOW_S), "crypto"
     try:
         return api.quote_before(symbol, False, t, WINDOW_S, feed="sip"), "sip"
-    except AlpacaError:
+    except AlpacaError as e:
+        if e.status != 403:
+            raise
         return api.quote_before(symbol, False, t, WINDOW_S, feed="iex"), "iex"
 
 
@@ -101,8 +131,9 @@ def auction_ref(api, symbol, day, which):
             if bars:
                 return float(bars[0]["c" if which == "close" else "o"]), feed
             return None, feed
-        except AlpacaError:
-            continue
+        except AlpacaError as e:
+            if e.status != 403 or feed == "iex":
+                raise
     return None, ""
 
 
@@ -195,8 +226,8 @@ def read_previous(path):
         return [r for r in csv.DictReader(f) if r.get("order_id")]
 
 
-def main(out_dir, since, ids=True, budget=90.0, api=None, now=None, clock=time.monotonic):
-    api = api or Alpaca()
+def main(out_dir, since, ids=True, budget=90.0, api=None, now=None, clock=time.monotonic, sleep=time.sleep):
+    api = Paced(api or Alpaca(), clock, sleep)
     now = now or datetime.now(timezone.utc)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "slippage.csv")
