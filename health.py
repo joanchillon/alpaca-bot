@@ -56,6 +56,14 @@ def parse_seen(seen):
     return t, errs
 
 
+def parse_rb(seen):
+    """'2026-12-07 15:10 v1a2b3c4 RB2 ERR momo' -> 2: rows the server's risk gate logged today (0 if none)."""
+    for p in (seen or "").split():
+        if p.startswith("RB") and p[2:].lstrip("-").isdigit():
+            return int(p[2:])
+    return 0
+
+
 def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
     """Returns a list of (key, message). Keys say what was reported, so each problem is reported once."""
     out = []
@@ -138,6 +146,12 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
                                               "day trading, QQQ momentum and overnight are not running."))
     for e in errs:
         out.append((f"server-err-{e}-{today}", f"The Oracle server reports errors in {e} today."))
+    rb = parse_rb(server_seen)
+    if rb > 0:
+        out.append((f"server-rb-{today}", f"The Oracle server's risk gate (log mode, nothing was stopped) logged {rb} "
+                                          "order(s) today it would have blocked: logs/risk_log_server.csv on the server."))
+    elif rb < 0:
+        out.append((f"server-rb-unreadable-{today}", "The Oracle server could not read its risk gate log today."))
     return out
 
 

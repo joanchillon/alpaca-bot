@@ -126,3 +126,23 @@ def server_submit(api, strategy, order, est_price=0.0):
 def server_close(api, strategy, symbol):
     """close_position only reduces, so it is never blocked."""
     return api.close_position(symbol)
+
+
+def server_blocks_today(today_et=None):
+    """Rows the server's gate wrote today (New York date): would-be blocks and gate errors. The heartbeat carries
+    the number (" RB<n>") so the GitHub bot can see it without keys on the server. Never raises: -1 if unreadable."""
+    try:
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        today_et = today_et or datetime.now(et).date()
+        path = os.path.join(SERVER_LOG_DIR, "risk_log_server.csv")
+        if not os.path.exists(path):
+            return 0
+        n = 0
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                t = datetime.strptime(r["time_utc"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                n += t.astimezone(et).date() == today_et
+        return n
+    except Exception:
+        return -1

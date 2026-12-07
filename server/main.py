@@ -24,6 +24,7 @@ from momentum import Momentum  # noqa: E402
 from overnight import Overnight  # noqa: E402
 from ibs import IBS  # noqa: E402
 from extra import GapFade, LunchDip, PMBreakout, TrendDay  # noqa: E402
+import orders  # noqa: E402
 import settings as S  # noqa: E402
 import switch  # noqa: E402
 
@@ -38,6 +39,20 @@ def keep_busy():
         while time.time() < end:
             x = (x * 1103515245 + 12345) % 2147483648
         time.sleep(3300)
+
+
+NAME_MAX = 64          # watchlist name: Alpaca does not document a limit; kept short on purpose
+
+
+def heartbeat_name(utc, ver, errs, rb):
+    """'server 2026-12-07 15:10 UTC v1a2b3c4 RB2 ERR momo'. RB<n>: rows the risk gate logged today (A 2.1b),
+    only when there are any (RB-1: the log could not be read). Cut at the end, so RB is never lost."""
+    name = f"server {utc:%Y-%m-%d %H:%M} UTC v{ver}"
+    if rb:
+        name += f" RB{rb}"
+    if errs:
+        name += f" ERR {','.join(errs)}"
+    return name[:NAME_MAX]
 
 
 def version():
@@ -92,8 +107,8 @@ def main():
                     return 0
             try:
                 recent = sorted(k for k, t in failed.items() if time.time() - t < 3600)
-                err = f" ERR {','.join(recent)}" if recent else ""
-                trader.api.heartbeat(f"server {datetime.utcnow():%Y-%m-%d %H:%M} UTC v{version()}{err}")
+                trader.api.heartbeat(heartbeat_name(datetime.utcnow(), version(), recent,
+                                                    orders.server_blocks_today()))
                 last_beat = time.time()
             except Exception as e:
                 log(f"heartbeat failed: {e}")
