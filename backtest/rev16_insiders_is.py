@@ -136,7 +136,8 @@ def main():
     D = Data()
     sig = pd.read_csv(os.path.join(HERE, "ref", "insider_signals_is.csv"), dtype={"issuer_cik": str})
     sig = sig[(sig.filing_date >= IS_START) & (sig.filing_date <= IS_END)].copy()
-    sig["ticker"] = sig.ticker.fillna("")
+    sig["ticker"] = sig.ticker.fillna("").str.strip('"').str.strip()
+    sig.loc[~sig.ticker.str.fullmatch(r"[A-Z][A-Z0-9.]{0,9}"), "ticker"] = ""   # símbolo inválido = sin símbolo
     D.end = datetime(2019, 12, 31, tzinfo=timezone.utc)          # no se piden precios del OOS
     syms = sorted((set(sig.ticker) - {""}) | {"SPY", "IWM"})
     daily = D.daily(syms)
