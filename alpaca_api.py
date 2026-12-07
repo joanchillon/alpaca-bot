@@ -83,6 +83,11 @@ class Alpaca:
         return self._req("GET", f"{self.base}/v2/account/activities",
                          params={"activity_types": "OPASN,OPEXC,OPEXP", "after": iso(after), "direction": "asc"})
 
+    def portfolio_history(self, period="1M", timeframe="1D"):
+        """The account's own equity history: {timestamp: [...], equity: [...], profit_loss: [...], ...}."""
+        return self._req("GET", f"{self.base}/v2/account/portfolio/history",
+                         params={"period": period, "timeframe": timeframe})
+
     def positions(self):
         return self._req("GET", f"{self.base}/v2/positions")
 

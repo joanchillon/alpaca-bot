@@ -31,6 +31,8 @@ What to do when something breaks. Both accounts are **paper**. Written from the 
 
 The schedule (`:17`) may restart it, but GitHub often skips scheduled runs; if not, Actions → "Day trading account" → Run workflow (`main`) by hand. It keeps no files in the repo; it rebuilds from the broker on start.
 
+Account 2's fills and daily equity: the artifact `day2-export-…` of each `day2.yml` run (and of `day2_check.yml`, run by hand), made by `scripts/day2_export.py` (read only).
+
 ## 4. Restore data (`data/` in the repo)
 
 The repo history is the backup: every `bot run` commits `data/`.

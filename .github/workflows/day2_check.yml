@@ -29,3 +29,17 @@ jobs:
           for w in a.watchlists():
               print("watchlist", w["name"])
           PY
+      # Account 2's fills and daily equity (read only, GET), kept as an artifact: nothing is written to the repo.
+      - name: Export fills and daily equity
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+        run: python scripts/day2_export.py export
+      - name: Keep the export
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day2-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: export/
+          if-no-files-found: ignore
+          retention-days: 7          # public repo: keep little; each export holds everything since Dec 3
