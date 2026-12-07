@@ -1,5 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-07T14:35:06,637bb18f,CVNA,sell,stop,13,,73.91,day,new
 2026-12-07T14:35:06,e10a80f8,SHOP,sell,stop,6,,152.03,day,new
 2026-12-07T14:35:07,day,RIVN,buy,stop,80,,12.32,day,new
 2026-12-07T14:35:07,day,PFE,buy,stop,34,,29.07,day,new

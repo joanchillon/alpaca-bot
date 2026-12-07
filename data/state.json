@@ -37,14 +37,13 @@
  "last_daily": "2026-12-04",
  "last_equity_hour": "2026-12-07 14",
  "last_fill_ids": [
-  "20261207094531043::13f7ddb6-8ffe-4cc4-845c-cf191ec0b549"
+  "20261207094802565::cfc7c2c6-41ed-4d09-8a75-63742d06fbf2"
  ],
- "last_fill_time": "2026-12-07T14:45:31.043347Z",
+ "last_fill_time": "2026-12-07T14:48:02.565608Z",
  "last_options": "2026-12-04",
  "last_sweep": "2026-12-04",
  "last_swing": "2026-12-04",
  "owned": {
-  "CVNA": "day",
   "SGOV": "sweep",
   "SH": "sweep",
   "SHOP": "day",
