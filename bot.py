@@ -24,6 +24,7 @@ import orders
 import sheet_data
 import strategies
 from alpaca_api import Alpaca, AlpacaError
+from server import own
 from indicators import parse_occ
 
 ET = ZoneInfo("America/New_York")
@@ -41,6 +42,8 @@ SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
 SHARED.update({s: "day" for s in S.DAY_UNIVERSE if s not in SHARED})
 OWNED = {}
 DAY_SYMS = set()          # symbols with live orders from the server's day trader ("day-" order ids)
+# client order id prefixes of the server programs: their shares and orders are never the bot's (DECISIONS #31)
+SERVER_PREFIXES = ("day-", "momo-", "spym-", "overnight-", "ibs-", "gap-", "lunch-", "pmbo-", "trend-")
 
 
 def norm(symbol):
@@ -211,6 +214,7 @@ class Ctx:
         self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
         self.orders = api.open_orders()
         self._day_today = None
+        self._server = None       # (shares, order ids) of the server programs, read once a run when a close needs it
         DAY_SYMS.clear()
         DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
         self.spent = defaultdict(float)
@@ -359,14 +363,57 @@ class Ctx:
         self._record(strategy, symbol, "sell", qty, "", "", reason, res.get("id", ""), res.get("status", ""))
         return True
 
+    def server_book(self):
+        """What the server programs hold and which open orders are theirs, from their own orders (server/own.py):
+        ({symbol: shares}, {order ids, legs included}). Raises when the order list cannot be read in full."""
+        if self._server is None:
+            book = own.all_orders(self.api, self.now - timedelta(days=own.LOOKBACK_DAYS))
+            held = defaultdict(float)
+            for prefix in SERVER_PREFIXES:
+                for s, q in own.count(book, prefix).items():
+                    held[norm(s)] += q
+            ids = set()
+            for o in book:
+                if str(o.get("client_order_id", "")).startswith(SERVER_PREFIXES):
+                    ids.add(o.get("id"))
+                    ids.update(leg.get("id") for leg in o.get("legs") or [])
+            self._server = (dict(held), ids)
+        return self._server
+
     def close(self, strategy, symbol, reason):
+        """Sell the strategy's position. The account is shared with the server programs (the day trader can hold
+        the same stock as swing): their shares are never sold and their orders never cancelled (DECISIONS #31).
+        When nothing of theirs is in the symbol, the whole position is closed as before."""
         symbol = norm(symbol)
+        crypto_or_option = "/" in symbol or owner_of(symbol, self.positions.get(symbol, {}).get("asset_class", "")) in ("crypto", "options")
+        server_qty, server_ids = 0.0, set()
+        if not crypto_or_option:
+            try:
+                held, server_ids = self.server_book()
+                server_qty = held.get(symbol, 0.0)
+            except Exception as e:                   # cannot tell whose shares are whose: sell nothing this run
+                self._record(strategy, symbol, "sell all", "", "", "", reason, "", f"skipped: server orders unreadable ({e})")
+                return False
         for o in [o for o in self.orders if norm(o["symbol"]) == symbol]:
+            if o.get("id") in server_ids or str(o.get("client_order_id", "")).startswith(SERVER_PREFIXES):
+                continue                             # a server program's order (its stop loss, closing order...)
             try:
                 self.api.cancel_order(o["id"])
             except Exception:
                 pass
             self.orders.remove(o)
+        if server_qty > 0 and symbol in self.positions:
+            mine = int(float(self.positions[symbol]["qty"]) - server_qty + 1e-9)
+            if mine < 1:
+                self._record(strategy, symbol, "sell all", 0, "", "", reason, "",
+                             f"skipped: the {server_qty:g} shares held are the server programs'")
+                OWNED.pop(symbol, None)
+                return False
+            if not self.sell(strategy, symbol, mine, f"{reason} (its own {mine}; {server_qty:g} are the server's)"):
+                return False
+            self.positions[symbol] = dict(self.positions[symbol], qty=str(float(self.positions[symbol]["qty"]) - mine))
+            OWNED.pop(symbol, None)
+            return True
         try:
             res = orders.close(self, strategy, symbol)
         except Exception as e:

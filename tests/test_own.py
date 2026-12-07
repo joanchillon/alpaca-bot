@@ -130,3 +130,10 @@ def test_momentum_sends_no_zero_share_closing_order(monkeypatch):
     m.prepared, m.day = True, api.t.astimezone(TM.ET).date()
     m.step()
     assert api.submitted == []
+
+
+def test_a_waiting_stop_loss_is_not_a_sale():
+    api = Pages([_o(1, "PANW", "buy", 2, "day-in-PANW-1"),
+                 dict(_o(2, "PANW", "sell", 2, "day-sl-PANW-1", filled=0, status="held"), type="stop"),
+                 dict(_o(3, "QQQ", "sell", 3, "momo-QQQ-2", filled=0, status="new"), type="market")])
+    assert O.held(api, "day-", NOW) == {"PANW": 2.0}

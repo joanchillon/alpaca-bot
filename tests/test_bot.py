@@ -153,6 +153,7 @@ class FakeApi:
         self.is_open = is_open
         self.pos = positions or []
         self.submitted, self.closed, self.config = [], [], None
+        self.history = []         # the account's order history (server programs' orders included), oldest first
 
     def account(self):
         return {"equity": "100000", "cash": "100000", "options_trading_level": "2"}
@@ -171,6 +172,9 @@ class FakeApi:
 
     def positions(self):
         return self.pos
+
+    def orders(self, status="all", after=None, nested=True, limit=500):
+        return self.history
 
     def open_orders(self, nested=True):
         return []
