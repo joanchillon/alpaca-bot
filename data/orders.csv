@@ -32,3 +32,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-05 13:09:20,crypto,BTC/USD,buy,,3282.77,,crash: -8.6% in 4 hours,5ab4fa9e-df38-4d04-8d70-2c17ccc6b682,pending_new
 2026-12-06 23:06:06,crypto,ETHUSD,sell all,2.31880532,,,crash bounce: 48 hours are up,23b17322-b23a-48fd-8996-7a53940db04d,pending_new
 2026-12-06 23:06:06,crypto,SOLUSD,sell all,57.253236839,,,crash bounce: 48 hours are up,d600bc48-5479-478a-b645-9c52004b0dd2,pending_new
+2026-12-07 13:12:05,crypto,BTCUSD,sell all,0.078050335,,,crash bounce: 48 hours are up,7343c180-15a1-4951-83e6-c022423e45da,pending_new
