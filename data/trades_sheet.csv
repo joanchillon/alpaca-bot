@@ -3,10 +3,10 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.48,-12.0,-0.3333
 2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.48,0.82,0.0001
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.78,-19.0,-0.322
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.4184,116.23,0.0253
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.97,-10.71,-0.0023
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.41,115.08,0.025
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.93,-16.83,-0.0037
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.48,7.32,0.0004
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,720.92,-70.36,-0.0238
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,720.74,-71.08,-0.0241
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.61,-27.0,-0.7941
 2026-12-07 14:42,Day trading (stocks in play),SHOP,SHOP shares,6.0,152.9,917.4,Lost,2026-12-07 16:33,151.8667,-6.2,-0.0068
 2026-12-07 14:45,Day trading (stocks in play),CVNA,CVNA shares,13.0,74.33,966.29,Lost,2026-12-07 14:48,73.88,-5.85,-0.0061
