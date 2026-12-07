@@ -1,12 +1,12 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.45,-9.0,-0.25
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.4723,0.19,0.0
+2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.43,-7.0,-0.1944
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.4763,0.52,0.0001
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.71,-12.0,-0.2034
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.38,110.97,0.0241
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.9201,-18.34,-0.004
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4723,5.91,0.0003
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,721.7,-67.24,-0.0228
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.61,-27.0,-0.7941
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.365,108.92,0.0237
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.925,-17.59,-0.0038
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4763,6.64,0.0004
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,721.87,-66.56,-0.0225
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.6,-26.0,-0.7647
 2026-12-07 14:42,Day trading (stocks in play),SHOP,SHOP shares,6.0,152.9,917.4,Lost,2026-12-07 16:33,151.8667,-6.2,-0.0068
 2026-12-07 14:45,Day trading (stocks in play),CVNA,CVNA shares,13.0,74.33,966.29,Lost,2026-12-07 14:48,73.88,-5.85,-0.0061
 2026-12-07 14:39,Day trading (stocks in play),APP,APP shares,2.0,400.9,801.8,Lost,2026-12-07 14:41,397.22,-7.36,-0.0092
