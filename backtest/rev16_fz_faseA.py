@@ -47,7 +47,7 @@ FRACS = {"F1": 0.01, "F2": 0.1, "F3": 1.0}
 B = [570 + 30 * h for h in range(14)]                      # fronteras 9:30 ... 16:00 (minutos)
 EXIT_LAST = 955                                            # 15:55
 COSTE_RUN = "47916433603"                                  # run conjunto con A-COST (congelado antes de esta fase)
-COSTE_SHA = None                                           # sha256 de cost_momo_<run>.json; se fija antes de lanzar
+COSTE_SHA = "50d1744f4a0866be230c3f4eaf5da3eb766877406da64929b6279c0988da50bd"  # sha256 de cost_momo_47916433603.json (git show)
 N_CTRL, SEED = 200, 20261207
 REGISTRO = "research/registro/alpaca-2026-12-07-intradia-factores.md (sha256 58c3e48e1d...)"
 

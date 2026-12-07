@@ -153,7 +153,7 @@ def main():
         res[k], _ = alpha_vs(r, spy, rf)
     a, d = alpha_vs(port["R2"], spy, rf)
     sens0 = alpha_vs(tot0, spy, rf * 0)[0]
-    thirds = [nw_t(x.values, 20) for x in np.array_split(d, 3)]
+    thirds = [nw_t(np.asarray(x), 20) for x in np.array_split(d, 3)]
     signs = [float(x.mean()) for x in np.array_split(d, 3)]
     tp = trades["R2"]
     conc = float(np.max(np.abs(tp)) / abs(tp.sum())) if len(tp) and tp.sum() != 0 else float("nan")
