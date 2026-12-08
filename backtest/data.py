@@ -40,10 +40,13 @@ def _save(kind, sym, df):
 
 def _frame(rows):
     if not rows:
-        return pd.DataFrame(columns=["o", "h", "l", "c", "v"])
+        return pd.DataFrame(columns=["o", "h", "l", "c", "v"], dtype="float64")
     df = pd.DataFrame(rows).set_index("t").sort_index()
     df = df[~df.index.duplicated(keep="last")]
     return df[["o", "h", "l", "c", "v"]].astype("float64")
+
+
+SIP_FLOOR = datetime(2016, 1, 1, tzinfo=timezone.utc)   # Alpaca's SIP history starts on 2016-01-04
 
 
 class Data:
@@ -58,11 +61,12 @@ class Data:
         for s in symbols:
             df = _load(kind, s)
             if df is not None and len(df):
+                df = df.astype("float64")      # heals frames saved as object by an empty backfill (BUG-A2 fix, 8 dec)
                 out[s] = df
                 first = df.index[0].to_pydatetime()
                 last = df.index[-1].to_pydatetime()
                 # The cache may have been filled by a script that asked for a later start: backfill [start, first).
-                if first > start + timedelta(days=7):
+                if first > max(start, SIP_FLOOR) + timedelta(days=7):
                     todo.setdefault((start, first - timedelta(minutes=1)), []).append(s)
                 if last < self.end - timedelta(days=3):
                     todo.setdefault((last + timedelta(minutes=1), self.end), []).append(s)
@@ -75,7 +79,9 @@ class Data:
                 raw = fetch(chunk, timeframe, since, until)
                 for s in chunk:
                     new = _frame(raw.get(s, []))
-                    df = pd.concat([out[s], new]) if s in out else new
+                    if s in out and not len(new):
+                        continue
+                    df = pd.concat([out[s], new]).astype("float64") if s in out else new
                     df = df[~df.index.duplicated(keep="last")].sort_index()
                     out[s] = df
                     _save(kind, s, df)
