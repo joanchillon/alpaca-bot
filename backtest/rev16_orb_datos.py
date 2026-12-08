@@ -41,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from alpaca_api import DATA, PAPER, iso  # noqa: E402
+from data import HALF_DAYS  # noqa: E402
 from rev16_momo import sha  # noqa: E402
 
 CACHE = os.path.join(os.environ.get("BT_CACHE", os.path.expanduser("~/.btcache")), "orb")
@@ -427,6 +428,8 @@ def load_minutes(d):
         return out
     df = pd.DataFrame(z["ohlcv"], columns=list("ohlcv"))
     df["j"], df["m"] = z["sym"], z["m"]
+    if pd.Timestamp(str(d)) in HALF_DAYS:                 # BUG-A3: la caché guarda horas extendidas de 13:00 a 16:00
+        df = df[df["m"] < 780]
     for j, g in df.groupby("j"):
         out[int(j)] = g.set_index("m")[list("ohlcv")].sort_index()
     return out

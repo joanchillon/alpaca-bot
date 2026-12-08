@@ -56,8 +56,7 @@ def minute_bars(D, day, syms):
         df = DM._frame(raw.get(s, []))
         if len(df):
             df.index = df.index.tz_convert(DM.ET).tz_localize(None)
-            m = mins(df)
-            out[s] = df[(m >= 570) & (m < 960)]
+            out[s] = DM.regular_session(df)                      # BUG-A3: medias sesiones hasta las 13:00
     return out
 
 

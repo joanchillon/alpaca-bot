@@ -255,6 +255,7 @@ def main():
     D = DM.Data()
     five = D.intraday(SYMS, start=datetime(2016, 1, 1, tzinfo=timezone.utc))
     five = {s: df[(df.index >= FIT0) & (df.index < pd.Timestamp(FIT1) + pd.Timedelta(days=1))] for s, df in five.items()}
+    five = {s: df[~df.index.normalize().isin(DM.HALF_DAYS)] for s, df in five.items()}   # BUG-A3: sin medias sesiones
     dly = D.daily(["SPY", "BIL"])
     X, days = build(five)
     fdays = days[WIN:]
