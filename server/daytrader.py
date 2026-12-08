@@ -8,9 +8,12 @@ Each trading day (New York time):
          5 minute bar closed up, and place a buy stop at that bar's high with a stop loss
          0.1 x ATR below. Skip any stock already above its high.
   14:30  cancel entry orders that never triggered
-  15:45  sell everything this strategy holds (15 min before an early close)
+  15:45  sell what this strategy itself bought today (15 min before an early close)
 
-Every order's client_order_id starts with "day-" so the 5 minute GitHub bot leaves it alone.
+Every order's client_order_id starts with "day-" so the 5 minute GitHub bot leaves it alone. The account is shared
+with other strategies (the swing book can hold the same stock), so the day trader only ever cancels its own orders
+and sells its own shares: what its 'day-in' entries bought minus what its own sells (stop loss legs, 'day-' orders)
+sold. It never closes a whole position (DECISIONS #29).
 """
 
 import math
@@ -41,6 +44,11 @@ ENTRY_END = time(14, 30)
 EXIT_AT = time(15, 45)
 DAILY_LOSS_LIMIT = 0.03   # stop trading for the day after losing 3% of the day budget
 UNIVERSE = [s for s in U.ORB if s not in S.WHEEL_UNIVERSE]
+PAGE = 500                # orders per page when the day trader reads its own orders back
+
+
+class OrdersIncomplete(RuntimeError):
+    """The order list could not be read in full: counting its own shares from it could overcount, so sell nothing."""
 
 
 def log(*a):
@@ -95,12 +103,69 @@ class DayTrader:
     def cid(self, sym, kind):
         return f"day-{kind}-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
 
-    def my_orders(self):
+    def _today_start(self):
+        return datetime.combine(self.day or self.now().astimezone(ET).date(), time(0, 0), ET)
+
+    def _own(self, after):
+        """The day trader's own orders since `after`, legs flattened out: ('day-' orders, and the legs of 'day-'
+        parents, whose client ids the broker makes up)."""
         out = []
-        for o in self.api.open_orders(nested=False):       # legs listed on their own, so stop losses show up
-            if str(o.get("client_order_id", "")).startswith("day-") or o["symbol"] in self.plan:
+        for o in self._all_orders(after):
+            if str(o.get("client_order_id", "")).startswith("day-"):
                 out.append(o)
+                out.extend(o.get("legs") or [])
         return out
+
+    def _all_orders(self, after):
+        """Every order of the account since `after`, oldest first, following the pages. The account is shared, so a
+        page can fill up: a cut list would miss the newest orders (its own sells) and overcount its shares. Each next
+        page starts 1 s before the last order seen (Alpaca's `after` is exclusive, to the second) and repeats are
+        dropped by id; a page with nothing new raises OrdersIncomplete."""
+        out, seen = [], set()
+        while True:
+            raw = self.api.orders(status="all", after=after, nested=True, limit=PAGE)
+            page = [o for o in raw if o.get("id") not in seen]
+            out += page
+            seen |= {o.get("id") for o in page}
+            if len(raw) < PAGE:
+                return out
+            if not page or not raw[-1].get("submitted_at"):
+                raise OrdersIncomplete(f"more than {PAGE} orders in one second, or no time to page on")
+            after = datetime.fromisoformat(str(raw[-1]["submitted_at"]).replace("Z", "+00:00")) - timedelta(seconds=1)
+
+    def day_held(self, after=None):
+        """Shares the day trader itself holds now, per symbol: bought by its entries minus sold by its own sells.
+        A 'day-out' sell counts in full while it can still fill (so a retry never sells twice); every other order
+        counts what filled."""
+        held = {}
+        for o in self._own(after or self._today_start()):
+            q = float(o.get("filled_qty") or 0)
+            if o.get("side") == "sell" and str(o.get("client_order_id", "")).startswith("day-out-") \
+                    and o.get("status") not in ("canceled", "expired", "rejected"):
+                q = float(o.get("qty") or 0)
+            held[o["symbol"]] = held.get(o["symbol"], 0.0) + (q if o.get("side") == "buy" else -q)
+        return {s: q for s, q in held.items() if q > 1e-9}
+
+    def my_orders(self):
+        """Open orders of the day trader only: never another strategy's order in the same stock."""
+        try:
+            own = {o.get("id") for o in self._own(self._today_start())}
+        except OrdersIncomplete:            # without the list, only the orders it named itself (legs missed)
+            own = set()
+        return [o for o in self.api.open_orders(nested=False)          # legs listed on their own
+                if str(o.get("client_order_id", "")).startswith("day-") or o.get("id") in own]
+
+    def sell_own(self, symbol, qty, why):
+        """Sell `qty` of the day trader's own shares (never more than the account holds). A sell up to what is held
+        only reduces, so the gate never blocks it."""
+        held = sum(float(p.get("qty") or 0) for p in self.api.positions() if p["symbol"] == symbol)
+        qty = math.floor(min(qty, held) + 1e-9)
+        if qty < 1:
+            return 0
+        orders.server_submit(self.api, "day", {"symbol": symbol, "qty": str(qty), "side": "sell", "type": "market",
+                                               "time_in_force": "day", "client_order_id": self.cid(symbol, "out")})
+        log(f"sold {qty} {symbol}: {why}")
+        return qty
 
     def my_positions(self):
         syms = {o["symbol"] for o in self.my_orders()} | set(self.plan)
@@ -136,6 +201,16 @@ class DayTrader:
         # a later buy by another strategy means the shares are theirs now: leave them
         return sorted(s for s, t in last_day.items() if s in held and s not in self.plan
                       and t.astimezone(ET).date() < today and last_other.get(s, t) <= t)
+
+    def sell_stranded(self, today):
+        try:
+            mine = self.day_held(datetime.combine(today - timedelta(days=7), time(0, 0), ET))
+        except OrdersIncomplete as e:
+            log(f"stranded check skipped, nothing sold: {e}")
+            return
+        for s in self.stranded(today):
+            if mine.get(s):
+                self.sell_own(s, mine[s], "left over from an earlier day's day trade")
 
     # ------------------------------------------------------------ steps
     def prepare(self, today):
@@ -216,9 +291,14 @@ class DayTrader:
         if not any(p["kind"] == "watch" and not p["protected"] for p in self.plan.values()):
             return
         pos = {p["symbol"]: p for p in self.api.positions()}
+        try:
+            own = self.day_held()
+        except OrdersIncomplete as e:
+            log(f"stop losses not placed this time: {e}")
+            return
         for s, p in self.plan.items():
-            if p["kind"] == "watch" and not p["protected"] and s in pos:
-                qty = int(float(pos[s]["qty"]))
+            if p["kind"] == "watch" and not p["protected"] and s in pos and own.get(s):
+                qty = int(min(float(pos[s]["qty"]), own[s]))            # its own shares, not another strategy's
                 orders.server_submit(self.api, "day", dict(symbol=s, qty=str(qty), side="sell", type="stop",
                                                           stop_price=str(p["stop"]), time_in_force="day",
                                                           client_order_id=self.cid(s, "sl")))
@@ -241,37 +321,55 @@ class DayTrader:
             except AlpacaError:
                 pass
         _time.sleep(2)
-        for p in self.api.positions():
-            if p["symbol"] in self.plan:
-                try:
-                    orders.server_close(self.api, "day", p["symbol"])
-                    log(f"sold {p['symbol']} at the end of the day")
-                except AlpacaError as e:
-                    log(f"could not sell {p['symbol']}: {e}")
+        try:
+            own = self.day_held()
+        except OrdersIncomplete as e:
+            log(f"end of day sell skipped this time, nothing sold: {e}")
+            return False
+        # a stop loss whose cancel failed could still fill after the sell and sell twice: wait for it to be gone
+        waiting = {o["symbol"] for o in self.my_orders() if o.get("side") == "sell"
+                   and not str(o.get("client_order_id", "")).startswith("day-out-")}
+        for s in sorted(waiting & set(own)):
+            log(f"not selling {s} yet: its own stop loss is still open")
+        for s, q in own.items():
+            if s in waiting:
+                continue
+            try:
+                self.sell_own(s, q, "end of the day")
+            except AlpacaError as e:
+                log(f"could not sell {s}: {e}")
         _time.sleep(3)
-        left = [p["symbol"] for p in self.api.positions() if p["symbol"] in self.plan]
+        held = {p["symbol"] for p in self.api.positions()}
+        try:
+            left = sorted(s for s in self.day_held() if s in held)
+        except OrdersIncomplete:
+            return False
         if left:
             log(f"still holding {left} after the end of day sell; trying again")
         return not left
 
     def realized_today(self):
-        """Profit of today's closed day trades, from filled 'day-' orders and the sells that closed them."""
-        start = datetime.combine(self.day or self.now().astimezone(ET).date(), time(0, 0), ET)
+        """Profit of today's closed day trades, from the day trader's own filled orders (other strategies' trades
+        in the same stock never count)."""
         flow = {}
-        for o in self.api.orders(status="closed", after=start, nested=False):
-            if o["symbol"] not in self.plan or not float(o.get("filled_qty") or 0):
+        for o in self._own(self._today_start()):
+            if not float(o.get("filled_qty") or 0):
                 continue
             v = float(o["filled_qty"]) * float(o.get("filled_avg_price") or 0)
             flow[o["symbol"]] = flow.get(o["symbol"], 0) + (v if o["side"] == "sell" else -v)
-        held = {p["symbol"] for p in self.api.positions()}
-        return sum(v for s, v in flow.items() if s not in held)
+        open_ = self.day_held()
+        return sum(v for s, v in flow.items() if s not in open_)
 
     def loss_limit_hit(self):
         if _time.time() - getattr(self, "_ll_checked", 0) < 60:
             return False
         self._ll_checked = _time.time()
-        mine = [p for p in self.api.positions() if p["symbol"] in self.plan]
-        pl = sum(float(p.get("unrealized_pl") or 0) for p in mine) + self.realized_today()
+        own = self.day_held()
+        pl = self.realized_today()
+        for p in self.api.positions():                 # only the day trader's share of a position shared with others
+            q = float(p.get("qty") or 0)
+            if p["symbol"] in own and q > 0:
+                pl += float(p.get("unrealized_pl") or 0) * min(1.0, own[p["symbol"]] / q)
         if pl < -DAILY_LOSS_LIMIT * self.budget():
             if "paper" in getattr(self.api, "base", "paper"):          # paper test: keep trading, we want the data; the limit is for real money
                 if not getattr(self, "_ll_logged", False):
@@ -308,9 +406,7 @@ class DayTrader:
             self.prepared = True
         if not getattr(self, "checked_stranded", False) and t >= time(9, 30, 30):
             self.checked_stranded = True
-            for s in self.stranded(today):
-                orders.server_close(self.api, "day", s)
-                log(f"sold {s}: left over from an earlier day's day trade")
+            self.sell_stranded(today)
         if not self.placed and time(9, 35, 5) <= t < time(9, 40):
             self.placed = True                     # first: an error inside must never lead to a second round of entries
             try:

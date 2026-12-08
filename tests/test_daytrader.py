@@ -32,6 +32,7 @@ class Fake:
         self.submitted, self.cancelled, self.closed = [], [], []
         self.pos = []
         self.open = []
+        self.hist = []            # every order sent, as the broker lists it (status/filled_qty set by the test)
 
     def clock(self):
         et = self.t.astimezone(ET)
@@ -48,8 +49,8 @@ class Fake:
     def open_orders(self, nested=True):
         return self.open
 
-    def orders(self, status="all", after=None, nested=True):
-        return []
+    def orders(self, status="all", after=None, nested=True, limit=500):
+        return self.hist
 
     def latest_prices(self, syms):
         return {s: 10.5 for s in syms}
@@ -73,8 +74,17 @@ class Fake:
             raise AlpacaError(422, "not supported")
         o.setdefault("client_order_id", "x")
         self.submitted.append(o)
-        self.open.append({"id": str(len(self.submitted)), **o})
-        return {"id": str(len(self.submitted))}
+        oid = str(len(self.submitted))
+        self.open.append({"id": oid, **o})
+        self.hist.append({"id": oid, "status": "new", "filled_qty": "0", **o})
+        return {"id": oid}
+
+    def fill(self, sym):
+        """The broker fills the day trader's entry in `sym`: the order shows filled and the position appears."""
+        o = next(o for o in self.hist if o["symbol"] == sym and o["side"] == "buy")
+        o.update(status="filled", filled_qty=o["qty"])
+        self.pos = [{"symbol": sym, "qty": o["qty"], "unrealized_pl": "0"}]
+        return o["qty"]
 
     def cancel_order(self, oid):
         self.cancelled.append(oid)
@@ -106,20 +116,25 @@ def test_full_day_with_oto():
     assert len(entries) == 2 and all(o["type"] == "stop" and o["order_class"] == "oto" for o in entries)
     assert all(o["client_order_id"].startswith("day-in-") for o in entries)
     assert float(entries[0]["stop_price"]) == 10.81                      # one cent over the 5 minute high
-    fake.pos = [{"symbol": "AAA", "qty": "10", "unrealized_pl": "0"}]
+    aaa = next(o for o in fake.hist if o["symbol"] == "AAA")
+    aaa.update(status="filled", filled_qty=aaa["qty"])
+    fake.pos = [{"symbol": "AAA", "qty": aaa["qty"], "unrealized_pl": "0"}]
     fake.t = datetime(2026, 12, 3, 14, 31, tzinfo=ET).astimezone(timezone.utc)
     t.step()
     assert t.cancelled
     fake.t = datetime(2026, 12, 3, 15, 46, tzinfo=ET).astimezone(timezone.utc)
     t.step()
-    assert fake.closed == ["AAA"]
+    out = [o for o in fake.submitted if o["side"] == "sell"]
+    assert len(out) == 1 and out[0]["symbol"] == "AAA" and out[0]["qty"] == aaa["qty"]
+    assert out[0]["type"] == "market" and out[0]["client_order_id"].startswith("day-out-AAA-")
+    assert fake.closed == []                                              # never a whole-position close
 
 
 def test_plain_stop_gets_protected_after_fill():
     fake = Fake(datetime(2026, 12, 3, 9, 0, tzinfo=ET), oto_ok=False)
     t = _day(fake, [(9, 5), (9, 35, 6)])
     assert all("order_class" not in o for o in fake.submitted)
-    fake.pos = [{"symbol": "AAA", "qty": "10", "unrealized_pl": "0"}]
+    fake.fill("AAA")
     fake.t = datetime(2026, 12, 3, 9, 50, tzinfo=ET).astimezone(timezone.utc)
     t.step()
     sl = [o for o in fake.submitted if o["side"] == "sell"]
@@ -159,6 +174,7 @@ def _bare_trader(api):
     import daytrader as DT
     t = DT.DayTrader.__new__(DT.DayTrader)
     t.api = api
+    t.now = lambda: datetime(2026, 12, 3, 15, 46, tzinfo=ET).astimezone(timezone.utc)
     t.reset()
     return t
 
@@ -167,15 +183,25 @@ def test_flatten_only_flat_when_broker_is():
     class Api:
         def __init__(self, stuck):
             self.stuck = stuck
+            self.sells = []
 
         def open_orders(self, nested=True):
             return []
 
+        def orders(self, status="all", after=None, nested=True, limit=500):
+            return [{"id": "1", "symbol": "AAA", "side": "buy", "qty": "5", "filled_qty": "5", "status": "filled",
+                     "client_order_id": "day-in-AAA-1"}] + self.sells
+
         def positions(self):
             return [{"symbol": "AAA", "qty": "5"}] if self.stuck else []
 
-        def close_position(self, s):
-            pass
+        def account(self):
+            return {"equity": "100000", "cash": "100000"}
+
+        def submit_order(self, **o):         # the sell is sent but never fills (stuck) or the broker shows it gone
+            if not self.stuck:
+                self.sells.append({"id": "2", "status": "filled", "filled_qty": o["qty"], **o})
+            return {"id": "2"}
 
     import daytrader as DT
     DT._time.sleep = lambda s: None
@@ -194,7 +220,7 @@ def test_stranded_leaves_other_strategies_shares():
         def positions(self):
             return [{"symbol": "OLD", "qty": "5"}, {"symbol": "SWG", "qty": "7"}]
 
-        def orders(self, status="all", after=None, nested=True):
+        def orders(self, status="all", after=None, nested=True, limit=500):
             return [
                 {"symbol": "OLD", "side": "buy", "filled_qty": "5", "client_order_id": "day-in-OLD-1", "filled_at": "2026-12-03T15:00:00Z"},
                 {"symbol": "SWG", "side": "buy", "filled_qty": "3", "client_order_id": "day-in-SWG-1", "filled_at": "2026-12-03T15:00:00Z"},
@@ -203,3 +229,145 @@ def test_stranded_leaves_other_strategies_shares():
 
     t = _bare_trader(Api())
     assert t.stranded(date(2026, 12, 7)) == ["OLD"]
+
+
+def test_flatten_never_sells_another_strategys_shares():
+    """PANW, 3 Dec: the day trader bought and sold 2 in the morning; the swing book bought 4 at 15:26. The 15:45
+    end of day sell closed the whole position, swing shares included. Now it sells only its own net shares."""
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+
+    class Api:
+        def __init__(self, day_left):
+            self.pos = {"PANW": 4.0 + day_left}
+            self.sent, self.cancelled, self.closed = [], [], []
+            self.hist = [
+                {"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+                 "client_order_id": "day-in-PANW-1",
+                 "legs": [{"id": "l1", "symbol": "PANW", "side": "sell", "qty": "2", "filled_qty": str(2 - day_left),
+                           "status": "filled" if day_left == 0 else "held", "client_order_id": "c0ffee"}]},
+                {"id": "s1", "symbol": "PANW", "side": "buy", "qty": "4", "filled_qty": "4", "status": "filled",
+                 "client_order_id": "swing-PANW-1"}]
+            self.open = [{"id": "s2", "symbol": "PANW", "side": "sell", "type": "stop", "client_order_id": "swing-sl-PANW"}]
+            if day_left:
+                self.open.append({"id": "l1", "symbol": "PANW", "side": "sell", "type": "stop", "client_order_id": "c0ffee"})
+
+        def orders(self, status="all", after=None, nested=True, limit=500):
+            return self.hist
+
+        def open_orders(self, nested=True):
+            return self.open
+
+        def cancel_order(self, oid):
+            self.cancelled.append(oid)
+            self.open = [o for o in self.open if o["id"] != oid]
+
+        def positions(self):
+            return [{"symbol": s, "qty": str(q), "unrealized_pl": "0"} for s, q in self.pos.items() if q]
+
+        def account(self):
+            return {"equity": "100000", "cash": "100000"}
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            self.pos[o["symbol"]] -= float(o["qty"])
+            self.hist.append({"id": "o%d" % len(self.sent), "status": "filled", "filled_qty": o["qty"], **o})
+            return {"id": "x"}
+
+        def close_position(self, s):
+            self.closed.append(s)
+
+    # day trade already closed by its stop loss: nothing to sell, the swing's 4 shares and its stop stay
+    api = Api(day_left=0)
+    t = _bare_trader(api)
+    t.plan = {"PANW": {}}
+    assert t.flatten() is True
+    assert api.sent == [] and api.closed == [] and "s2" not in api.cancelled
+    assert api.pos["PANW"] == 4.0
+
+    # day trade still open (2 of its own + 4 swing): it cancels its own stop leg and sells exactly 2
+    api = Api(day_left=2)
+    t = _bare_trader(api)
+    t.plan = {"PANW": {}}
+    assert t.flatten() is True
+    assert api.cancelled == ["l1"]
+    assert [(o["symbol"], o["side"], o["qty"]) for o in api.sent] == [("PANW", "sell", "2")]
+    assert api.closed == [] and api.pos["PANW"] == 4.0
+    assert t.flatten() is True and len(api.sent) == 1                    # a retry never sells twice
+
+
+def _orders_api(pages, open_=()):
+    """A broker whose order list comes in the given pages (one per call, keyed by call number)."""
+    class Api:
+        def __init__(self):
+            self.calls, self.sent, self.cancelled = [], [], []
+
+        def orders(self, status="all", after=None, nested=True, limit=500):
+            self.calls.append(after)
+            return pages[min(len(self.calls), len(pages)) - 1]
+
+        def open_orders(self, nested=True):
+            return list(open_)
+
+        def cancel_order(self, oid):
+            self.cancelled.append(oid)
+
+        def positions(self):
+            return [{"symbol": "PANW", "qty": "6", "unrealized_pl": "0"}]
+
+        def account(self):
+            return {"equity": "100000", "cash": "100000"}
+
+        def submit_order(self, **o):
+            self.sent.append(o)
+            return {"id": "x"}
+    return Api()
+
+
+def _other(i):
+    return {"id": f"x{i}", "symbol": "SPY", "side": "buy", "qty": "1", "filled_qty": "1", "status": "filled",
+            "client_order_id": f"swing-SPY-{i}", "submitted_at": "2026-12-03T15:00:00Z"}
+
+
+def test_own_orders_follow_the_pages():
+    """The account is shared: a full page must not hide the newest orders (the day trader's own sells)."""
+    import daytrader as DT
+    buy = {"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+           "client_order_id": "day-in-PANW-1", "submitted_at": "2026-12-03T14:37:00Z"}
+    first = [buy] + [_other(i) for i in range(DT.PAGE - 1)]
+    sell = {"id": "d2", "symbol": "PANW", "side": "sell", "qty": "2", "filled_qty": "2", "status": "filled",
+            "client_order_id": "day-sl-PANW-1", "submitted_at": "2026-12-03T14:46:00Z"}
+    api = _orders_api([first, [first[-1], sell]])
+    t = _bare_trader(api)
+    assert t.day_held() == {}                                           # the sell on page 2 was counted
+    assert len(api.calls) == 2 and api.calls[1] < datetime(2026, 12, 3, 15, 0, tzinfo=timezone.utc)
+
+
+def test_cut_order_list_sells_nothing():
+    """A full page that brings nothing new (cannot page on): flatten, the stranded check and protect sell nothing."""
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+    page = [{"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+             "client_order_id": "day-in-PANW-1", "submitted_at": "2026-12-03T14:37:00Z"}] + \
+           [_other(i) for i in range(DT.PAGE - 1)]
+    api = _orders_api([page])
+    t = _bare_trader(api)
+    t.plan = {"PANW": {"kind": "watch", "protected": False, "stop": 1.0}}
+    assert t.flatten() is False
+    t.sell_stranded(datetime(2026, 12, 4).date())
+    t.protect()
+    assert api.sent == []
+
+
+def test_flatten_waits_for_its_own_stop_to_be_gone():
+    """A stop loss whose cancel failed could fill after the end of day sell: no sell while it is still open."""
+    import daytrader as DT
+    DT._time.sleep = lambda s: None
+    buy = {"id": "d1", "symbol": "PANW", "side": "buy", "qty": "2", "filled_qty": "2", "status": "filled",
+           "client_order_id": "day-in-PANW-1"}
+    stop = {"id": "d2", "symbol": "PANW", "side": "sell", "type": "stop", "client_order_id": "day-sl-PANW-1"}
+    api = _orders_api([[buy, dict(stop, status="new", qty="2", filled_qty="0")]], open_=[stop])
+    t = _bare_trader(api)
+    t.plan = {"PANW": {}}
+    assert t.flatten() is False
+    assert api.cancelled == ["d2"] and api.sent == []
