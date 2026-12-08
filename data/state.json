@@ -38,15 +38,15 @@
  "last_daily": "2026-12-07",
  "last_equity_hour": "2026-12-08 14",
  "last_fill_ids": [
-  "20261208093858205::8efc7a04-6266-47df-8114-7fbd8fd0b92f"
+  "20261208094046224::043837fd-4d95-455b-8caa-69d90e8f61cc"
  ],
- "last_fill_time": "2026-12-08T14:38:58.20561Z",
+ "last_fill_time": "2026-12-08T14:40:46.22468Z",
  "last_options": "2026-12-07",
  "last_sweep": "2026-12-07",
  "last_swing": "2026-12-07",
  "owned": {
   "CMCSA": "day",
-  "JNJ": "day",
+  "NOW": "day",
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
