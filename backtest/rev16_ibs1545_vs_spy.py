@@ -14,6 +14,7 @@ escalado al mismo riesgo? 2020-01-02 a 2026-11-30, costes 5 y 10 pb por lado.
   - Canario de fuga: la señal de MAÑANA (desplazada) debe dar |t| > 5 (absurdo); si no, el pipeline está mal.
     Smoke con barras sintéticas: canario t = -18,7; señal real t = -1,0 (ruido).
 Barras pedidas aparte de la caché (sin data.py, no le afecta AUD-A-D2), adjustment=all, sin claves de trading.
+v2 (BUG-A2): medias sesiones excluidas por calendario, no por número de barras.
 Salida: results/rev16/ibs1545_vs_spy_<run>.json y .md.
 """
 import hashlib
@@ -35,6 +36,11 @@ SIG, BUY, CASH, BENCH = "SPY", "IVV", "BIL", "SPY"
 START, END = "2020-01-02", "2026-12-01"
 ET = "America/New_York"
 COSTS = (0.0005, 0.0010)
+# Sesiones de NYSE con cierre a las 13:00 ET (calendario de la bolsa). Las barras SIP traen horas extendidas, así que
+# contar barras NO las detecta (BUG-A2: la versión anterior excluía 0 días).
+HALF_DAYS = pd.to_datetime(["2020-11-27", "2020-12-24", "2021-11-26", "2022-11-25", "2023-07-03", "2023-11-24",
+                            "2024-07-03", "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28", "2025-12-24",
+                            "2026-11-27"])
 LAGS = 5
 
 
@@ -126,7 +132,7 @@ def main():
     r_buy, r_spy, rf = c[BUY].pct_change(), c[BENCH].pct_change(), c[CASH].pct_change()
     ps, ns = pos_1545(m5)
     full = m5.groupby(m5.index.normalize()).size().reindex(days).fillna(0)
-    corto = full < 70
+    corto = pd.Series(days.isin(HALF_DAYS), index=days) | (full < 70)
     ps, ns = ps.reindex(days), ns.reindex(days).fillna(0)
     sig1545 = ps.where((ns >= 60) & ~corto)
     d0 = dd[SIG].reindex(days)

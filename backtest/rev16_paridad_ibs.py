@@ -35,6 +35,11 @@ START, END = "2020-01-02", "2026-12-01"
 PARIDAD_MIN = 0.90
 ET = "America/New_York"
 COSTS = (0.0005, 0.0010)
+# Sesiones de NYSE con cierre a las 13:00 ET (calendario de la bolsa). Las barras SIP traen horas extendidas, así que
+# contar barras NO las detecta (BUG-A2: la versión anterior excluía 0 días).
+HALF_DAYS = pd.to_datetime(["2020-11-27", "2020-12-24", "2021-11-26", "2022-11-25", "2023-07-03", "2023-11-24",
+                            "2024-07-03", "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28", "2025-12-24",
+                            "2026-11-27"])
 
 
 def frame(rows):
@@ -123,7 +128,7 @@ def main():
         pi, ni = pos_1545(iex5[s])
         ps, ns = pos_1545(sip5[s])
         full = sip5[s].groupby(sip5[s].index.normalize()).size().reindex(days).fillna(0)
-        corto = full < 70                                            # cierre a las 13:00 (o día incompleto)
+        corto = pd.Series(days.isin(HALF_DAYS), index=days) | (full < 70)  #                                            # cierre a las 13:00 (o día incompleto)
         pc = ((d["c"] - d["l"]) / (d["h"] - d["l"])).where(d["h"] > d["l"])
         pi, ps, ni, ns = pi.reindex(days), ps.reindex(days), ni.reindex(days).fillna(0), ns.reindex(days).fillna(0)
         m5 = sip5[s].index.hour * 60 + sip5[s].index.minute
