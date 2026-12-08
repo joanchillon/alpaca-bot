@@ -1,0 +1,115 @@
+{
+ "registro": "research/registro/alpaca-2026-12-08-periodicidad-intradia-v2.md (sha256 8a27808fa2ef81f0...)",
+ "script_sha256": "c04c19e09607fde0e1432e4daa6ba090e4e3646d37dad55fe11b6fdf933105f7",
+ "commit": "0e8f3df0ea27e54aca4de3e6df408b15648dd1cc",
+ "run_id": "48180353705",
+ "cache": "/home/runner/.btcache_t2_fresh_48180353705",
+ "generado_utc": "2026-12-08T22:49:20.372052+00:00",
+ "cobertura": {
+  "SPY": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81710,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "QQQ": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81689,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "IWM": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81612,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "DIA": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81526,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 2
+  },
+  "XLB": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81438,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 5
+  },
+  "XLE": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81589,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 1
+  },
+  "XLF": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81563,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "XLI": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81444,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLK": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81471,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 4
+  },
+  "XLP": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81441,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLU": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81460,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 5
+  },
+  "XLV": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81453,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLY": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81437,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  }
+ },
+ "d3_sesiones_excluidas": [
+  "2018-11-23",
+  "2019-07-03",
+  "2019-11-29",
+  "2019-12-24",
+  "2020-03-09",
+  "2020-03-12",
+  "2020-03-16",
+  "2020-03-18",
+  "2020-11-27",
+  "2020-12-24",
+  "2022-11-25"
+ ],
+ "sesiones_ajuste": 998
+}

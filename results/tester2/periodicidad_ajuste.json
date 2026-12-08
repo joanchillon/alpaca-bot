@@ -1,0 +1,386 @@
+{
+ "etiqueta": "BACKTEST (ajuste, fase A)",
+ "registro": "research/registro/alpaca-2026-12-08-periodicidad-intradia-v2.md (sha256 8a27808fa2ef81f0...)",
+ "script_sha256": "c04c19e09607fde0e1432e4daa6ba090e4e3646d37dad55fe11b6fdf933105f7",
+ "commit": "0e8f3df0ea27e54aca4de3e6df408b15648dd1cc",
+ "run_id": "48180353705",
+ "cache": "/home/runner/.btcache_t2_fresh_48180353705",
+ "coste": {
+  "SPY": 2.0,
+  "QQQ": 2.0,
+  "IWM": 2.9999999999999996,
+  "DIA": 2.9999999999999996,
+  "XLB": 2.9999999999999996,
+  "XLE": 2.9999999999999996,
+  "XLF": 2.9999999999999996,
+  "XLI": 2.9999999999999996,
+  "XLK": 2.9999999999999996,
+  "XLP": 2.9999999999999996,
+  "XLU": 2.9999999999999996,
+  "XLV": 2.9999999999999996,
+  "XLY": 2.9999999999999996
+ },
+ "coste_fuente": "results/coste605_2026-12/r605.json (local) sha256 8f360d23c1addb6980a09275854122715247f9fd18dce4f7fe661c68510df71c",
+ "generado_utc": "2026-12-08T22:49:20.372052+00:00",
+ "d3_sesiones_excluidas": [
+  "2018-11-23",
+  "2019-07-03",
+  "2019-11-29",
+  "2019-12-24",
+  "2020-03-09",
+  "2020-03-12",
+  "2020-03-16",
+  "2020-03-18",
+  "2020-11-27",
+  "2020-12-24",
+  "2022-11-25"
+ ],
+ "cobertura": {
+  "SPY": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81710,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "QQQ": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81689,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "IWM": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81612,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "DIA": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81526,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 2
+  },
+  "XLB": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81438,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 5
+  },
+  "XLE": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81589,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 1
+  },
+  "XLF": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81563,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 0
+  },
+  "XLI": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81444,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLK": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81471,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 4
+  },
+  "XLP": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81441,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLU": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81460,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 5
+  },
+  "XLV": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81453,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  },
+  "XLY": {
+   "primera_barra": "2018-11-01 09:30:00",
+   "ultima_barra": "2022-12-30 15:55:00",
+   "barras": 81437,
+   "sesiones": 1048,
+   "franjas_sin_dato_ajuste": 6
+  }
+ },
+ "sesiones_ajuste": 998,
+ "canario": "rechazado",
+ "principal": {
+  "operaciones": 1930,
+  "dias": 998,
+  "media_anual": -0.23534817405118472,
+  "t_nw5": -4.328342276908502,
+  "media_por_op_pb": -4.82929265776549,
+  "anios_positivos": 0,
+  "por_anio": {
+   "2019": -0.09641667864837647,
+   "2020": -0.3521374146869558,
+   "2021": -0.09986351337141589,
+   "2022": -0.3836358762419913
+  },
+  "max_op_sobre_ganancia": null
+ },
+ "estres_2x": {
+  "operaciones": 1930,
+  "dias": 998,
+  "media_anual": -0.5109826429890604,
+  "t_nw5": -8.46747728088344,
+  "media_por_op_pb": -10.485251206988286,
+  "anios_positivos": 0,
+  "por_anio": {
+   "2019": -0.16921667864837645,
+   "2020": -0.7699374146869558,
+   "2021": -0.31606351337141586,
+   "2022": -0.7684358762419913
+  },
+  "max_op_sobre_ganancia": null
+ },
+ "reparto_franja": {
+  "0": 343,
+  "1": 225,
+  "2": 197,
+  "3": 175,
+  "4": 149,
+  "5": 118,
+  "6": 72,
+  "7": 81,
+  "8": 175,
+  "9": 170,
+  "10": 123,
+  "11": 102
+ },
+ "reparto_etf": {
+  "XLE": 829,
+  "QQQ": 326,
+  "IWM": 161,
+  "XLU": 155,
+  "XLY": 133,
+  "XLK": 106,
+  "XLF": 78,
+  "XLB": 51,
+  "XLI": 45,
+  "XLV": 22,
+  "XLP": 18,
+  "SPY": 6
+ },
+ "por_etf_vs_coste": {
+  "SPY": {
+   "operaciones": 6,
+   "bruto_medio_pb": -11.561866993438642,
+   "coste_ida_vuelta_pb": 4.0,
+   "neto_medio_pb": -15.56186699343864
+  },
+  "QQQ": {
+   "operaciones": 326,
+   "bruto_medio_pb": -2.4210863579999367,
+   "coste_ida_vuelta_pb": 4.0,
+   "neto_medio_pb": -6.421086357999937
+  },
+  "IWM": {
+   "operaciones": 161,
+   "bruto_medio_pb": -1.1130702760346585,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -7.113070276034659
+  },
+  "XLB": {
+   "operaciones": 51,
+   "bruto_medio_pb": 9.523714525947295,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": 3.5237145259472946
+  },
+  "XLE": {
+   "operaciones": 829,
+   "bruto_medio_pb": 1.7409176401776092,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -4.25908235982239
+  },
+  "XLF": {
+   "operaciones": 78,
+   "bruto_medio_pb": 1.5729945962403646,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -4.427005403759635
+  },
+  "XLI": {
+   "operaciones": 45,
+   "bruto_medio_pb": -5.206658489189689,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -11.206658489189689
+  },
+  "XLK": {
+   "operaciones": 106,
+   "bruto_medio_pb": -2.426708183122684,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -8.426708183122685
+  },
+  "XLP": {
+   "operaciones": 18,
+   "bruto_medio_pb": 15.878311414877006,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": 9.878311414877007
+  },
+  "XLU": {
+   "operaciones": 155,
+   "bruto_medio_pb": 3.1316066328735137,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -2.868393367126486
+  },
+  "XLV": {
+   "operaciones": 22,
+   "bruto_medio_pb": -5.1786344670383775,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -11.178634467038377
+  },
+  "XLY": {
+   "operaciones": 133,
+   "bruto_medio_pb": 3.127391885125573,
+   "coste_ida_vuelta_pb": 5.999999999999999,
+   "neto_medio_pb": -2.8726081148744265
+  }
+ },
+ "informativo_entrada_apertura": {
+  "operaciones": 1930,
+  "dias": 998,
+  "media_anual": -0.23454364892882917,
+  "t_nw5": -4.328963910647864,
+  "media_por_op_pb": -4.8127839795824405,
+  "anios_positivos": 0,
+  "por_anio": {
+   "2019": -0.0958510945880532,
+   "2020": -0.3493256613960578,
+   "2021": -0.10156601771939613,
+   "2022": -0.3821245343559037
+  },
+  "max_op_sobre_ganancia": null,
+  "sin_barra_de_apertura": 0
+ },
+ "hora_equivocada": {
+  "operaciones": 2477,
+  "dias": 998,
+  "media_anual": -0.3808083832337284,
+  "t_nw5": -6.414885417974352,
+  "media_por_op_pb": -6.088502580362525,
+  "anios_positivos": 0,
+  "por_anio": {
+   "2019": -0.1643402614941331,
+   "2020": -0.4241339385609204,
+   "2021": -0.32944899872686734,
+   "2022": -0.5901988903738767
+  },
+  "max_op_sobre_ganancia": null
+ },
+ "control_negativo": {
+  "sorteos": 200,
+  "semilla": 20261208,
+  "mediana_t": -6.100766641445672,
+  "p95_t": -4.875651794669496,
+  "para": false
+ },
+ "control_positivo": {
+  "frac_dias_XLK_k8": 0.9519038076152304,
+  "t_nw5_franja_k8": 18.033561697414502,
+  "t_nw5_total_informativo": 4.396837563055754,
+  "pasa": true
+ },
+ "antifuturo": {
+  "momentos": 20,
+  "sin_cambios": true
+ },
+ "informativo": {
+  "umbral_1x_coste": {
+   "operaciones": 5335,
+   "dias": 998,
+   "media_anual": -0.7488420881152278,
+   "t_nw5": -10.94791749892419,
+   "media_por_op_pb": -5.5588610995001355,
+   "anios_positivos": 0,
+   "por_anio": {
+    "2019": -0.6455035326984204,
+    "2020": -0.7479129986110904,
+    "2021": -0.7335996016923146,
+    "2022": -0.8386362635814971
+   },
+   "max_op_sobre_ganancia": null
+  },
+  "ventana_10": {
+   "operaciones": 3403,
+   "dias": 998,
+   "media_anual": -0.49876841709053915,
+   "t_nw5": -7.987629672133875,
+   "media_por_op_pb": -5.8045291532723,
+   "anios_positivos": 0,
+   "por_anio": {
+    "2019": -0.2622283874000945,
+    "2020": -0.681062745398936,
+    "2021": -0.4946309853511568,
+    "2022": -0.5373591527083764
+   },
+   "max_op_sobre_ganancia": null
+  },
+  "ventana_40": {
+   "operaciones": 921,
+   "dias": 998,
+   "media_anual": -0.09440471937774747,
+   "t_nw5": -1.9956922201751226,
+   "media_por_op_pb": -4.059420830489287,
+   "anios_positivos": 0,
+   "por_anio": {
+    "2019": -0.012745362980261693,
+    "2020": -0.13704476162836726,
+    "2021": -0.05933327267511203,
+    "2022": -0.16474926120432243
+   },
+   "max_op_sobre_ganancia": null
+  },
+  "top3": {
+   "operaciones": 1930,
+   "dias": 998,
+   "media_anual": -0.2516959629453345,
+   "t_nw5": -5.422691875447863,
+   "media_por_op_pb": -5.164745682610492,
+   "anios_positivos": 0,
+   "por_anio": {
+    "2019": -0.08712398668691619,
+    "2020": -0.41054766265321185,
+    "2021": -0.07759394922589227,
+    "2022": -0.4215303181778044
+   },
+   "max_op_sobre_ganancia": null
+  },
+  "mae_mediana_pb": -13.548319832125678,
+  "mfe_mediana_pb": 14.914244023674916
+ },
+ "fase_A": {
+  "t_ge_2": false,
+  "ops_ge_200": true,
+  "anios_pos_ge_3": false,
+  "concentracion_ok": false,
+  "mejor_que_hora_equivocada": true,
+  "controles_ok": true,
+  "pasa": false
+ }
+}
