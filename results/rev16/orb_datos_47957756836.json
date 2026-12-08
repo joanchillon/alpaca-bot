@@ -1,0 +1,102 @@
+{
+ "tipo": "A-ORB datos",
+ "codigo_sha": "c7e8e3366522423906c0767575799ffedf22d0b8",
+ "ejecucion": "47957756836",
+ "registro": "research/registro/alpaca-2026-12-07-orb-fiel.md (aceptado 5d01bc32)",
+ "estado": "completo",
+ "minutos": 97.00573505560557,
+ "recuentos": {
+  "assets_total": 33597,
+  "activas": 14464,
+  "inactivas": 19133,
+  "excluidos_por_motivo": {
+   "warrant/unit/derecho/preferente/deuda": 3347,
+   "etf/fondo": 7350,
+   "sufijo no ordinario": 434,
+   "dudoso: m\u00e1s de un registro": 258
+  },
+  "inactivas_ordinarias": 15704,
+  "inactivas_con_diarias": 1069,
+  "cobertura_deslistadas": 0.06807182883341824,
+  "etiqueta_supervivencia": "con sesgo de supervivencia",
+  "vidas": {
+   "vidas": 6683,
+   "simbolos_varias_vidas": 58,
+   "vidas_dudosas_salto": 0,
+   "simbolos_sin_datos": 15300
+  },
+  "por_anio": {
+   "2016": {
+    "simbolos_con_datos": 3635,
+    "simbolos_en_universo_algun_dia": 1198,
+    "universo_medio_diario": 577.9880952380952,
+    "elegidas_medias_dia": 19.831223628691983
+   },
+   "2017": {
+    "simbolos_con_datos": 3873,
+    "simbolos_en_universo_algun_dia": 1209,
+    "universo_medio_diario": 587.01593625498,
+    "elegidas_medias_dia": 19.752988047808763
+   },
+   "2018": {
+    "simbolos_con_datos": 4128,
+    "simbolos_en_universo_algun_dia": 1392,
+    "universo_medio_diario": 714.1115537848606,
+    "elegidas_medias_dia": 19.796812749003983
+   },
+   "2019": {
+    "simbolos_con_datos": 4200,
+    "simbolos_en_universo_algun_dia": 1378,
+    "universo_medio_diario": 676.4444444444445,
+    "elegidas_medias_dia": 19.80952380952381
+   },
+   "2020": {
+    "simbolos_con_datos": 4224,
+    "simbolos_en_universo_algun_dia": 1828,
+    "universo_medio_diario": 861.2371541501976,
+    "elegidas_medias_dia": 19.85375494071146
+   },
+   "2021": {
+    "simbolos_con_datos": 4650,
+    "simbolos_en_universo_algun_dia": 2034,
+    "universo_medio_diario": 895.5793650793651,
+    "elegidas_medias_dia": 19.833333333333332
+   },
+   "2022": {
+    "simbolos_con_datos": 4625,
+    "simbolos_en_universo_algun_dia": 1718,
+    "universo_medio_diario": 890.7490039840637,
+    "elegidas_medias_dia": 19.828685258964143
+   },
+   "2023": {
+    "simbolos_con_datos": 4627,
+    "simbolos_en_universo_algun_dia": 1542,
+    "universo_medio_diario": 747.708,
+    "elegidas_medias_dia": 19.832
+   },
+   "2024": {
+    "simbolos_con_datos": 4800,
+    "simbolos_en_universo_algun_dia": 1674,
+    "universo_medio_diario": 800.1666666666666,
+    "elegidas_medias_dia": 19.88888888888889
+   },
+   "2025": {
+    "simbolos_con_datos": 5180,
+    "simbolos_en_universo_algun_dia": 2091,
+    "universo_medio_diario": 1046.716,
+    "elegidas_medias_dia": 19.912
+   },
+   "2026": {
+    "simbolos_con_datos": 5407,
+    "simbolos_en_universo_algun_dia": 2222,
+    "universo_medio_diario": 1245.183406113537,
+    "elegidas_medias_dia": 19.90829694323144
+   }
+  },
+  "operaciones_ordenadas": 54124,
+  "dias_con_ordenes": 2728,
+  "vidas_elegidas": 3060,
+  "reserva_control": 47433,
+  "ordenes_en_segunda_vida_o_posterior": 49
+ }
+}
