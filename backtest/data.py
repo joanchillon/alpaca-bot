@@ -59,16 +59,20 @@ class Data:
             df = _load(kind, s)
             if df is not None and len(df):
                 out[s] = df
+                first = df.index[0].to_pydatetime()
                 last = df.index[-1].to_pydatetime()
+                # The cache may have been filled by a script that asked for a later start: backfill [start, first).
+                if first > start + timedelta(days=7):
+                    todo.setdefault((start, first - timedelta(minutes=1)), []).append(s)
                 if last < self.end - timedelta(days=3):
-                    todo.setdefault(last + timedelta(minutes=1), []).append(s)
+                    todo.setdefault((last + timedelta(minutes=1), self.end), []).append(s)
             else:
-                todo.setdefault(start, []).append(s)
-        for since, syms in todo.items():
+                todo.setdefault((start, self.end), []).append(s)
+        for (since, until), syms in todo.items():
             for i in range(0, len(syms), 20):
                 chunk = syms[i:i + 20]
                 t0 = time.time()
-                raw = fetch(chunk, timeframe, since, self.end)
+                raw = fetch(chunk, timeframe, since, until)
                 for s in chunk:
                     new = _frame(raw.get(s, []))
                     df = pd.concat([out[s], new]) if s in out else new
