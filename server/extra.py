@@ -12,6 +12,8 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
+import own as O
 import settings as S
 from alpaca_api import Alpaca
 
@@ -43,9 +45,14 @@ class Base:
         return float(self.api.account()["equity"]) * S.ALLOC.get(self.key, 0)
 
     def holding(self):
-        for p in self.api.positions():
-            if p["symbol"] in self.symbols and float(p["qty"]) > 0:
-                return p
+        """Its own shares only (own.py, DECISIONS #30): the account is shared, another strategy may hold the same
+        fund. Raises own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
+        mine = O.held(self.api, f"{self.key}-", self.now())
+        positions = self.api.positions()
+        O.note_unowned(positions, self.symbols, mine, self.key, self.now())
+        for p in positions:
+            if p["symbol"] in self.symbols and mine.get(p["symbol"]) and float(p["qty"]) > 0:
+                return dict(p, qty=str(min(float(p["qty"]), mine[p["symbol"]])))
         return None
 
     def buy(self, sym, why):
@@ -55,14 +62,19 @@ class Base:
         px = self.api.latest_prices([sym]).get(sym)
         qty = math.floor(self.money() / px) if px else 0
         if qty >= 1:
-            self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="day",
-                                  client_order_id=self.cid(sym))
+            orders.server_submit(self.api, self.key, dict(symbol=sym, qty=str(qty), side="buy", type="market",
+                                                          time_in_force="day", client_order_id=self.cid(sym)), est_price=px)
             log(self.key, f"buy {qty} {sym}: {why}")
         self.entered = True
 
     def sell(self, pos, why):
-        self.api.close_position(pos["symbol"])
-        log(self.key, f"sell {pos['symbol']}: {why}")
+        """Sells its own shares (pos from holding()), never the whole position."""
+        qty = O.sellable(self.api, pos["symbol"], float(pos["qty"]))
+        if qty < 1:
+            return
+        orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(qty), side="sell", type="market",
+                                                      time_in_force="day", client_order_id=self.cid(pos["symbol"])))
+        log(self.key, f"sell {qty} {pos['symbol']}: {why}")
 
     def today_bars(self, sym, until=None):
         now = self.now()

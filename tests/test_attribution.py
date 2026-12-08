@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import bot  # noqa: E402
+import fills_io  # noqa: E402
 import health  # noqa: E402
 
 CLOSE_ID = "syn-close-emr"
@@ -130,8 +131,8 @@ SYN_FILLS = [
 ]
 
 
-def test_relabel_of_close_fills_in_saved_data():
-    """Close fills already saved under "daily" move to swing; nothing else moves; second run changes nothing."""
+def test_close_fills_read_with_the_right_strategy_and_the_file_untouched():
+    """Close fills written under "daily" are read as swing; nothing else moves; fills.csv is never rewritten (A 1.x)."""
     def run(d):
         _orders_csv(d, SYN_ORDERS)
         path = os.path.join(d, "fills.csv")
@@ -139,30 +140,28 @@ def test_relabel_of_close_fills_in_saved_data():
             w = csv.writer(f)
             w.writerow(bot.FILL_HEADER)
             w.writerows(SYN_FILLS)
+        with open(path, "rb") as f:
+            raw_before = f.read()
         old = health.TEST_START
         health.TEST_START = "2026-01-01"
         try:
-            before = _fills(d)
-            pl_before = health.strategy_pl(path, {})
             n = bot.relabel_fills()
-            after = _fills(d)
-            pl_after = health.strategy_pl(path, {})
+            pl = health.strategy_pl(path, {})
         finally:
             health.TEST_START = old
-        assert n == 3
-        assert bot.relabel_fills() == 0                                  # safe to run every time
-        changed = [(a, b) for a, b in zip(before, after) if a != b]
-        assert len(changed) == 3 and len(after) == len(before)
-        for a, b in changed:
-            assert a["strategy"] == "daily" and b["strategy"] == "swing"
-            assert {k: v for k, v in a.items() if k != "strategy"} == {k: v for k, v in b.items() if k != "strategy"}
-        # old labels: swing looks like -1500 (buys only), daily like +1480 (sells only); really swing lost 20
-        assert round(pl_before["swing"]) == -1500 and round(pl_before["daily"]) == 1480
-        assert round(pl_after["swing"], 2) == -20.0 and abs(pl_after.get("daily", 0)) < 0.01
-        for k in pl_before:                                              # every other strategy is untouched
-            if k not in ("swing", "daily"):
-                assert pl_after[k] == pl_before[k]
-        assert abs(sum(pl_after.values()) - sum(pl_before.values())) < 0.01   # total money unchanged
+        with open(path, "rb") as f:
+            assert f.read() == raw_before                                # raw file byte for byte
+        assert n == 3 and bot.relabel_fills() == 3                       # a count, the same every time
+        written, read = _fills(d), fills_io.load_fills(d)
+        moved = [(a, b) for a, b in zip(written, read) if a["strategy"] != b["strategy"]]
+        assert len(moved) == 3 and len(read) == len(written)
+        for a, b in moved:
+            assert a["strategy"] == "daily" and b["strategy"] == "swing" and b["strategy_recorded"] == "daily"
+            same = {k: v for k, v in b.items() if k not in ("strategy", "strategy_recorded")}
+            assert {k: v for k, v in a.items() if k != "strategy"} == same
+        # read with the order log: swing really lost 20, daily has nothing
+        assert round(pl["swing"], 2) == -20.0 and abs(pl.get("daily", 0)) < 0.01
+        assert round(pl["crypto"]) == -300 and round(pl["day"]) == 4
     _with_data(run)
 
 

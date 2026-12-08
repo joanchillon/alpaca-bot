@@ -1,0 +1,57 @@
+name: Research without keys
+
+# Momentum cost capture for the Dec 16 review (scripts/momo_costs.py). No secrets at all.
+# Yahoo keeps 1 minute bars only a few days, so this runs several times a day (scheduled runs are often skipped)
+# and is idempotent: raw files are written once and never overwritten; the derived table is rebuilt each run.
+# Results go to the separate branch research-data, never to main (no clash with the bot's pushes, and the
+# server does not take them for new code).
+on:
+  schedule:
+    - cron: "25 22 * * *"       # after the close (17:25 or 18:25 New York)
+    - cron: "25 2 * * *"
+    - cron: "25 9 * * *"
+    - cron: "25 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write                # only to push to research-data
+
+concurrency:
+  group: research-nokeys
+  cancel-in-progress: false
+
+jobs:
+  momo-costs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fills from main, results branch as a work tree
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/main"
+          git show FETCH_HEAD:data/fills.csv > "$RUNNER_TEMP/main/fills.csv"
+          git show FETCH_HEAD:data/orders.csv > "$RUNNER_TEMP/main/orders.csv" || true
+          echo "FILLS_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          if git ls-remote --exit-code --heads origin research-data >/dev/null; then
+            git fetch -q origin research-data
+            git worktree add -q -B research-data store FETCH_HEAD
+          else
+            git worktree add -q --detach store
+            cd store && git checkout -q --orphan research-data && git rm -rqf --cached . && git clean -fdqx
+          fi
+      - name: Capture and rebuild
+        run: python scripts/momo_costs.py "$RUNNER_TEMP/main/fills.csv" store
+      - name: Save to research-data
+        run: |
+          cd store
+          git config user.name "alpaca-bot"
+          git config user.email "alpaca-bot@users.noreply.github.com"
+          git add -A momo_costs
+          git diff --cached --quiet && exit 0
+          git commit -q -m "momo costs $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push -q origin HEAD:research-data && exit 0; git pull -q --rebase origin research-data; sleep 5; done
+          exit 1

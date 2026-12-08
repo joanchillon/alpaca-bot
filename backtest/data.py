@@ -13,10 +13,24 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from alpaca_api import Alpaca, iso  # noqa: E402
+from alpaca_api import Alpaca, AlpacaError, iso  # noqa: E402
 
 CACHE = os.environ.get("BT_CACHE", os.path.expanduser("~/.btcache"))
 ET = "America/New_York"
+BACKOFF = (15, 30, 60, 60, 60)     # seconds; the data key's limit is per minute and two labs can share it
+
+
+def with_backoff(call, sleep=time.sleep):
+    """Run call(); on HTTP 429 (after alpaca_api's own short retries) wait longer and try again."""
+    for wait in BACKOFF:
+        try:
+            return call()
+        except AlpacaError as e:
+            if e.status != 429:
+                raise
+            print(f"  rate limited, waiting {wait}s", flush=True)
+            sleep(wait)
+    return call()
 
 
 def _path(kind, sym):
@@ -76,7 +90,7 @@ class Data:
             for i in range(0, len(syms), 20):
                 chunk = syms[i:i + 20]
                 t0 = time.time()
-                raw = fetch(chunk, timeframe, since, until)
+                raw = with_backoff(lambda: fetch(chunk, timeframe, since, until))
                 for s in chunk:
                     new = _frame(raw.get(s, []))
                     if s in out and not len(new):
@@ -134,7 +148,7 @@ class Data:
                 continue
             start = pd.Timestamp(day).tz_localize(ET) + pd.Timedelta(minutes=570)
             end = start + pd.Timedelta(minutes=390)
-            raw = self.api.stock_bars(sorted(syms), "1Min", start.to_pydatetime(), end.to_pydatetime())
+            raw = with_backoff(lambda: self.api.stock_bars(sorted(syms), "1Min", start.to_pydatetime(), end.to_pydatetime()))
             frames = {}
             for s in syms:
                 df = _frame(raw.get(s, []))

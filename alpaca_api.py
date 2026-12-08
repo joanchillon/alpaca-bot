@@ -1,6 +1,7 @@
 """Small Alpaca REST client (trading + market data), no SDK needed."""
 
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -23,8 +24,20 @@ def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def iso_ms(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def iso_compatible(t):
+    """Alpaca's timestamp in a form every Python's fromisoformat reads: 'Z' as +00:00 and the fraction of a second
+    cut or padded to 6 digits. Alpaca sends 0 to 9 digits (e.g. '.53974Z' or nanoseconds); Python before 3.11 accepts
+    only 3 or 6 and raised on the rest (the day trader's stranded check failed every morning on the server)."""
+    t = str(t).replace("Z", "+00:00")
+    return re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], t, count=1)
+
+
 def parse_time(t):
-    return datetime.fromisoformat(t.replace("Z", "+00:00"))
+    return datetime.fromisoformat(iso_compatible(t))
 
 
 def _bars(raw):
@@ -82,6 +95,11 @@ class Alpaca:
         """Option assignments, exercises and expiries since `after` (account activities)."""
         return self._req("GET", f"{self.base}/v2/account/activities",
                          params={"activity_types": "OPASN,OPEXC,OPEXP", "after": iso(after), "direction": "asc"})
+
+    def portfolio_history(self, period="1M", timeframe="1D"):
+        """The account's own equity history: {timestamp: [...], equity: [...], profit_loss: [...], ...}."""
+        return self._req("GET", f"{self.base}/v2/account/portfolio/history",
+                         params={"period": period, "timeframe": timeframe})
 
     def positions(self):
         return self._req("GET", f"{self.base}/v2/positions")
@@ -178,7 +196,24 @@ class Alpaca:
     def latest_prices(self, symbols):
         page = self._req("GET", f"{DATA}/v2/stocks/trades/latest",
                          params={"symbols": ",".join(symbols), "feed": self.feed})
-        return {s: t["p"] for s, t in (page.get("trades") or {}).items()}
+        trades = page.get("trades") or {}
+        # remembered for the decision log (A 2.1s): how old the price a program sized with was
+        self.last_trades = {**getattr(self, "last_trades", {}), **{s: (t["p"], t.get("t")) for s, t in trades.items()}}
+        return {s: t["p"] for s, t in trades.items()}
+
+    def quote_before(self, symbol, crypto, t, window_s=5, feed="sip"):
+        """The last quote at or before t, within window_s seconds (A 2.1s). Never a later one: that would be
+        look-ahead. None when there is none. Stocks: feed "sip" (the national best bid/offer; the free plan allows
+        it for times older than 15 minutes) or "iex". Crypto: Alpaca's own crypto book (feed is ignored)."""
+        params = {"symbols": symbol, "start": iso_ms(t - timedelta(seconds=window_s)), "end": iso_ms(t),
+                  "limit": 1, "sort": "desc"}
+        if crypto:
+            url = f"{DATA}/v1beta3/crypto/us/quotes"
+        else:
+            url, params["feed"] = f"{DATA}/v2/stocks/quotes", feed
+        page = self._req("GET", url, params=params)
+        quotes = [q for q in (page.get("quotes") or {}).get(symbol) or [] if parse_time(q["t"]) <= t]
+        return max(quotes, key=lambda q: parse_time(q["t"])) if quotes else None
 
     def crypto_bars(self, symbols, timeframe, start):
         params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": iso(start), "limit": 10000}

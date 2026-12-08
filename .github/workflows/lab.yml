@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# Several labs can run at once (Joan, 2026-12-08: more tests in parallel): one queue per branch and script,
+# and a second run of the same script on the same branch waits instead of cancelling the first.
 concurrency:
-  group: backtest-lab
-  cancel-in-progress: true
+  group: lab-${{ github.ref }}-${{ inputs.script }}
+  cancel-in-progress: false
 
 jobs:
   backtest:
@@ -66,7 +68,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lab-results
+          name: lab-results-${{ github.run_id }}
           path: results/
           if-no-files-found: ignore
           retention-days: 7
@@ -82,7 +84,7 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true            # nothing to save if the lab wrote no results
         with:
-          name: lab-results
+          name: lab-results-${{ github.run_id }}
           path: results/
       - name: Save results
         run: |
@@ -90,5 +92,12 @@ jobs:
           git config user.email "alpaca-bot@users.noreply.github.com"
           git add results/
           git commit -q -m "Backtest results" || exit 0
-          git pull -q --rebase
-          git push -q
+          # Another lab may push in between: rebase and retry. If both wrote the same file, this run's copy
+          # wins (-X theirs replays this commit on top), as if the runs had gone one after the other.
+          for i in 1 2 3 4 5; do
+            if git pull -q --rebase -X theirs && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          echo "::error::could not save the results after 5 tries"
+          exit 1

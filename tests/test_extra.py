@@ -17,7 +17,8 @@ DAY = datetime(2026, 12, 4).date()
 class Api:
     def __init__(self, open_px, last, prev_close=100.0, held=None):
         self.open_px, self.last, self.prev_close, self.held = open_px, last, prev_close, held or {}
-        self.orders, self.closed = [], []
+        from broker_book import Book
+        self.orders, self.closed = Book(self.positions, ("gap", "lunch", "pmbo", "trend")), []
 
     def clock(self):
         return {"is_open": True}
@@ -66,7 +67,8 @@ def test_gap_fade(monkeypatch):
     assert api.orders[0]["symbol"] == "DIA" and api.orders[0]["side"] == "buy"
     api = Api(open_px=99.0, last=100.1, held={"DIA": 300})  # gap filled
     at(X.GapFade, api, 10, 0)
-    assert api.closed == ["DIA"]
+    assert [(o["symbol"], o["side"], o["qty"], o["type"]) for o in api.orders] == [("DIA", "sell", "300", "market")]
+    assert api.closed == []                                   # its own shares, never a whole-position close
 
 
 def test_lunch_dip_and_end_of_day(monkeypatch):
@@ -76,7 +78,7 @@ def test_lunch_dip_and_end_of_day(monkeypatch):
     assert api.orders and api.orders[0]["symbol"] == "IWM"
     api = Api(open_px=100.0, last=99.0, held={"IWM": 10})
     at(X.LunchDip, api, 15, 51)
-    assert api.closed == ["IWM"]
+    assert [(o["symbol"], o["side"], o["qty"]) for o in api.orders] == [("IWM", "sell", "10")] and api.closed == []
 
 
 def test_pm_breakout(monkeypatch):

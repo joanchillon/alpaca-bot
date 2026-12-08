@@ -15,7 +15,8 @@ ET = ZoneInfo("America/New_York")
 class FakeApi:
     def __init__(self, day, weak):
         self.day, self.weak = day, weak
-        self.orders, self.pos, self.is_open, self.closed = [], {}, True, []
+        from broker_book import Book
+        self.orders, self.pos, self.is_open, self.closed = Book(self.positions, ("overnight",)), {}, True, []
         self.spy = 200.0
 
     def clock(self):
@@ -91,9 +92,10 @@ def test_sells_at_the_open():
     run(api, 9, 0)
     assert api.orders and api.orders[0]["time_in_force"] == "opg" and api.orders[0]["side"] == "sell"
     api.is_open = True
-    api.orders = []
+    api.orders.clear()                     # the opening sell never happened
     run(api, 9, 45)                        # still held after the open (server was down): sell now
-    assert api.closed == ["IWM"]
+    assert [(o["symbol"], o["side"], o["qty"], o["type"]) for o in api.orders] == [("IWM", "sell", "125", "market")]
+    assert api.closed == []
 
 
 def test_range_position():

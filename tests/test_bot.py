@@ -153,6 +153,7 @@ class FakeApi:
         self.is_open = is_open
         self.pos = positions or []
         self.submitted, self.closed, self.config = [], [], None
+        self.history = []         # the account's order history (server programs' orders included), oldest first
 
     def account(self):
         return {"equity": "100000", "cash": "100000", "options_trading_level": "2"}
@@ -171,6 +172,9 @@ class FakeApi:
 
     def positions(self):
         return self.pos
+
+    def orders(self, status="all", after=None, nested=True, limit=500):
+        return self.history
 
     def open_orders(self, nested=True):
         return []
@@ -225,6 +229,8 @@ def _run(now, state=None, alloc=None, **kw):
     with tempfile.TemporaryDirectory() as d:
         if state:
             json.dump(state, open(os.path.join(d, "state.json"), "w"))
+        with open(os.path.join(d, "PAUSE_STATE"), "w") as f:
+            f.write("running\n")
         bot.DATA = d
         fake = FakeApi(now, **kw)
         bot.Alpaca = lambda live=False: fake
@@ -312,3 +318,27 @@ def test_sheet_files_written():
     now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
     fake, files = _run(now)
     assert {"trades_sheet.csv", "info_summary.csv", "info_strategies.csv", "info_daily.csv", "positions.csv"} <= set(files)
+
+
+def test_pause_state_paused_blocks_entries():
+    import bot
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "PAUSE_STATE"), "w") as f:
+            f.write("paused\n")
+        bot.DATA = d
+        fake = FakeApi(now)
+        bot.Alpaca = lambda live=False: fake
+        bot.main(now)
+        assert fake.submitted == []
+
+
+def test_missing_pause_state_blocks_entries():
+    import bot
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
+    with tempfile.TemporaryDirectory() as d:
+        bot.DATA = d
+        fake = FakeApi(now)
+        bot.Alpaca = lambda live=False: fake
+        bot.main(now)
+        assert fake.submitted == []
