@@ -12,6 +12,11 @@ Registro: research/registro/alpaca-2026-12-08-periodicidad-intradia-v2.md (sha25
 - Métrica: P&L diario del sleeve (0 si no opera), media anual y t NW(5) sobre los días.
 - Controles: hora equivocada (franja k-1), ETF al azar (200 sorteos), positivo (+25 pb a XLK a las 14:00), canario
   (incluye hoy: debe rechazarse), antifuturo (20 momentos).
+Condiciones del Validador (LOG 22:09Z y 22:10Z): (1) 'hora equivocada' en la franja 10:00-10:30: la franja 9:30-10:00
+  se usa SOLO como señal de ese control (k = -1), nunca en la regla. (2) informativo: entrada a la apertura de la primera
+  barra de la franja. (3) operación media frente al coste por ETF. (4) manifiesto con la cobertura por ETF, escrito antes
+  de calcular resultados. (5) el OOS irá en un commit posterior que exigirá el sha256 de periodicidad_ajuste.json.
+  (6) el control positivo usa solo rendimientos del ajuste. No se descarga nada posterior a 2022-12-31.
 D2: caché NUEVA y vacía (BT_CACHE propio de este run), sin ampliar ninguna caché anterior.
 Datos: clave de solo datos (A 3.1). Etiqueta: BACKTEST (ajuste).
 """
@@ -139,6 +144,7 @@ def main():
            "cache": os.environ["BT_CACHE"], "coste": {s: COST[s] * 1e4 for s in SYMS}, "coste_fuente": COSTE_ARCHIVO,
            "generado_utc": datetime.now(timezone.utc).isoformat()}
     D = DM.Data()
+    D.end = datetime(2022, 12, 31, 23, 0, tzinfo=timezone.utc)   # el OOS ni se descarga
     five = D.intraday(SYMS, start=DL_START)
     cov = {}
     G = {}
@@ -162,6 +168,12 @@ def main():
     res["cobertura"] = cov
     days = valid[(valid >= FIT0) & (valid <= FIT1)]
     res["sesiones_ajuste"] = len(days)
+    # (4) manifiesto con la cobertura, antes de cualquier resultado
+    man = {k: res[k] for k in ("registro", "script_sha256", "commit", "run_id", "cache", "generado_utc",
+                               "cobertura", "d3_sesiones_excluidas", "sesiones_ajuste")}
+    with open(os.path.join(outdir, "periodicidad_manifiesto.json"), "w", encoding="utf-8") as f:
+        json.dump(man, f, indent=1, ensure_ascii=False, default=str)
+    print(json.dumps({"cobertura": cov, "sesiones_ajuste": len(days)}, default=str), flush=True)
 
     # canario
     try:
@@ -179,6 +191,31 @@ def main():
         os.path.join(outdir, "periodicidad_ajuste_operaciones.csv"), index=False)
     res["reparto_franja"] = pd.Series([k for _, k, _, _, _ in tr]).value_counts().sort_index().to_dict()
     res["reparto_etf"] = pd.Series([p[0] for _, _, p, _, _ in tr]).value_counts().to_dict()
+
+    # (3) operación media frente al coste, por ETF
+    por = {}
+    for s_ in SYMS:
+        x = np.array([r for _, _, p, r, _ in tr if p[0] == s_])
+        if len(x):
+            por[s_] = {"operaciones": int(len(x)), "bruto_medio_pb": float(x.mean() * 1e4),
+                       "coste_ida_vuelta_pb": float(2 * COST[s_] * 1e4), "neto_medio_pb": float((x.mean() - 2 * COST[s_]) * 1e4)}
+    res["por_etf_vs_coste"] = por
+    # (2) informativo: entrada a la apertura de la primera barra de la franja
+    OP = {}
+    for s_ in SYMS:
+        df = five[s_]
+        df = df[df.index < pd.Timestamp(FIT1) + pd.Timedelta(days=1)]
+        mins = df.index.hour * 60 + df.index.minute
+        OP[s_] = pd.Series(df["o"].values, index=pd.MultiIndex.from_arrays([df.index.normalize(), mins]))
+    alt, sin = [], 0
+    for d, k, p, r, c in tr:
+        row = G[p[0]][0].loc[d].ffill()
+        op = OP[p[0]].get((d, START[k]), np.nan)
+        if np.isnan(op):
+            sin += 1
+            continue
+        alt.append((d, k, p, float(row[END[k] - 5] / op - 1), c))
+    res["informativo_entrada_apertura"] = dict(summary(alt, days), sin_barra_de_apertura=sin)
 
     # hora equivocada
     wrong = decide(R, days, sig_k_offset=1)
