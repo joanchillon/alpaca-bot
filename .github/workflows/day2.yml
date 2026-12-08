@@ -53,7 +53,7 @@ jobs:
           ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
           BOT_PROFILE: day2
-        run: timeout 300 python scripts/slippage.py export --since 2026-12-03 --no-ids --budget 240
+        run: timeout 300 python scripts/slippage.py export --since 2026-12-03 --no-ids --budget 240 --decisions logs/decisions_server.csv
       - name: Keep the export
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,13 +62,16 @@ jobs:
           path: export/
           if-no-files-found: ignore
           retention-days: 7          # public repo: keep little; each export holds everything since Dec 3
-      # The server programs' risk gate log (A 2.1b, log mode): the runner is thrown away, so keep it as an
-      # artifact of each run, also when the run fails or is cancelled. No keys, nothing written to the repo.
+      # The server programs' risk gate log (A 2.1b, log mode) and decision log (A 2.1s, client order ids only, no
+      # Alpaca ids): the runner is thrown away, so keep them as an artifact of each run, also when the run fails or
+      # is cancelled. No keys, nothing written to the repo.
       - name: Keep the risk gate log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: risk-log-server-${{ github.run_id }}-${{ github.run_attempt }}
-          path: logs/risk_log_server.csv
+          path: |
+            logs/risk_log_server.csv
+            logs/decisions_server.csv
           if-no-files-found: ignore
           retention-days: 30
