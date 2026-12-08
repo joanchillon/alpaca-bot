@@ -1,8 +1,8 @@
 {
  "type": "paper (paper account 1 fills); research derived file, regenerated each run",
  "repo": "joanchillon/alpaca-bot",
- "code_sha": "e0f9d8614743013622c01698dc754e9e7773a9b2",
- "fills_sha": "e0f9d8614743013622c01698dc754e9e7773a9b2",
+ "code_sha": "902631b31390f95104dcd118869fd29267645fc4",
+ "fills_sha": "902631b31390f95104dcd118869fd29267645fc4",
  "fills": "/home/runner/work/_temp/main/fills.csv, strategy=momo",
  "orders": 6,
  "orders_with_reference": 6,
