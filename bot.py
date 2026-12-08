@@ -18,10 +18,13 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import settings as S
+import fills_io
 import health
+import orders
 import sheet_data
 import strategies
-from alpaca_api import Alpaca
+from alpaca_api import Alpaca, AlpacaError
+from server import own
 from indicators import parse_occ
 
 ET = ZoneInfo("America/New_York")
@@ -39,6 +42,8 @@ SHARED = {s: "daily" for s in S.DAILY_UNIVERSE}
 SHARED.update({s: "day" for s in S.DAY_UNIVERSE if s not in SHARED})
 OWNED = {}
 DAY_SYMS = set()          # symbols with live orders from the server's day trader ("day-" order ids)
+# client order id prefixes of the server programs: their shares and orders are never the bot's (DECISIONS #31)
+SERVER_PREFIXES = ("day-", "momo-", "spym-", "overnight-", "ibs-", "gap-", "lunch-", "pmbo-", "trend-")
 
 
 def norm(symbol):
@@ -46,37 +51,27 @@ def norm(symbol):
 
 
 def order_book():
-    """Order id -> strategy, from data/orders.csv (the bot's own log of every order it placed, closes included).
-    Closing orders carry no strategy prefix in their order id, so this log is the only reliable owner for them."""
-    path = os.path.join(DATA, "orders.csv")
-    if not os.path.exists(path):
-        return {}
-    known = set(S.ALLOC) | {"sweep"}
-    with open(path) as f:
-        return {r["order_id"]: r["strategy"] for r in csv.DictReader(f)
-                if r.get("order_id") and r.get("strategy") in known}
+    return fills_io.order_book(DATA)
 
 
 def relabel_fills():
-    """Fixes the strategy on fills whose order the bot logged under another strategy (for example the 11 swing
-    closes of 2026-12-04 that were credited to daily). Changes only the strategy column; returns rows changed."""
-    path = os.path.join(DATA, "fills.csv")
-    book = order_book()
-    if not book or not os.path.exists(path):
-        return 0
-    with open(path) as f:
-        rows = list(csv.reader(f))
-    if not rows or "strategy" not in rows[0] or "order_id" not in rows[0]:
-        return 0
-    si, oi = rows[0].index("strategy"), rows[0].index("order_id")
-    changed = 0
-    for r in rows[1:]:
-        if len(r) > max(si, oi) and r[oi] in book and r[si] != book[r[oi]]:
-            r[si] = book[r[oi]]
-            changed += 1
-    if changed:
-        write_atomic(path, csv_text(rows))
-    return changed
+    """How many fills read with another strategy than the one written (from the order log, for example the 11 swing
+    closes of 2026-12-04 written as daily). Read only: fills.csv is raw and never rewritten (A 1.x); every reader
+    gets the corrected label through fills_io.load_fills."""
+    return sum(r["strategy"] != r["strategy_recorded"] for r in fills_io.load_fills(DATA))
+
+
+def read_pause_state(data):
+    """True = paused (no new entries; exits still happen). Same rule as server/switch.py (A 2.2): not paused only
+    when data/PAUSE_STATE says exactly "running". Missing, empty or anything else = paused. During the move from
+    the old switch, data/PAUSED.flag still pauses too."""
+    if os.path.exists(os.path.join(data, "PAUSED.flag")):
+        return True
+    try:
+        with open(os.path.join(data, "PAUSE_STATE")) as f:
+            return f.read().strip() != "running"
+    except OSError:
+        return True
 
 
 def owner_of(symbol, asset_class=""):
@@ -128,6 +123,30 @@ def write_execution(ctx):
             w.writerow([k, st.get("orders", 0), st.get("filled", 0), st.get("partially_filled", 0), st.get("canceled", 0),
                         st.get("expired", 0), st.get("rejected", 0), st.get("open", 0), round(held.get(k, 0.0)),
                         round(held.get(k, 0.0) / ctx.equity * 100, 1) if ctx.equity else 0, round(share, 1)])
+
+
+def record_server_blocks(data, server_seen, now):
+    """data/server_risk_blocks.csv: one row per New York day on which the server's risk gate logged orders
+    (A 2.1b), with the highest count the heartbeat showed and when. A derived file, rewritten whole."""
+    n = health.parse_rb(server_seen)
+    if not n:
+        return
+    path = os.path.join(data, "server_risk_blocks.csv")
+    day = str(now.astimezone(ET).date())
+    rows = {}
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            rows = {r["date_et"]: r for r in csv.DictReader(f)}
+    old = rows.get(day)
+    if old and (int(old["rows"]) >= n or n < 0):
+        return
+    rows[day] = {"date_et": day, "rows": n, "seen_utc": now.strftime("%Y-%m-%d %H:%M")}
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=["date_et", "rows", "seen_utc"], lineterminator="\n")
+    w.writeheader()
+    for k in sorted(rows):
+        w.writerow(rows[k])
+    write_atomic(path, buf.getvalue())
 
 
 def write_atomic(path, text):
@@ -195,12 +214,15 @@ class Ctx:
         self.cash = self.real_cash + self.sweep_value      # money strategies may spend: cash + the T-bill fund
         self.orders = api.open_orders()
         self._day_today = None
+        self._server = None       # (shares, order ids) of the server programs, read once a run when a close needs it
         DAY_SYMS.clear()
         DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
         self.spent = defaultdict(float)
         self.cache = {}
         self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
         self.log = []
+        self.data_dir = DATA
+        self.risk_started = time.monotonic()    # the risk gate's context for this run; main() clears it at the end
 
     # ------------------------------------------------------------ bookkeeping
     def positions_of(self, strategy):
@@ -272,7 +294,7 @@ class Ctx:
         if short > 0 and self.sweep_value > 0:
             self.raise_cash(min(short, self.sweep_value))
         try:
-            res = self.api.submit_order(**order)
+            res = orders.submit(self, strategy, order, est_price=est_price)
         except Exception as e:
             self._record(strategy, symbol, "buy", qty, notional, "", reason, "", f"error: {e}")
             return False
@@ -288,7 +310,7 @@ class Ctx:
         order = {"symbol": symbol, "side": side, "type": "limit", "qty": str(qty), "limit_price": str(limit),
                  "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)}
         try:
-            res = self.api.submit_order(**order)
+            res = orders.submit(self, strategy, order, collateral=collateral)
         except Exception as e:
             self._record(strategy, symbol, f"{side} option", qty, "", limit, reason, "", f"error: {e}")
             return False
@@ -333,24 +355,67 @@ class Ctx:
     def sell(self, strategy, symbol, qty, reason):
         """Sell part of a position (market order)."""
         try:
-            res = self.api.submit_order(symbol=norm(symbol), qty=str(qty), side="sell", type="market",
-                                        time_in_force="day", client_order_id=self._cid(strategy, symbol))
+            res = orders.submit(self, strategy, {"symbol": norm(symbol), "qty": str(qty), "side": "sell", "type": "market",
+                                                 "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)})
         except Exception as e:
             self._record(strategy, symbol, "sell", qty, "", "", reason, "", f"error: {e}")
             return False
         self._record(strategy, symbol, "sell", qty, "", "", reason, res.get("id", ""), res.get("status", ""))
         return True
 
+    def server_book(self):
+        """What the server programs hold and which open orders are theirs, from their own orders (server/own.py):
+        ({symbol: shares}, {order ids, legs included}). Raises when the order list cannot be read in full."""
+        if self._server is None:
+            book = own.all_orders(self.api, self.now - timedelta(days=own.LOOKBACK_DAYS))
+            held = defaultdict(float)
+            for prefix in SERVER_PREFIXES:
+                for s, q in own.count(book, prefix, pending=False).items():   # what filled: its pending sells stay its own
+                    held[norm(s)] += q
+            ids = set()
+            for o in book:
+                if str(o.get("client_order_id", "")).startswith(SERVER_PREFIXES):
+                    ids.add(o.get("id"))
+                    ids.update(leg.get("id") for leg in o.get("legs") or [])
+            self._server = (dict(held), ids)
+        return self._server
+
     def close(self, strategy, symbol, reason):
+        """Sell the strategy's position. The account is shared with the server programs (the day trader can hold
+        the same stock as swing): their shares are never sold and their orders never cancelled (DECISIONS #31).
+        When nothing of theirs is in the symbol, the whole position is closed as before."""
         symbol = norm(symbol)
+        crypto_or_option = "/" in symbol or owner_of(symbol, self.positions.get(symbol, {}).get("asset_class", "")) in ("crypto", "options")
+        server_qty, server_ids = 0.0, set()
+        if not crypto_or_option:
+            try:
+                held, server_ids = self.server_book()
+                server_qty = held.get(symbol, 0.0)
+            except Exception as e:                   # cannot tell whose shares are whose: sell nothing this run
+                self._record(strategy, symbol, "sell all", "", "", "", reason, "", f"skipped: server orders unreadable ({e})")
+                return False
         for o in [o for o in self.orders if norm(o["symbol"]) == symbol]:
+            if o.get("id") in server_ids or str(o.get("client_order_id", "")).startswith(SERVER_PREFIXES):
+                continue                             # a server program's order (its stop loss, closing order...)
             try:
                 self.api.cancel_order(o["id"])
             except Exception:
                 pass
             self.orders.remove(o)
+        if server_qty > 0 and symbol in self.positions:
+            mine = int(float(self.positions[symbol]["qty"]) - server_qty + 1e-9)
+            if mine < 1:
+                self._record(strategy, symbol, "sell all", 0, "", "", reason, "",
+                             f"skipped: the {server_qty:g} shares held are the server programs'")
+                OWNED.pop(symbol, None)
+                return False
+            if not self.sell(strategy, symbol, mine, f"{reason} (its own {mine}; {server_qty:g} are the server's)"):
+                return False
+            self.positions[symbol] = dict(self.positions[symbol], qty=str(float(self.positions[symbol]["qty"]) - mine))
+            OWNED.pop(symbol, None)
+            return True
         try:
-            res = self.api.close_position(symbol)
+            res = orders.close(self, strategy, symbol)
         except Exception as e:
             self._record(strategy, symbol, "sell all", "", "", "", reason, "", f"error: {e}")
             return False
@@ -367,11 +432,7 @@ FILL_HEADER = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value"
 
 def recorded_fill_ids():
     """Alpaca fill ids already in fills.csv. Rows written before 2026-12 A 1.1 have no id and are not matched."""
-    path = os.path.join(DATA, "fills.csv")
-    if not os.path.exists(path):
-        return set()
-    with open(path) as f:
-        return {r["fill_id"] for r in csv.DictReader(f) if r.get("fill_id")}
+    return {r["fill_id"] for r in fills_io.load_fills(DATA) if r.get("fill_id")}
 EQUITY_HEADER = ["time_utc", "equity", "cash"] + list(S.ALLOC)
 
 
@@ -427,11 +488,13 @@ def main(now=None):
             if alert:
                 with open(alert, "w") as f:
                     f.write(f"errors\n* {msg}\n")
+            write_critical([msg])                 # the bot is stopped until a person restores the file
             return 1
-    paused = os.path.exists(os.path.join(DATA, "PAUSED.flag"))
+    paused = read_pause_state(DATA)
     api = Alpaca(live=os.environ.get("LIVE", "").lower() == "true")
     now = now or datetime.now(timezone.utc)
     errors = []
+    orders.RUN_ROWS.clear()
 
     if S.NO_LEVERAGE and not state.get("configured"):
         try:
@@ -450,28 +513,37 @@ def main(now=None):
     try:
         n = relabel_fills()
         if n:
-            print(f"relabelled {n} fills from the order log")
+            print(f"{n} fills read with the strategy from the order log (fills.csv itself is never rewritten)")
     except Exception as e:
         errors.append(f"relabel fills: {e}")
-    ctx = Ctx(api, now, state, paused)
+    try:
+        ctx = Ctx(api, now, state, paused)
+    except AlpacaError as e:
+        if e.status in (401, 403):               # the account itself cannot be read: the keys are wrong or revoked
+            write_critical([f"Alpaca refused the account 1 keys (HTTP {e.status}): the bot cannot trade. "
+                            "Check the GitHub secrets (docs/RUNBOOK.md, rotate keys)."])
+        raise
     for sym in list(OWNED):                      # forget positions that are gone (stopped out, sold elsewhere)
         if sym not in ctx.positions and not ctx.has_open_order(sym):
             OWNED.pop(sym)
     print(f"{now:%Y-%m-%d %H:%M} UTC  equity {ctx.equity:,.2f}  cash {ctx.cash:,.2f}  "
           f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
-    for name, fn in strategies.ALL:
-        if S.ALLOC.get(name, 0) <= 0:
-            continue
+    try:
+        for name, fn in strategies.ALL:
+            if S.ALLOC.get(name, 0) <= 0:
+                continue
+            try:
+                fn(ctx)
+            except Exception as e:
+                traceback.print_exc()
+                errors.append(f"{name}: {e}")
         try:
-            fn(ctx)
+            strategies.sweep(ctx)                # last: parks whatever cash is left over
         except Exception as e:
             traceback.print_exc()
-            errors.append(f"{name}: {e}")
-    try:
-        strategies.sweep(ctx)                    # last: parks whatever cash is left over
-    except Exception as e:
-        traceback.print_exc()
-        errors.append(f"sweep: {e}")
+            errors.append(f"sweep: {e}")
+    finally:
+        ctx.risk_started = None                  # no order may use this run's risk context after the strategies
 
     append_csv("orders.csv", ORDER_HEADER, ctx.log)
     hour = now.strftime("%Y-%m-%d %H")
@@ -510,16 +582,23 @@ def main(now=None):
                     server_seen = w["name"][len("server "):].replace(" UTC", "")
         except Exception:
             pass
+        try:
+            record_server_blocks(DATA, server_seen, now)
+        except Exception as e:
+            errors.append(f"server risk blocks: {e}")
         sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen, ctx.equity)
     except Exception as e:
         errors.append(f"sheet files: {e}")
 
-    warnings = []
+    warnings, critical = [], []
     try:
-        warnings = health.new_alerts(state, health.check(ctx, owner_of, os.path.join(DATA, "fills.csv"), server_seen,
-                                                         float(state["start_equity"])))
+        fresh = health.new_alerts_keyed(state, health.check(ctx, owner_of, os.path.join(DATA, "fills.csv"),
+                                                            server_seen, float(state["start_equity"])))
+        critical = [m for k, m in fresh if health.is_critical(k)]
+        warnings = [m for k, m in fresh if not health.is_critical(k)]
     except Exception as e:
         errors.append(f"health check: {e}")
+    critical += paused_entries(orders.RUN_ROWS)
 
     save_state(state_path, state)
 
@@ -533,7 +612,24 @@ def main(now=None):
             f.write("Strategy check\n\n" + "\n".join(f"* {w}" for w in warnings) + "\n")
     for w in warnings:
         print("HEALTH:", w)
+    write_critical(critical)
     return 0
+
+
+def paused_entries(rows):
+    """Pause not applied: the risk gate (log mode) saw a new entry go out while the pause was on."""
+    hits = sorted({f"{s} {sym}" for s, sym, why in rows if any(w.startswith("paused") for w in why)})
+    return [f"The pause is on but the bot sent new entries anyway: {', '.join(hits)} (data/risk_log.csv)."] if hits else []
+
+
+def write_critical(lines):
+    """Problems that need Joan now (CRITICAL_FILE): scripts/loop.sh opens an issue that mentions him."""
+    path = os.environ.get("CRITICAL_FILE")
+    for m in lines:
+        print("CRITICAL:", m)
+    if lines and path:
+        with open(path, "a") as f:
+            f.write("".join(f"* {m}\n" for m in lines))
 
 
 if __name__ == "__main__":

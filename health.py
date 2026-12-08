@@ -1,6 +1,7 @@
 """
 Health checks for the paper test (started 2026-12-02). Run at the end of every GitHub bot run.
-Each problem is reported once (remembered in state.json), as a GitHub issue that GitHub emails to Joan.
+Each problem is reported once (remembered in state.json), as a GitHub issue. Only the critical ones (CRITICAL) mention Joan, so only
+those are emailed to him.
 Nothing here stops trading: on paper every strategy keeps going so we collect the data.
 
 A strategy is flagged as failing when:
@@ -11,11 +12,10 @@ A strategy is flagged as failing when:
   - the Oracle server stops checking in during market hours, or reports errors
 """
 
-import csv
-import os
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+import fills_io
 import settings as S
 
 TEST_START = "2026-12-02"
@@ -34,13 +34,11 @@ def money_of(strategy):
 def strategy_pl(fills_path, positions_by_strategy):
     """Profit so far per strategy: cash in from sells minus cash out for buys, plus what is still held."""
     flow = defaultdict(float)
-    if os.path.exists(fills_path):
-        with open(fills_path) as f:
-            for r in csv.DictReader(f):
-                if r["time_utc"][:10] < TEST_START:
-                    continue
-                v = float(r["value"] or 0)
-                flow[r["strategy"]] += v if r["side"] in ("sell", "sell_short") else -v   # sell_short: options sold to open
+    for r in fills_io.load_fills_file(fills_path):
+        if r["time_utc"][:10] < TEST_START:
+            continue
+        v = float(r["value"] or 0)
+        flow[r["strategy"]] += v if r["side"] in ("sell", "sell_short") else -v   # sell_short: options sold to open
     for k, mv in positions_by_strategy.items():
         flow[k] += mv
     return dict(flow)
@@ -57,6 +55,14 @@ def parse_seen(seen):
         return None, []
     errs = parts[parts.index("ERR") + 1].split(",") if "ERR" in parts and parts.index("ERR") + 1 < len(parts) else []
     return t, errs
+
+
+def parse_rb(seen):
+    """'2026-12-07 15:10 v1a2b3c4 RB2 ERR momo' -> 2: rows the server's risk gate logged today (0 if none)."""
+    for p in (seen or "").split():
+        if p.startswith("RB") and p[2:].lstrip("-").isdigit():
+            return int(p[2:])
+    return 0
 
 
 def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
@@ -141,10 +147,33 @@ def check(ctx, owner_of, fills_path, server_seen, start_equity=100000.0):
                                               "day trading, QQQ momentum and overnight are not running."))
     for e in errs:
         out.append((f"server-err-{e}-{today}", f"The Oracle server reports errors in {e} today."))
+    rb = parse_rb(server_seen)
+    if rb > 0:
+        out.append((f"server-rb-{today}", f"The Oracle server's risk gate (log mode, nothing was stopped) logged {rb} "
+                                          "order(s) today it would have blocked: logs/risk_log_server.csv on the server."))
+    elif rb < 0:
+        out.append((f"server-rb-unreadable-{today}", "The Oracle server could not read its risk gate log today."))
+    flags = set((server_seen or "").split())                  # lease, A 2.3 log mode: nothing was blocked
+    if "L!" in flags:
+        out.append((f"lease-other-{today}", "The Oracle server is not the holder named in data/LEASE (log mode, "
+                                            "nothing was stopped): RUNBOOK section 5, rebuild or copy check."))
+    if "D!" in flags:
+        out.append((f"dup-server-{today}", "Two copies of the Oracle server program seem to run on account 1 (log "
+                                           "mode, nothing was stopped): RUNBOOK section 5, two copies."))
     return out
 
 
-def new_alerts(state, found):
+# Problems that need Joan now: their issue mentions him (GitHub emails him only for mentions). The rest, no mention.
+# server-silent: the server is not running; lease-other / dup-server: a second copy may trade (A 2.3).
+CRITICAL = ("server-silent-", "lease-other-", "dup-server-")
+
+
+def is_critical(key):
+    return key.startswith(CRITICAL)
+
+
+def new_alerts_keyed(state, found):
+    """Like new_alerts, but (key, message) pairs, so the caller can split the critical ones."""
     seen = state.setdefault("health_alerted", {})
     fresh = [(k, m) for k, m in found if k not in seen]
     for k, _ in fresh:
@@ -152,4 +181,8 @@ def new_alerts(state, found):
     if len(seen) > 300:                                   # keep the memory small
         for k in sorted(seen, key=seen.get)[:-200]:
             seen.pop(k)
-    return [m for _, m in fresh]
+    return fresh
+
+
+def new_alerts(state, found):
+    return [m for _, m in new_alerts_keyed(state, found)]

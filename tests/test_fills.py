@@ -146,3 +146,31 @@ def test_duplicate_finder_flags_only_extra_copies():
            "price": "250"}
     assert [d[0] for d in fd.duplicates([row, twin, new], [act])] == [3]        # one at Alpaca: line 3 is extra
     assert fd.duplicates([row, twin], [act, dict(act)]) == []                    # two at Alpaca: both real
+
+
+def test_fills_csv_is_byte_for_byte_unchanged_by_a_full_run(data_dir, monkeypatch):
+    """Permanent (A 1.x): a full main() with no new fills, a wrong label to correct, the sheet and the health check
+    leaves data/fills.csv exactly as it was. Labels are corrected only when reading (fills_io.load_fills)."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    import test_bot as TB
+    import fills_io
+    rows = [["2026-12-02 15:00:00", "daily", "SPY", "buy", "10.0", "600.0", "6000.0", "spy-buy-1", "f1"],
+            ["2026-12-03 20:28:22", "daily", "PG", "sell", "5.0", "99.0", "495.0", "close-pg", ""]]
+    with open(os.path.join(data_dir, "fills.csv"), "w", newline="") as f:
+        csv.writer(f).writerows([bot.FILL_HEADER] + rows)
+    with open(os.path.join(data_dir, "orders.csv"), "w", newline="") as f:
+        csv.writer(f).writerows([bot.ORDER_HEADER,
+                                 ["2026-12-03 20:28:20", "swing", "PG", "sell all", "5", "", "", "exit", "close-pg", "new"]])
+    with open(os.path.join(data_dir, "PAUSE_STATE"), "w") as f:
+        f.write("running\n")
+    with open(os.path.join(data_dir, "fills.csv"), "rb") as f:
+        before = f.read()
+    now = datetime(2026, 12, 3, 15, 32, tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+    fake = TB.FakeApi(now)                                  # its only fill is f1, already recorded
+    monkeypatch.setattr(bot, "Alpaca", lambda live=False: fake)
+    assert bot.main(now) == 0
+    with open(os.path.join(data_dir, "fills.csv"), "rb") as f:
+        assert f.read() == before
+    assert [r["strategy"] for r in fills_io.load_fills(data_dir)] == ["daily", "swing"]
+    assert os.path.exists(os.path.join(data_dir, "trades_sheet.csv"))   # the sheet files were rebuilt in this run

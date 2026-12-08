@@ -14,6 +14,7 @@ import os
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
 
+import fills_io
 from indicators import parse_occ
 
 NAMES = {"day": "Day trading (stocks in play)", "momo": "Day trading (QQQ momentum)", "calm": "Calm after the storm", "overnight": "Overnight (every night)", "sweep": "Idle cash: crisis sleeve + T-bills", "ibs": "IBS mean reversion (S&P 500)", "daily": "Daily dips", "swing": "Swing", "crypto": "Crypto",
@@ -117,7 +118,7 @@ def money(x):
 
 def main(data="data", now=None, start_equity=100000.0, server_seen="", equity_now=None):
     now = now or datetime.utcnow()
-    fills = read(data, "fills.csv")
+    fills = fills_io.load_fills(data)
     positions = read(data, "positions.csv")
     equity = read(data, "equity.csv")
     done, opened = build_trades(fills, positions, now)

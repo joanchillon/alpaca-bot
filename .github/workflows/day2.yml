@@ -34,3 +34,44 @@ jobs:
           NO_KEEP_BUSY: "1"
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: scripts/day2_loop.sh
+      # Account 2's fills and daily equity so far (read only, GET), at the end of every run, also when the run
+      # failed or was cancelled; a failure here never fails the run. Nothing is written to the repo.
+      - name: Export fills and daily equity
+        if: always()
+        continue-on-error: true
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+          BOT_PROFILE: day2
+        run: timeout 300 python scripts/day2_export.py export
+      # Account 2's execution cost report (A 2.1s): read only, measured with account 2's own keys here (they are
+      # never added to bot.yml). No order ids: the artifact is public. A failure here never fails the run.
+      - name: Execution cost report
+        if: always()
+        continue-on-error: true
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA2_SECRET_KEY }}
+          BOT_PROFILE: day2
+        run: timeout 300 python scripts/slippage.py export --since 2026-12-03 --no-ids --budget 240 --decisions logs/decisions_server.csv
+      - name: Keep the export
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day2-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: export/
+          if-no-files-found: ignore
+          retention-days: 7          # public repo: keep little; each export holds everything since Dec 3
+      # The server programs' risk gate log (A 2.1b, log mode) and decision log (A 2.1s, client order ids only, no
+      # Alpaca ids): the runner is thrown away, so keep them as an artifact of each run, also when the run fails or
+      # is cancelled. No keys, nothing written to the repo.
+      - name: Keep the risk gate log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: risk-log-server-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            logs/risk_log_server.csv
+            logs/decisions_server.csv
+          if-no-files-found: ignore
+          retention-days: 30

@@ -12,6 +12,8 @@ import math
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import orders
+import own as O
 import settings as S
 from alpaca_api import Alpaca, AlpacaError
 
@@ -46,7 +48,13 @@ class Overnight:
         return f"overnight-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
 
     def mine(self):
-        return {p["symbol"]: p for p in self.api.positions() if p["symbol"] in S.OVERNIGHT_SYMBOLS}
+        """Its own shares only (own.py, DECISIONS #30): another strategy may hold the same fund. Raises
+        own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
+        own = O.held(self.api, "overnight-", self.now())
+        positions = self.api.positions()
+        O.note_unowned(positions, S.OVERNIGHT_SYMBOLS, own, "overnight", self.now())
+        return {p["symbol"]: dict(p, qty=str(min(float(p["qty"]), own[p["symbol"]]))) for p in positions
+                if p["symbol"] in S.OVERNIGHT_SYMBOLS and own.get(p["symbol"])}
 
     def budget(self):
         acct = self.api.account()
@@ -88,7 +96,7 @@ class Overnight:
                 size[buy] = 1.0 if full is None or (pos is not None and pos < full) else getattr(S, "OVERNIGHT_ELSE_SIZE", 1.0)
         if not picks:
             return
-        held = set(self.mine()) | {o["symbol"] for o in self.api.open_orders()}
+        held = {p["symbol"] for p in self.api.positions() if p["symbol"] in S.OVERNIGHT_SYMBOLS} |             {o["symbol"] for o in self.api.open_orders()}                   # never buys a fund anyone holds
         money = self.budget() / len(S.OVERNIGHT_SYMBOLS)
         prices = self.api.latest_prices(picks)
         for sym in picks:
@@ -97,23 +105,26 @@ class Overnight:
                 continue
             qty = math.floor(money * size.get(sym, 1.0) / px)
             if qty >= 1:
-                self.api.submit_order(symbol=sym, qty=str(qty), side="buy", type="market", time_in_force="cls",
-                                      client_order_id=self.cid(sym))
+                orders.server_submit(self.api, "overnight", dict(symbol=sym, qty=str(qty), side="buy", type="market",
+                                                                 time_in_force="cls", client_order_id=self.cid(sym)),
+                                     est_price=px)
                 log(f"closing buy {qty} {sym} (~${qty * px:,.0f}, {size.get(sym, 1.0):.0%} size)")
 
     def sell(self, at_open):
-        selling = {o["symbol"] for o in self.api.open_orders(nested=False) if o["side"] == "sell"}
+        selling = {o["symbol"] for o in self.api.open_orders(nested=False) if o["side"] == "sell"
+                   and str(o.get("client_order_id", "")).startswith("overnight-")}
         for sym, p in self.mine().items():
-            qty = int(float(p["qty"]))
+            qty = O.sellable(self.api, sym, float(p["qty"]))
             if qty < 1 or sym in selling:
                 continue
             if at_open:
-                self.api.submit_order(symbol=sym, qty=str(qty), side="sell", type="market", time_in_force="opg",
-                                      client_order_id=self.cid(sym))
+                orders.server_submit(self.api, "overnight", dict(symbol=sym, qty=str(qty), side="sell", type="market",
+                                                                 time_in_force="opg", client_order_id=self.cid(sym)))
                 log(f"opening sell {qty} {sym}")
             else:
-                self.api.close_position(sym)
-                log(f"sold {sym} (missed the opening order)")
+                orders.server_submit(self.api, "overnight", dict(symbol=sym, qty=str(qty), side="sell", type="market",
+                                                                 time_in_force="day", client_order_id=self.cid(sym)))
+                log(f"sold {qty} {sym} (missed the opening order)")
 
     def step(self):
         if not S.OVERNIGHT_ON:
@@ -131,6 +142,9 @@ class Overnight:
                     self.sell(at_open=True)
                 except AlpacaError as e:
                     log(f"opening sell refused ({e.status}); will sell after the open")
+                    self.sold = False
+                except O.OrdersIncomplete as e:
+                    log(f"opening sell skipped, nothing sold: {e}; trying again")
                     self.sold = False
             return 30
         t = now.time()
