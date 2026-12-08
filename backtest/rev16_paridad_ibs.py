@@ -1,14 +1,18 @@
 """A-IEXSIP (paridad, no es una hipótesis: no sube N). Investigador F §3 P1; entregable A, D1.
 
 ¿Cuántas decisiones de IBS (y del overnight) salen distintas con la cinta IEX (lo que ve server/ibs.py) que con SIP
-(lo que usa backtest/lab9b.py)? Para SPY, QQQ e IWM, de 2020-01-02 a 2026-12-04:
+(lo que usa backtest/lab9b.py)? Para SPY, QQQ e IWM, de 2020-01-02 a 2026-11-30 (registro
+research/registro/alpaca-2026-12-08-iexsip.md, aceptado con los cambios del Validador):
   - pos_IEX y pos_SIP: posición del último cierre en el rango del día con barras de 5 min de 9:30 a 15:45 (las barras
     cuyo fin es <= 15:45, como server/ibs.py), misma fórmula (range_position);
   - pos_cierre: (C - L) / (H - L) de la barra diaria SIP (lo que usan los backtests al cierre).
 Cuenta: días con señal distinta (entrada < 0,2, salida > 0,8, overnight < 0,25); decisiones distintas de la máquina
 de estados de IBS (comprar/vender/nada), cada una con su propia posición; días en los que el servidor no decidiría
-(< 60 barras IEX antes de las 15:45, igual que server/ibs.py). Informativo: rendimiento de IBS con cada señal (fill
-al cierre SIP, 5 pb por lado). Barras pedidas aparte de la caché (sin data.py), adjustment=all, sin claves de trading.
+(< 60 barras IEX antes de las 15:45, igual que server/ibs.py). Días con cierre a las 13:00: fuera y contados.
+PARIDAD (criterio fijado antes): coincidencia de entradas IEX 15:45 frente a SIP 15:45 = días con señal < 0,2 en las
+dos / días con señal en alguna, >= 0,90. Lo del cierre solo se informa. Rendimiento DESCRIPTIVO (semi-visto) de IBS
+con cada señal, 5 y 10 pb: fill principal al cierre (server/ibs.py manda órdenes "cls", subasta de cierre) y
+sensibilidad con fill al cierre de la barra SIP 15:45-15:50. Barras pedidas aparte de la caché (sin data.py), adjustment=all, sin claves de trading.
 Salida: results/rev16/paridad_ibs_<run>.json y .md.
 """
 import hashlib
@@ -27,9 +31,10 @@ sys.path.insert(0, os.path.dirname(HERE))
 from alpaca_api import Alpaca  # noqa: E402
 
 SYMS = ["SPY", "QQQ", "IWM"]
-START, END = "2020-01-02", "2026-12-05"
+START, END = "2020-01-02", "2026-12-01"
+PARIDAD_MIN = 0.90
 ET = "America/New_York"
-COST = 0.0005
+COSTS = (0.0005, 0.0010)
 
 
 def frame(rows):
@@ -78,14 +83,16 @@ def state(sig, lo=0.2, hi=0.8):
     return pd.Series(pos, index=sig.index), pd.Series(act, index=sig.index)
 
 
-def perf(pos, c):
-    r = c.pct_change().fillna(0.0)
-    held = pos.shift().fillna(0)
-    rr = held * r - pos.diff().abs().fillna(0) * COST
+def perf(pos, c, f, cost):
+    """Log-rendimiento diario: posición decidida en t y ejecutada al precio f_t; se marca al cierre c_t.
+    Con f = c (fill al cierre) es el close-to-close de siempre."""
+    p0 = pos.shift().fillna(0)
+    lr = p0 * np.log(f / c.shift()) + pos * np.log(c / f)
+    rr = np.expm1(lr.fillna(0.0)) - pos.diff().abs().fillna(0) * cost
     eq = (1 + rr).cumprod()
     return {"rend_anual": float(eq.iloc[-1] ** (252 / len(rr)) - 1),
             "sharpe": float(rr.mean() / rr.std() * math.sqrt(252)) if rr.std() > 0 else float("nan"),
-            "dias_invertido": float(held.mean()), "operaciones": int((pos.diff() == 1).sum())}
+            "dias_invertido": float(p0.mean()), "operaciones": int((pos.diff() == 1).sum())}
 
 
 def cmp(a, b, th, below):
@@ -119,6 +126,11 @@ def main():
         corto = full < 70                                            # cierre a las 13:00 (o día incompleto)
         pc = ((d["c"] - d["l"]) / (d["h"] - d["l"])).where(d["h"] > d["l"])
         pi, ps, ni, ns = pi.reindex(days), ps.reindex(days), ni.reindex(days).fillna(0), ns.reindex(days).fillna(0)
+        m5 = sip5[s].index.hour * 60 + sip5[s].index.minute
+        b50 = sip5[s][m5 == 945]["c"]                                  # barra 15:45-15:50: su cierre
+        b50.index = b50.index.normalize()
+        f1550 = b50.reindex(days).fillna(d["c"])                       # sin barra (día corto): al cierre
+        sin1550 = int(b50.reindex(days).isna().sum())
         srv_iex = pi.where((ni >= 60) & ~corto)                    # lo que decidiría el servidor
         srv_sip = ps.where((ns >= 60) & ~corto)
         cob = {"sesiones_SIP_diario": int(len(days)), "primera": str(days[0].date()), "ultima": str(days[-1].date()),
@@ -127,7 +139,8 @@ def main():
                "dias_con_SIP_<60_barras": int(((ns < 60) & ~corto).sum()),
                "barras_IEX_medianas_antes_1545": float(ni[~corto].median()),
                "barras_SIP_medianas_antes_1545": float(ns[~corto].median()),
-               "primer_dia_con_IEX": str(iex5[s].index.min()) if len(iex5[s]) else None}
+               "primer_dia_con_IEX": str(iex5[s].index.min()) if len(iex5[s]) else None,
+               "dias_sin_barra_1545_SIP_(fill_1550_al_cierre)": sin1550}
         both = srv_iex.notna() & srv_sip.notna()
         a, b = srv_iex[both], srv_sip[both]
         posI, actI = state(srv_iex)
@@ -148,8 +161,13 @@ def main():
                                 "dias_con_accion_distinta_IEX_vs_SIP": int(dif_IS.sum()),
                                 "dias_con_posicion_distinta_IEX_vs_SIP": int((posI != posS).sum()),
                                 "dias_con_posicion_distinta_SIP1545_vs_cierre": int((posS != posC).sum())},
-             "rendimiento_informativo_5pb": {"IEX_1545": perf(posI, d["c"]), "SIP_1545": perf(posS, d["c"]),
-                                             "SIP_cierre": perf(posC, d["c"])}}
+             "rendimiento_DESCRIPTIVO_semivisto": {
+                 f"{fill}_{int(k * 1e4)}pb": {"IEX_1545": perf(posI, d["c"], fp, k), "SIP_1545": perf(posS, d["c"], fp, k),
+                                              "SIP_cierre": perf(posC, d["c"], d["c"], k)}
+                 for fill, fp in (("fill_cierre", d["c"]), ("fill_1550", f1550)) for k in COSTS}}
+        ent = r["entrada_<0.2_IEX_vs_SIP"]
+        coinc = ent["ambas"] / max(1, ent["ambas"] + ent["solo_A"] + ent["solo_B"])
+        r["PARIDAD"] = {"coincidencia_entradas_IEX_SIP": float(coinc), "umbral": PARIDAD_MIN, "PASA": bool(coinc >= PARIDAD_MIN)}
         res["simbolos"][s] = r
         md += [f"## {s}", "", "```", json.dumps(r, indent=1, ensure_ascii=False), "```", ""]
     res["segundos"] = round(time.time() - t0)
