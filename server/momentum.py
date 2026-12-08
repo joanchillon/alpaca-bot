@@ -20,6 +20,7 @@ from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import orders
+import own as O
 import settings as S
 from alpaca_api import Alpaca, AlpacaError
 
@@ -86,12 +87,25 @@ class Momentum:
         return float(self.api.account()["equity"]) * S.ALLOC.get(self.key, 0)
 
     def holding(self):
-        pos = {p["symbol"]: p for p in self.api.positions()}
-        if self.symbol in pos and float(pos[self.symbol]["qty"]) > 0:
-            return "long", pos[self.symbol]
-        if self.inverse in pos and float(pos[self.inverse]["qty"]) > 0:
-            return "short", pos[self.inverse]
+        """Its own shares only (own.py, DECISIONS #30): the bot's calm or sweep can hold SPY or SH too. Raises
+        own.OrdersIncomplete when its orders cannot be read in full (nothing is sold that time)."""
+        mine = O.held(self.api, f"{self.key}-", self.now())
+        positions = self.api.positions()
+        O.note_unowned(positions, (self.symbol, self.inverse), mine, self.key, self.now())
+        pos = {p["symbol"]: p for p in positions}
+        for state, sym in (("long", self.symbol), ("short", self.inverse)):
+            if sym in pos and mine.get(sym) and float(pos[sym]["qty"]) > 0:
+                return state, dict(pos[sym], qty=str(min(float(pos[sym]["qty"]), mine[sym])))
         return None, None
+
+    def sell_now(self, pos):
+        """Market sell of its own shares (pos from holding()), never the whole position."""
+        qty = O.sellable(self.api, pos["symbol"], float(pos["qty"]))
+        if qty >= 1:
+            orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(qty), side="sell",
+                                                          type="market", time_in_force="day",
+                                                          client_order_id=self.cid(pos["symbol"])))
+            log(f"sold {qty} {pos['symbol']}")
 
     def prepare(self, today):
         start = self.now() - timedelta(days=40)
@@ -138,7 +152,7 @@ class Momentum:
         action = decide(state, price, upper, lower, vwap)
         log(f"check {j}: QQQ {price:.2f} band {lower:.2f}-{upper:.2f} vwap {vwap:.2f} holding {state} -> {action}")
         if action == "exit":
-            orders.server_close(self.api, self.key, pos["symbol"])
+            self.sell_now(pos)
         elif action in ("enter_long", "enter_short") and not __import__("switch").paused() \
                 and not any(o["symbol"] in (self.symbol, self.inverse) for o in self.api.open_orders(nested=False)):
             sym = self.symbol if action == "enter_long" else self.inverse
@@ -152,11 +166,16 @@ class Momentum:
 
     def close_at_bell(self):
         state, pos = self.holding()
-        if state and any(o["symbol"] == pos["symbol"] and o["side"] == "sell" for o in self.api.open_orders(nested=False)):
+        if state and any(o["symbol"] == pos["symbol"] and o["side"] == "sell"
+                         and str(o.get("client_order_id", "")).startswith(f"{self.key}-")
+                         for o in self.api.open_orders(nested=False)):
             log(f"closing sell for {pos['symbol']} already in")
             return
         if state:
-            orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(int(float(pos["qty"]))),
+            qty = O.sellable(self.api, pos["symbol"], float(pos["qty"]))
+            if qty < 1:                                    # under one whole share of its own: nothing to send
+                return
+            orders.server_submit(self.api, self.key, dict(symbol=pos["symbol"], qty=str(qty),
                                                           side="sell", type="market", time_in_force="cls",
                                                           client_order_id=self.cid(pos["symbol"])))
             log(f"market on close sell for {pos['symbol']}")
@@ -182,7 +201,7 @@ class Momentum:
                 log(f"close order refused ({e.status}), selling now")
                 state, pos = self.holding()
                 if state:
-                    orders.server_close(self.api, self.key, pos["symbol"])
+                    self.sell_now(pos)
             self.moc_sent = True
             return 30
         for j in CHECK_BARS:
