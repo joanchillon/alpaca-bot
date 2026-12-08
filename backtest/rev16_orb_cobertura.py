@@ -23,22 +23,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LISTA = os.path.join(HERE, "ref", "sp_bajas_2016_2026.csv")
 PUERTA, VENTANA, MIN_PX, MIN_VOL = 0.90, 5, 5.0, 1e6
 
-MOTIVOS = (("quiebra", ("quiebra", "bankrupt", "chapter 11", "chapter 7", "liquidat")),
-           ("compra/fusión", ("compra", "fusión", "fusion", "acqui", "merger", "merged", "bought", "take private",
-                              "taken private", "buyout", "spun", "spin")),
-           ("baja", ("baja", "delist", "deregist")))
-TRASPASO = ("traspaso", "moved to", "move to", "transfer", "market cap", "market capitalization", "rebalanc",
-            "promoted", "demoted", "migrat", "index change")
+# Etiquetas de la lista del Investigador (regla por palabras clave sobre el texto de Wikipedia, auditable con motivo_texto).
+# Cuentan solo las que dejan de cotizar. Fuera: traspasos, escisiones y cambios de nombre (siguen cotizando) y las
+# ambiguas (sin motivo, sin clasificar, sin texto), que se cuentan aparte en el informe.
+CUENTAN = {"compra_o_fusion": "compra/fusión", "quiebra": "quiebra", "baja_listado": "baja"}
 
 
 def motivo(txt):
-    t = str(txt).lower()
-    if any(w in t for w in TRASPASO):
-        return None
-    for nombre, words in MOTIVOS:
-        if any(w in t for w in words):
-            return nombre
-    return "otro/no indicado"
+    return CUENTAN.get(str(txt).strip())
 
 
 def sha_file(p):
@@ -70,7 +62,7 @@ def cobertura(A=None, lista=LISTA):
     df["motivo_n"] = df["motivo"].map(motivo)
     base = len(df)
     df = df[df["fecha"].notna() & (df["fecha"] >= "2016-01-01") & (df["fecha"] <= "2026-11-30")]
-    tras = int(df["motivo_n"].isna().sum())
+    tras = {str(k): int(v) for k, v in df.loc[df["motivo_n"].isna(), "motivo"].value_counts().items()}
     df = df[df["motivo_n"].notna()].copy()
     df["ticker"] = df["ticker"].astype(str).str.strip().str.upper().str.replace("-", ".", regex=False)
     df = df.drop_duplicates(["ticker", "fecha"])
@@ -112,7 +104,7 @@ def cobertura(A=None, lista=LISTA):
                          "frac": float(x["cubierta"].mean()) if len(x) else None} for k, x in g}
     frac = float(cuenta["cubierta"].mean()) if len(cuenta) else 0.0
     return {"lista": os.path.basename(lista), "lista_sha256": sha_file(lista), "filas_lista": base,
-            "traspasos_excluidos": tras, "bajas_en_periodo": int(len(t)),
+            "excluidas_por_motivo": tras, "bajas_en_periodo": int(len(t)),
             "no_elegibles_por_filtro": int((t["elegible"] == False).sum()),  # noqa: E712
             "cuentan": int(len(cuenta)), "cubiertas": int(cuenta["cubierta"].sum()), "cobertura": frac,
             "cobertura_si_se_excluyen_sin_diarias": float(cuenta.loc[cuenta["con_diarias"], "cubierta"].mean())
