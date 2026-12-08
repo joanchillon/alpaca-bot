@@ -1,0 +1,834 @@
+{
+ "tipo": "A-ORB",
+ "etiqueta": "r\u00e9plica de un paper publicado (ajuste = periodo del paper, ya visto por sus autores); OOS = 2024+",
+ "codigo_sha": "5f9923d4ab13a48407325636ea1a826c2f596833",
+ "ejecucion": "48186258055",
+ "registro": "research/registro/alpaca-2026-12-07-orb-fiel.md (aceptado 5d01bc32)",
+ "t_oos": 1.645,
+ "supervivencia": "cobertura de bajas >= 90%",
+ "cobertura_bajas_sp": {
+  "lista": "sp_bajas_2016_2026.csv",
+  "lista_sha256": "2c5043d6bcdbb713dde628e8aa1cac558395050cdac4776831c81333465ff7c9",
+  "filas_lista": 1237,
+  "excluidas_por_motivo": {
+   "traspaso_o_capitalizacion": 709,
+   "sitio_para_escision": 22,
+   "reemplazo_sin_motivo": 18,
+   "sin_clasificar": 14,
+   "cambio_nombre_o_reorganizacion": 8,
+   "sin_texto": 4
+  },
+  "bajas_en_periodo": 462,
+  "no_elegibles_por_filtro": 180,
+  "cuentan": 282,
+  "cubiertas": 269,
+  "cobertura": 0.9539007092198581,
+  "cobertura_si_se_excluyen_sin_diarias": 0.992619926199262,
+  "por_anio": {
+   "2016": {
+    "n": 42,
+    "cubiertas": 37,
+    "sin_diarias": 5,
+    "diarias_ok": 37,
+    "cinco_ok": 37,
+    "frac": 0.8809523809523809
+   },
+   "2017": {
+    "n": 29,
+    "cubiertas": 28,
+    "sin_diarias": 1,
+    "diarias_ok": 28,
+    "cinco_ok": 28,
+    "frac": 0.9655172413793104
+   },
+   "2018": {
+    "n": 24,
+    "cubiertas": 23,
+    "sin_diarias": 1,
+    "diarias_ok": 23,
+    "cinco_ok": 23,
+    "frac": 0.9583333333333334
+   },
+   "2019": {
+    "n": 19,
+    "cubiertas": 17,
+    "sin_diarias": 1,
+    "diarias_ok": 17,
+    "cinco_ok": 17,
+    "frac": 0.8947368421052632
+   },
+   "2020": {
+    "n": 17,
+    "cubiertas": 15,
+    "sin_diarias": 1,
+    "diarias_ok": 15,
+    "cinco_ok": 15,
+    "frac": 0.8823529411764706
+   },
+   "2021": {
+    "n": 28,
+    "cubiertas": 26,
+    "sin_diarias": 2,
+    "diarias_ok": 26,
+    "cinco_ok": 26,
+    "frac": 0.9285714285714286
+   },
+   "2022": {
+    "n": 27,
+    "cubiertas": 27,
+    "sin_diarias": 0,
+    "diarias_ok": 27,
+    "cinco_ok": 27,
+    "frac": 1.0
+   },
+   "2023": {
+    "n": 17,
+    "cubiertas": 17,
+    "sin_diarias": 0,
+    "diarias_ok": 17,
+    "cinco_ok": 17,
+    "frac": 1.0
+   },
+   "2024": {
+    "n": 18,
+    "cubiertas": 18,
+    "sin_diarias": 0,
+    "diarias_ok": 18,
+    "cinco_ok": 18,
+    "frac": 1.0
+   },
+   "2025": {
+    "n": 25,
+    "cubiertas": 25,
+    "sin_diarias": 0,
+    "diarias_ok": 25,
+    "cinco_ok": 25,
+    "frac": 1.0
+   },
+   "2026": {
+    "n": 36,
+    "cubiertas": 36,
+    "sin_diarias": 0,
+    "diarias_ok": 36,
+    "cinco_ok": 36,
+    "frac": 1.0
+   }
+  },
+  "por_motivo": {
+   "baja": {
+    "n": 3,
+    "cubiertas": 3,
+    "sin_diarias": 0,
+    "diarias_ok": 3,
+    "cinco_ok": 3,
+    "frac": 1.0
+   },
+   "compra/fusi\u00f3n": {
+    "n": 273,
+    "cubiertas": 260,
+    "sin_diarias": 11,
+    "diarias_ok": 260,
+    "cinco_ok": 260,
+    "frac": 0.9523809523809523
+   },
+   "quiebra": {
+    "n": 6,
+    "cubiertas": 6,
+    "sin_diarias": 0,
+    "diarias_ok": 6,
+    "cinco_ok": 6,
+    "frac": 1.0
+   }
+  },
+  "no_cubiertas": [
+   {
+    "ticker": "NBL",
+    "salida": 20201012,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": true,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "STI",
+    "salida": 20191209,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "TE",
+    "salida": 20160701,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "SNDK",
+    "salida": 20160513,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "GRUB",
+    "salida": 20210615,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "ARRS",
+    "salida": 20190411,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": true,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "PAY",
+    "salida": 20180820,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "WOOF",
+    "salida": 20170918,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "TLN",
+    "salida": 20161206,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "CNL",
+    "salida": 20160414,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "TW",
+    "salida": 20160105,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "BEAT",
+    "salida": 20210210,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   },
+   {
+    "ticker": "EE",
+    "salida": 20200803,
+    "motivo": "compra/fusi\u00f3n",
+    "con_diarias": false,
+    "diarias_ok": false,
+    "cinco_ok": false
+   }
+  ],
+  "puerta": 0.9,
+  "pasa_puerta": true
+ },
+ "supervivencia_recuentos_run1": "con sesgo de supervivencia",
+ "recuentos": {
+  "assets_total": 33597,
+  "activas": 14464,
+  "inactivas": 19133,
+  "excluidos_por_motivo": {
+   "warrant/unit/derecho/preferente/deuda": 3347,
+   "etf/fondo": 7350,
+   "sufijo no ordinario": 434,
+   "dudoso: m\u00e1s de un registro": 258
+  },
+  "inactivas_ordinarias": 15704,
+  "inactivas_con_diarias": 1069,
+  "cobertura_deslistadas": 0.06807182883341824,
+  "etiqueta_supervivencia": "con sesgo de supervivencia",
+  "vidas": {
+   "vidas": 6683,
+   "simbolos_varias_vidas": 58,
+   "vidas_dudosas_salto": 0,
+   "simbolos_sin_datos": 15300
+  },
+  "por_anio": {
+   "2016": {
+    "simbolos_con_datos": 3635,
+    "simbolos_en_universo_algun_dia": 1198,
+    "universo_medio_diario": 577.9880952380952,
+    "elegidas_medias_dia": 19.831223628691983
+   },
+   "2017": {
+    "simbolos_con_datos": 3873,
+    "simbolos_en_universo_algun_dia": 1209,
+    "universo_medio_diario": 587.01593625498,
+    "elegidas_medias_dia": 19.752988047808763
+   },
+   "2018": {
+    "simbolos_con_datos": 4128,
+    "simbolos_en_universo_algun_dia": 1392,
+    "universo_medio_diario": 714.1115537848606,
+    "elegidas_medias_dia": 19.796812749003983
+   },
+   "2019": {
+    "simbolos_con_datos": 4200,
+    "simbolos_en_universo_algun_dia": 1378,
+    "universo_medio_diario": 676.4444444444445,
+    "elegidas_medias_dia": 19.80952380952381
+   },
+   "2020": {
+    "simbolos_con_datos": 4224,
+    "simbolos_en_universo_algun_dia": 1828,
+    "universo_medio_diario": 861.2371541501976,
+    "elegidas_medias_dia": 19.85375494071146
+   },
+   "2021": {
+    "simbolos_con_datos": 4650,
+    "simbolos_en_universo_algun_dia": 2034,
+    "universo_medio_diario": 895.5793650793651,
+    "elegidas_medias_dia": 19.833333333333332
+   },
+   "2022": {
+    "simbolos_con_datos": 4625,
+    "simbolos_en_universo_algun_dia": 1718,
+    "universo_medio_diario": 890.7490039840637,
+    "elegidas_medias_dia": 19.828685258964143
+   },
+   "2023": {
+    "simbolos_con_datos": 4627,
+    "simbolos_en_universo_algun_dia": 1542,
+    "universo_medio_diario": 747.708,
+    "elegidas_medias_dia": 19.832
+   },
+   "2024": {
+    "simbolos_con_datos": 4800,
+    "simbolos_en_universo_algun_dia": 1674,
+    "universo_medio_diario": 800.1666666666666,
+    "elegidas_medias_dia": 19.88888888888889
+   },
+   "2025": {
+    "simbolos_con_datos": 5180,
+    "simbolos_en_universo_algun_dia": 2091,
+    "universo_medio_diario": 1046.716,
+    "elegidas_medias_dia": 19.912
+   },
+   "2026": {
+    "simbolos_con_datos": 5407,
+    "simbolos_en_universo_algun_dia": 2222,
+    "universo_medio_diario": 1245.183406113537,
+    "elegidas_medias_dia": 19.90829694323144
+   }
+  },
+  "operaciones_ordenadas": 54124,
+  "dias_con_ordenes": 2728,
+  "vidas_elegidas": 3060,
+  "reserva_control": 47433,
+  "ordenes_en_segunda_vida_o_posterior": 49
+ },
+ "antifuturo": {
+  "dias": [
+   20160415,
+   20160831,
+   20161115,
+   20170306,
+   20170616,
+   20170807,
+   20180307,
+   20180504,
+   20180629,
+   20180822,
+   20181108,
+   20190819,
+   20201005,
+   20210309,
+   20210624,
+   20210907,
+   20211116,
+   20220315,
+   20230424,
+   20230714
+  ],
+  "dias_con_seleccion_cambiada": 0,
+  "ordenes_cambiadas": 0,
+  "canario_detectado_dias": 20,
+  "pasa": true
+ },
+ "resultados": {
+  "ajuste_2016_2023": {
+   "principal": {
+    "alfa_anual": -2.313911274568937,
+    "t_nw": -9.478569976598026,
+    "k": 2.6338483475176506,
+    "cagr": -0.8750391589613515,
+    "vol": 0.47594480673785977,
+    "max_dd": -0.9999999381520484,
+    "desde": "2016-01-05",
+    "hasta": "2023-12-29",
+    "dias": 2011,
+    "operaciones": 19835,
+    "media_diaria_pb": -78.00715673250392,
+    "Sharpe": -4.130269564516561,
+    "acierto": 0.11610789009326947,
+    "ret_medio_op_pb": -15.934961922092752,
+    "tramos_t_alfa": [
+     -6.446857784373117,
+     -5.9120527009887915,
+     -4.765576420671826
+    ],
+    "simbolo_max_frac": null,
+    "simbolo_max": null,
+    "recorte_4x": {
+     "dias_con_recorte_frac": 1.0,
+     "ops_a_cero": 14149,
+     "ops_recortadas": 18908,
+     "factor_medio": 0.14334999641425616
+    },
+    "bootstrap": {
+     "bloque_dias": 1,
+     "sharpe_ic90": [
+      -5.142711476305321,
+      -3.280769221792027
+     ],
+     "caida_max_ic90": [
+      -0.9999999927670603,
+      -0.9999995790700045
+     ]
+    }
+   },
+   "coste_2x": {
+    "alfa_anual": -3.427766038357745,
+    "t_nw": -14.009064459292007,
+    "k": 2.6353841503408506,
+    "cagr": -0.9594745951624776,
+    "vol": 0.47622233121210084,
+    "max_dd": -0.9999999999922474,
+    "desde": "2016-01-05",
+    "hasta": "2023-12-29",
+    "dias": 2011,
+    "operaciones": 19835,
+    "media_diaria_pb": -122.20000635781429,
+    "Sharpe": -6.466391763651657,
+    "acierto": 0.11152004033274515,
+    "ret_medio_op_pb": -27.582352318642894,
+    "tramos_t_alfa": [
+     -9.988326872804503,
+     -8.11145934603308,
+     -7.467681149358562
+    ],
+    "simbolo_max_frac": null,
+    "simbolo_max": null,
+    "recorte_4x": {
+     "dias_con_recorte_frac": 1.0,
+     "ops_a_cero": 14149,
+     "ops_recortadas": 18908,
+     "factor_medio": 0.14334999641425616
+    },
+    "bootstrap": {
+     "bloque_dias": 1,
+     "sharpe_ic90": [
+      -7.6970772684268915,
+      -5.430963478796668
+     ],
+     "caida_max_ic90": [
+      -0.9999999999991046,
+      -0.9999999999433381
+     ]
+    }
+   },
+   "informativo": {
+    "solo_largo": {
+     "alfa_anual": -2.228782626517455,
+     "t_nw": -9.211358112005328,
+     "k": 2.7396335847583266,
+     "cagr": -0.8630607629623487,
+     "vol": 0.49506053689813423,
+     "max_dd": -0.9999998914105767,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 9840,
+     "media_diaria_pb": -74.09616795158007,
+     "Sharpe": -3.771707282667182,
+     "acierto": 0.11819105691056911,
+     "ret_medio_op_pb": -13.855812921979435,
+     "tramos_t_alfa": [
+      -5.751132125885903,
+      -6.09699065737805,
+      -4.533451630669087
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 0.9602215508559919,
+      "ops_a_cero": 5578,
+      "ops_recortadas": 8512,
+      "factor_medio": 0.2740935388293893
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -4.7864772956834125,
+       -2.930040497070618
+      ],
+      "caida_max_ic90": [
+       -0.9999999865443404,
+       -0.9999989483798056
+      ]
+     }
+    },
+    "solo_corto": {
+     "alfa_anual": -2.378948746494141,
+     "t_nw": -9.308936385730256,
+     "k": 2.627393954457358,
+     "cagr": -0.8831551346109277,
+     "vol": 0.4747784773018517,
+     "max_dd": -0.999999963744252,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 9995,
+     "media_diaria_pb": -80.6205212540397,
+     "Sharpe": -4.279126440498143,
+     "acierto": 0.11405702851425713,
+     "ret_medio_op_pb": -17.98186799123883,
+     "tramos_t_alfa": [
+      -6.971127875843611,
+      -4.970699019175567,
+      -5.060810115706485
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 0.9491183879093199,
+      "ops_a_cero": 5553,
+      "ops_recortadas": 8531,
+      "factor_medio": 0.2863345498502535
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -5.198545178626217,
+       -3.46050027100099
+      ],
+      "caida_max_ic90": [
+       -0.9999999954959414,
+       -0.9999997270987978
+      ]
+     }
+    },
+    "top_10": {
+     "alfa_anual": -2.434642506082976,
+     "t_nw": -9.304026006287565,
+     "k": 2.979864891315768,
+     "cagr": -0.8875576954885311,
+     "vol": 0.5384711010939146,
+     "max_dd": -0.9999999774283651,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 9853,
+     "media_diaria_pb": -81.05510305318492,
+     "Sharpe": -3.7933114568092914,
+     "acierto": 0.1032172942251091,
+     "ret_medio_op_pb": -19.693414745692838,
+     "tramos_t_alfa": [
+      -5.196772504374613,
+      -7.15827056942665,
+      -4.1267835622609645
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 0.9744104365278474,
+      "ops_a_cero": 5460,
+      "ops_recortadas": 8347,
+      "factor_medio": 0.2953418808802836
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -4.8474077378181555,
+       -2.9617668892173126
+      ],
+      "caida_max_ic90": [
+       -0.9999999976484633,
+       -0.9999997708055343
+      ]
+     }
+    },
+    "solo_comision": {
+     "alfa_anual": -1.407815339088329,
+     "t_nw": -5.771607490758312,
+     "k": 2.634052874107724,
+     "cagr": -0.6888300149774542,
+     "vol": 0.47598176534577546,
+     "max_dd": -0.9999161764025709,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 19835,
+     "media_diaria_pb": -42.04993856283642,
+     "Sharpe": -2.2262585017593945,
+     "acierto": 0.11958658936223847,
+     "ret_medio_op_pb": -6.814369751740256,
+     "tramos_t_alfa": [
+      -3.4167476864687356,
+      -4.137765152108598,
+      -2.6025106396526008
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 14149,
+      "ops_recortadas": 18908,
+      "factor_medio": 0.14334999641425616
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -3.0615556560904262,
+       -1.5341740301135582
+      ],
+      "caida_max_ic90": [
+       -0.9999899831922663,
+       -0.9994419812350352
+      ]
+     }
+    },
+    "sin_coste": {
+     "alfa_anual": -1.2002943898839227,
+     "t_nw": -4.9227504742964046,
+     "k": 2.634186509015727,
+     "cagr": -0.6166709860359488,
+     "vol": 0.47600591360037137,
+     "max_dd": -0.999581520012407,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 19835,
+     "media_diaria_pb": -33.81430710719354,
+     "Sharpe": -1.7901469598477957,
+     "acierto": 0.11968742122510713,
+     "ret_medio_op_pb": -4.28757152554261,
+     "tramos_t_alfa": [
+      -2.8150050463530354,
+      -3.706566415154321,
+      -2.071176117135484
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 14149,
+      "ops_recortadas": 18908,
+      "factor_medio": 0.14334999641425616
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -2.586200080078574,
+       -1.1296743500281352
+      ],
+      "caida_max_ic90": [
+       -0.9999475548448333,
+       -0.9972641465696633
+      ]
+     }
+    },
+    "1x": {
+     "alfa_anual": -0.6185095146198795,
+     "t_nw": -7.122114319623964,
+     "k": 0.9582555141400424,
+     "cagr": -0.392150636510296,
+     "vol": 0.17315983128364779,
+     "max_dd": -0.9818867427073651,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 19835,
+     "media_diaria_pb": -19.169707175836706,
+     "Sharpe": -2.789772993251374,
+     "acierto": 0.11610789009326947,
+     "ret_medio_op_pb": -15.934961922092752,
+     "tramos_t_alfa": [
+      -5.299460447930736,
+      -5.145689066623657,
+      -2.789730837257607
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 15087,
+      "ops_recortadas": 19786,
+      "factor_medio": 0.038339362011330584
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -3.9605326841370267,
+       -1.9231803695000087
+      ],
+      "caida_max_ic90": [
+       -0.991617495060928,
+       -0.9617385201236118
+      ]
+     }
+    },
+    "cortos_con_rule201_frac": 0.13576788394197098,
+    "fill_optimista": {
+     "alfa_anual": -0.13543765714306474,
+     "t_nw": -0.3837199794062817,
+     "k": 3.8640906516668863,
+     "cagr": 0.1612275425252978,
+     "vol": 0.6982535194778683,
+     "max_dd": -0.8544728966196504,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 19835,
+     "media_diaria_pb": 14.63726034514329,
+     "Sharpe": 0.528259364841343,
+     "acierto": 0.15760020166372574,
+     "ret_medio_op_pb": 6.89034209103466,
+     "tramos_t_alfa": [
+      -0.9881382547748073,
+      -1.2347794442162654,
+      1.3778589889944255
+     ],
+     "simbolo_max_frac": 0.22804047677214456,
+     "simbolo_max": "PGY",
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 14149,
+      "ops_recortadas": 18908,
+      "factor_medio": 0.14334999641425616
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -0.02552664445764475,
+       1.0416794367914615
+      ],
+      "caida_max_ic90": [
+       -0.954870581378707,
+       -0.5998547579133492
+      ]
+     }
+    },
+    "latencia_935": {
+     "alfa_anual": -1.6620855011750888,
+     "t_nw": -8.580546002629951,
+     "k": 2.016693597172837,
+     "cagr": -0.7678840559265818,
+     "vol": 0.3644229726667939,
+     "max_dd": -0.9999918667226813,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 31789,
+     "media_diaria_pb": -55.24982403189577,
+     "Sharpe": -3.820548291495343,
+     "acierto": 0.10918871307685048,
+     "ret_medio_op_pb": -15.470366842846415,
+     "tramos_t_alfa": [
+      -6.720790532518244,
+      -4.6627538832069835,
+      -4.749213539263129
+     ],
+     "simbolo_max_frac": null,
+     "simbolo_max": null,
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 18656,
+      "ops_recortadas": 31680,
+      "factor_medio": 0.08581837761288759
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       -4.701029490664036,
+       -3.0599969562881975
+      ],
+      "caida_max_ic90": [
+       -0.9999984297950678,
+       -0.9999602710508124
+      ]
+     }
+    },
+    "supuestos_paper": {
+     "alfa_anual": 1.2450219602470054,
+     "t_nw": 4.373010579164499,
+     "k": 2.9745475215480144,
+     "cagr": 3.477550867625916,
+     "vol": 0.5375102353975839,
+     "max_dd": -0.40676436245226655,
+     "desde": "2016-01-05",
+     "hasta": "2023-12-29",
+     "dias": 2011,
+     "operaciones": 31789,
+     "media_diaria_pb": 64.93654317220974,
+     "Sharpe": 3.0444087948004896,
+     "acierto": 0.1566579634464752,
+     "ret_medio_op_pb": 16.939265418946444,
+     "tramos_t_alfa": [
+      3.415879300415929,
+      1.867733387380778,
+      2.977482896395522
+     ],
+     "simbolo_max_frac": 0.03801371006039035,
+     "simbolo_max": "FLNA",
+     "recorte_4x": {
+      "dias_con_recorte_frac": 1.0,
+      "ops_a_cero": 18656,
+      "ops_recortadas": 31680,
+      "factor_medio": 0.08581837761288759
+     },
+     "bootstrap": {
+      "bloque_dias": 1,
+      "sharpe_ic90": [
+       2.6273871010544987,
+       3.4682559784669453
+      ],
+      "caida_max_ic90": [
+       -0.3505183566885567,
+       -0.18891882371720767
+      ]
+     },
+     "sharpe_paper": 2.81
+    }
+   },
+   "control_al_azar": {
+    "sorteos": 200,
+    "ops_con_dia_al_azar_frac": 0.9996470884799596,
+    "t_mediana_bruta": 0.6709030147311075,
+    "t_p95": 2.178650247961889,
+    "parar": false
+   },
+   "ordenes_seleccionadas": 39575
+  },
+  "pasa_ajuste": false,
+  "supervivencia": "cobertura de bajas >= 90%",
+  "oos_2024": "no calculado: el ajuste no pasa"
+ }
+}
