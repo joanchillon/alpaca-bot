@@ -17,6 +17,19 @@ from alpaca_api import Alpaca, AlpacaError, iso  # noqa: E402
 
 CACHE = os.environ.get("BT_CACHE", os.path.expanduser("~/.btcache"))
 ET = "America/New_York"
+# NYSE sessions that close at 13:00 ET. SIP bars include extended hours, so a 9:30-16:00 filter is not enough on these
+# days (BUG-A3). Extend the list for new years.
+HALF_DAYS = frozenset(pd.Timestamp(d) for d in (
+    "2016-11-25", "2017-07-03", "2017-11-24", "2018-07-03", "2018-11-23", "2018-12-24", "2019-07-03", "2019-11-29",
+    "2019-12-24", "2020-11-27", "2020-12-24", "2021-11-26", "2022-11-25", "2023-07-03", "2023-11-24", "2024-07-03",
+    "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28", "2025-12-24", "2026-11-27", "2026-12-24"))
+
+
+def regular_session(x):
+    """Rows of a New York time indexed frame inside regular hours (9:30 to 16:00, or to 13:00 on half days)."""
+    t = x.index.hour * 60 + x.index.minute
+    end = x.index.normalize().isin(HALF_DAYS)
+    return x[(t >= 570) & ((t < 780) | ((t < 960) & ~end))]
 BACKOFF = (15, 30, 60, 60, 60)     # seconds; the data key's limit is per minute and two labs can share it
 
 
@@ -122,8 +135,7 @@ class Data:
                 continue
             x = df.copy()
             x.index = x.index.tz_convert(ET).tz_localize(None)
-            t = x.index.hour * 60 + x.index.minute
-            out[s] = x[(t >= 570) & (t < 960)]
+            out[s] = regular_session(x)
         return out
 
     def crypto_hourly(self, symbols, start=datetime(2021, 1, 1, tzinfo=timezone.utc)):
@@ -159,4 +171,4 @@ class Data:
             with open(p, "wb") as f:
                 pickle.dump(frames, f)
             out[day] = frames
-        return out
+        return {d: {s: regular_session(f) if len(f) else f for s, f in v.items()} for d, v in out.items()}
