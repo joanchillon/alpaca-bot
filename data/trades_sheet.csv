@@ -1,15 +1,15 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-08 14:40,Day trading (stocks in play),NOW,NOW shares,11.0,84.8909,933.8,Open,,85.59,7.69,0.0082
-2026-12-08 14:38,Day trading (stocks in play),CMCSA,CMCSA shares,37.0,26.8,991.6,Open,,26.915,4.25,0.0043
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.485,0.16,0.0
-2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.78,-42.0,-1.1667
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.485,1.23,0.0001
-2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.96,-37.0,-0.6271
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.4399,119.18,0.0259
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.98,-9.18,-0.002
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.485,8.24,0.0004
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,720.57,-71.76,-0.0243
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.59,-25.0,-0.7353
+2026-12-08 14:40,Day trading (stocks in play),NOW,NOW shares,11.0,84.8909,933.8,Open,,85.46,6.26,0.0067
+2026-12-08 14:38,Day trading (stocks in play),CMCSA,CMCSA shares,37.0,26.8,991.6,Open,,26.88,2.96,0.003
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.4899,0.32,0.0001
+2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.76,-40.0,-1.1111
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.4899,1.63,0.0002
+2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.97,-38.0,-0.6441
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.42,116.45,0.0253
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.975,-9.94,-0.0022
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4899,9.13,0.0005
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,720.83,-70.72,-0.0239
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.58,-24.0,-0.7059
 2026-12-08 14:36,Day trading (stocks in play),JNJ,JNJ shares,3.0,269.4933,808.48,Lost,2026-12-08 14:40,268.2533,-3.72,-0.0046
 2026-12-07 14:42,Day trading (stocks in play),SHOP,SHOP shares,6.0,152.9,917.4,Lost,2026-12-07 16:33,151.8667,-6.2,-0.0068
 2026-12-07 14:45,Day trading (stocks in play),CVNA,CVNA shares,13.0,74.33,966.29,Lost,2026-12-07 14:48,73.88,-5.85,-0.0061
