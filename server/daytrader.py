@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "backtest"))
 
-from alpaca_api import Alpaca, AlpacaError  # noqa: E402
+from alpaca_api import Alpaca, AlpacaError, parse_time  # noqa: E402
 import orders  # noqa: E402
 import settings as S  # noqa: E402
 import universes as U  # noqa: E402
@@ -131,7 +131,7 @@ class DayTrader:
                 return out
             if not page or not raw[-1].get("submitted_at"):
                 raise OrdersIncomplete(f"more than {PAGE} orders in one second, or no time to page on")
-            after = datetime.fromisoformat(str(raw[-1]["submitted_at"]).replace("Z", "+00:00")) - timedelta(seconds=1)
+            after = parse_time(str(raw[-1]["submitted_at"])) - timedelta(seconds=1)
 
     def day_held(self, after=None):
         """Shares the day trader itself holds now, per symbol: bought by its entries minus sold by its own sells.
@@ -224,7 +224,7 @@ class DayTrader:
         for o in self.api.orders(status="closed", after=start, nested=False):
             if o.get("side") != "buy" or not float(o.get("filled_qty") or 0):
                 continue
-            t = datetime.fromisoformat(str(o.get("filled_at") or o.get("created_at")).replace("Z", "+00:00"))
+            t = parse_time(str(o.get("filled_at") or o.get("created_at")))
             book = last_day if str(o.get("client_order_id", "")).startswith("day-in") else last_other
             book[o["symbol"]] = max(book.get(o["symbol"], t), t)
         # a later buy by another strategy means the shares are theirs now: leave them

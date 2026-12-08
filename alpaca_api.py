@@ -1,6 +1,7 @@
 """Small Alpaca REST client (trading + market data), no SDK needed."""
 
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -27,8 +28,16 @@ def iso_ms(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def iso_compatible(t):
+    """Alpaca's timestamp in a form every Python's fromisoformat reads: 'Z' as +00:00 and the fraction of a second
+    cut or padded to 6 digits. Alpaca sends 0 to 9 digits (e.g. '.53974Z' or nanoseconds); Python before 3.11 accepts
+    only 3 or 6 and raised on the rest (the day trader's stranded check failed every morning on the server)."""
+    t = str(t).replace("Z", "+00:00")
+    return re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], t, count=1)
+
+
 def parse_time(t):
-    return datetime.fromisoformat(t.replace("Z", "+00:00"))
+    return datetime.fromisoformat(iso_compatible(t))
 
 
 def _bars(raw):

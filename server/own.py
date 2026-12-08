@@ -11,6 +11,8 @@ same count to leave the server programs' shares and orders alone (#31).
 
 from datetime import datetime, timedelta, timezone
 
+from alpaca_api import parse_time
+
 PAGE = 500                # orders per page
 LOOKBACK_DAYS = 10        # longest a server program holds: overnight, over a long weekend
 DONE = ("canceled", "expired", "rejected")
@@ -35,7 +37,7 @@ def all_orders(api, after):
             return out
         if not page or not raw[-1].get("submitted_at"):
             raise OrdersIncomplete(f"more than {PAGE} orders in one second, or no time to page on")
-        after = datetime.fromisoformat(str(raw[-1]["submitted_at"]).replace("Z", "+00:00")) - timedelta(seconds=1)
+        after = parse_time(str(raw[-1]["submitted_at"])) - timedelta(seconds=1)
 
 
 def held(api, prefix, now=None, days=LOOKBACK_DAYS):
