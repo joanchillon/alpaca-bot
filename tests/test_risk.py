@@ -204,3 +204,67 @@ def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     if name == "sweep":                               # the sweep's buys run inside the run's risk context
         assert [o for o in logged.submitted if o["client_order_id"].startswith("sweep-") and o["side"] == "buy"]
     assert "risk_log.csv" not in files and "risk_log.csv" not in files2     # no order would have been blocked
+
+
+def _server_order(i, sym, side, qty, cid, legs=()):
+    return {"id": f"s{i}", "symbol": sym, "side": side, "qty": str(qty), "filled_qty": str(qty), "status": "filled",
+            "client_order_id": cid, "submitted_at": "2026-12-02T15:00:00Z", "legs": list(legs)}
+
+
+def test_close_never_sells_or_cancels_the_server_programs_shares(tmp_path, monkeypatch):
+    """PANW the other way round (DECISIONS #31): swing holds 4, the day trader 2 more in the same account, with its
+    stop loss leg open. swing's close sells its 4 with a market sell, keeps the day trader's leg, never closes all."""
+    monkeypatch.setattr(orders, "ENFORCE", True)
+    held = [{"symbol": "PANW", "qty": "6", "market_value": "2780", "current_price": "463", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+    leg = {"id": "leg1", "symbol": "PANW", "side": "sell", "type": "stop", "qty": "2", "filled_qty": "0", "status": "held",
+           "client_order_id": "b0a1c2d3-0000-4000-8000-000000000000"}
+    ctx.api.history = [_server_order(1, "PANW", "buy", 2, "day-in-PANW-1", legs=[leg])]
+    swing_stop = {"id": "sw1", "symbol": "PANW", "side": "sell", "client_order_id": "swing-PANW-1"}
+    ctx.orders = [dict(leg), dict(swing_stop)]
+    cancelled = []
+    ctx.api.cancel_order = lambda oid: cancelled.append(oid)
+    assert ctx.close("swing", "PANW", "exit") is True
+    assert cancelled == ["sw1"]                                                     # only swing's own order
+    assert ctx.api.closed == []
+    assert [(o["symbol"], o["side"], o["qty"], o["type"]) for o in ctx.api.submitted] == [("PANW", "sell", "4", "market")]
+
+
+def test_close_sells_nothing_when_all_shares_are_the_servers(tmp_path):
+    held = [{"symbol": "SPY", "qty": "3", "market_value": "1800", "current_price": "600", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+    ctx.api.history = [_server_order(1, "SPY", "buy", 3, "spym-SPY-1")]
+    assert ctx.close("calm", "SPY", "hold period over") is False
+    assert ctx.api.closed == [] and ctx.api.submitted == []
+
+
+def test_close_without_server_shares_closes_the_whole_position(tmp_path):
+    held = [{"symbol": "MSFT", "qty": "5", "market_value": "2000", "current_price": "400", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+    ctx.api.history = [_server_order(1, "QQQ", "buy", 3, "momo-QQQ-1")]           # the server holds something else
+    assert ctx.close("swing", "MSFT", "exit") is True and ctx.api.closed == ["MSFT"]
+
+
+def test_close_sells_nothing_when_server_orders_cannot_be_read(tmp_path):
+    held = [{"symbol": "MSFT", "qty": "5", "market_value": "2000", "current_price": "400", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+
+    def broken(**k):
+        raise RuntimeError("503")
+    ctx.api.orders = broken
+    assert ctx.close("swing", "MSFT", "exit") is False
+    assert ctx.api.closed == [] and ctx.api.submitted == []
+
+
+def test_close_leaves_shares_the_server_is_still_selling(tmp_path):
+    """The Architect's case: overnight holds 10 SPY with its opening sell waiting, calm holds 20. calm's close sells
+    its 20, not 30: the 10 stay overnight's until its own sell fills (else 40 sold on 30 held, a short of 10)."""
+    held = [{"symbol": "SPY", "qty": "30", "market_value": "18000", "current_price": "600", "asset_class": "us_equity"}]
+    ctx = _ctx(tmp_path, positions=held)
+    opg = {"id": "s2", "symbol": "SPY", "side": "sell", "type": "market", "time_in_force": "opg", "qty": "10",
+           "filled_qty": "0", "status": "accepted", "client_order_id": "overnight-SPY-2", "submitted_at": "2026-12-02T13:00:00Z"}
+    ctx.api.history = [_server_order(1, "SPY", "buy", 10, "overnight-SPY-1"), opg]
+    ctx.orders = [dict(opg)]
+    assert ctx.close("calm", "SPY", "hold period over") is True
+    assert [(o["symbol"], o["side"], o["qty"]) for o in ctx.api.submitted] == [("SPY", "sell", "20")]
+    assert ctx.api.closed == []
