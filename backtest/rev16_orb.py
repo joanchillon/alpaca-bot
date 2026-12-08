@@ -40,7 +40,7 @@ from rev16_momo import sha  # noqa: E402
 from rev16_var_faseA import alpha, nw_t  # noqa: E402
 
 # Se fija ANTES del run y se apunta en research/registro/LOG.md: 1.645 si A-INV no abre su OOS (N = 1), 1.96 si lo abre.
-T_OOS = None
+T_OOS = 1.645  # A-INV no abre su OOS (ajuste no pasa, run 47939711245): N = 1
 T_FIT, MIN_OPS, CAP, COMM, DERIVA, STOP_K = 1.5, 500, 4.0, 0.0035, 0.0001, 0.1
 PAPER_SHARPE = 2.81
 N_DRAWS, N_ANTI = 200, 20
@@ -107,7 +107,8 @@ def run_trades(sel, syms, M, variants):
                 if x:
                     out[v].append({"date": int(d), "t": r.t, "j": r.j, "sym": syms[r.j], "dir": r.dir, "rank": r.rank,
                                    "atr": r.atr, **x})
-    return {v: pd.DataFrame(x) for v, x in out.items()}
+    cols = ["date", "t", "j", "sym", "dir", "rank", "atr", "entry", "exit", "entry_m", "exit_m", "lo_before", "hi_before"]
+    return {v: pd.DataFrame(x, columns=cols) for v, x in out.items()}
 
 
 def add_ssr(t, M):
@@ -137,17 +138,50 @@ def net_returns(t, cmap, p90, mult=1.0, comm_only=False):
 
 
 def weights(t, cap):
-    w = 0.01 / STOP_K * t["entry"].to_numpy() / t["atr"].to_numpy()      # 1% de riesgo / (0,1 ATR), en nocional
-    s = pd.Series(w).groupby(t["date"].to_numpy()).transform("sum").to_numpy()
-    k = np.where(s > cap, cap / s, 1.0)
-    return w * k, float((s > cap).mean()), float(np.mean(k))
+    """Tope de `cap` x en orden de activación (punto 7 del Validador, sin futuro): cada operación recibe como mucho
+    la capacidad que queda en el día; los empates del mismo minuto se reparten en proporción. La capacidad usada no
+    se libera al salir (conservador)."""
+    w0 = 0.01 / STOP_K * t["entry"].to_numpy() / t["atr"].to_numpy()     # 1% de riesgo / (0,1 ATR), en nocional
+    w = w0.copy()
+    if not len(t):
+        return w, {"dias_con_recorte_frac": 0.0, "ops_a_cero": 0, "ops_recortadas": 0, "factor_medio": 1.0}
+    dates, mins = t["date"].to_numpy(), t["entry_m"].to_numpy()
+    order = np.lexsort((mins, dates))
+    days_cut, n_days = 0, 0
+    i, n = 0, len(order)
+    while i < n:
+        d = dates[order[i]]
+        j = i
+        while j < n and dates[order[j]] == d:
+            j += 1
+        n_days += 1
+        used, cut = 0.0, False
+        k = i
+        while k < j:
+            m = mins[order[k]]
+            q = k
+            while q < j and mins[order[q]] == m:
+                q += 1
+            idx = order[k:q]
+            g = w0[idx].sum()
+            room = max(cap - used, 0.0)
+            if g > room:
+                w[idx] = w0[idx] * (room / g if g > 0 else 0.0)
+                cut = True
+            used += w[idx].sum()
+            k = q
+        days_cut += cut
+        i = j
+    f = np.divide(w, w0, out=np.ones_like(w), where=w0 > 0)
+    return w, {"dias_con_recorte_frac": days_cut / n_days, "ops_a_cero": int((w <= 0).sum()),
+               "ops_recortadas": int((f < 1 - 1e-12).sum()), "factor_medio": float(f.mean())}
 
 
 def portfolio(t, ret, dates, cap):
-    w, frac_rec, k_med = weights(t, cap)
+    w, rec = weights(t, cap)
     r = pd.Series(w * ret).groupby(t["date"].to_numpy()).sum()
     r.index = pd.to_datetime(r.index.astype(str))
-    return r.reindex(dates).fillna(0.0), w, {"ops_con_recorte": frac_rec, "factor_medio": k_med}
+    return r.reindex(dates).fillna(0.0), w, rec
 
 
 def stats(t, ret, dates, spy_r, rf, cap):
@@ -202,7 +236,7 @@ def random_control(tp, pool, periodo, dates, seed):
     """Mismas operaciones (dirección, minutos de entrada y salida, peso) en días al azar del mismo símbolo y periodo."""
     if not len(tp):
         return {"sorteos": 0}
-    w, _, _ = weights(tp, CAP)
+    w, _ = weights(tp, CAP)
     tp = tp.assign(w=w)
     P = pool[pool["periodo"] == periodo]
     days_by_j = {j: g["date"].to_numpy() for j, g in P.groupby("j")}
@@ -370,6 +404,7 @@ def main():
                 if isinstance(s, dict):
                     row(per, f"(inf.) {k}", s)
             L.append(f"| {per} | control al azar | {json.dumps(b['control_al_azar'])} |")
+            L.append(f"| {per} | tope 4x (principal) | {json.dumps(b['principal'].get('recorte_4x'))} |")
     L += ["", f"Pasa el ajuste: {pasa}. OOS: {res.get('aprueba_oos', res['oos_2024'])}"]
     open(md, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
