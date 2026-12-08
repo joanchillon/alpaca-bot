@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import rev16_orb_datos as OD  # noqa: E402
+import rev16_orb_cobertura as COB  # noqa: E402
 from boot_risk import boot_sharpe_dd  # noqa: E402
 from rev16_momo import sha  # noqa: E402
 from rev16_var_faseA import alpha, nw_t  # noqa: E402
@@ -342,6 +343,12 @@ def main():
         sys.exit("datos incompletos: se acabó el presupuesto de tiempo bajando datos (nada calculado)")
     rec = OD.recuentos(ctx)
     print(f"datos listos en {(time.time() - OD.T0) / 60:.0f} min", flush=True)
+    try:                                                          # puerta de supervivencia ANTES de calcular nada
+        cob = COB.cobertura()
+    except OD.OutOfTime:
+        sys.exit("datos incompletos: se acabó el presupuesto de tiempo midiendo la cobertura (nada calculado)")
+    print(f"COBERTURA: {json.dumps({k: v for k, v in cob.items() if k != 'no_cubiertas'}, default=str)}", flush=True)
+    superv = "cobertura de bajas >= 90%" if cob.get("pasa_puerta") else "con sesgo de supervivencia (como mucho informativo)"
     from data import Data
     ref = Data().daily(["SPY", "BIL"])
     spy_r = ref["SPY"]["c"].pct_change().dropna()
@@ -367,11 +374,14 @@ def main():
     pasa = bool(p.get("alfa_anual", -1) > 0 and p.get("t_nw", 0) >= T_FIT and p.get("operaciones", 0) >= MIN_OPS
                 and p2.get("media_diaria_pb", -1) > 0 and anti["pasa"] and not fit["control_al_azar"].get("parar"))
     head = {"tipo": "A-ORB", "etiqueta": ETIQUETA, "codigo_sha": sha(), "ejecucion": run, "registro": OD.REGISTRO,
-            "t_oos": T_OOS, "supervivencia": rec["etiqueta_supervivencia"], "recuentos": rec, "antifuturo": anti}
+            "t_oos": T_OOS, "supervivencia": superv, "cobertura_bajas_sp": cob,
+            "supervivencia_recuentos_run1": rec["etiqueta_supervivencia"], "recuentos": rec, "antifuturo": anti}
     json.dump({**head, "ajuste": fit, "pasa_ajuste": pasa}, open(ja, "w"), indent=1, default=str)
     print(f"AJUSTE ESCRITO ANTES DEL OOS: {os.path.basename(ja)} pasa={pasa}", flush=True)
-    res = {"ajuste_2016_2023": fit, "pasa_ajuste": pasa}
-    if pasa:                                                     # una sola mirada al OOS, solo si el ajuste pasa
+    res = {"ajuste_2016_2023": fit, "pasa_ajuste": pasa, "supervivencia": superv}
+    if pasa and not cob.get("pasa_puerta"):
+        res["oos_2024"] = "no calculado: la puerta de supervivencia no pasa (ajuste solo informativo)"
+    elif pasa:                                                     # una sola mirada al OOS, solo si el ajuste pasa
         oos = period(OD.D_OOS0, OD.D_END, "oos", 2)
         o, o2 = oos["principal"], oos["coste_2x"]
         tr = o.get("tramos_t_alfa", [])
@@ -385,8 +395,11 @@ def main():
     json.dump({**head, "resultados": res}, open(js, "w"), indent=1, default=str)
 
     L = [f"# A-ORB: réplica fiel de la ORB 5 min (Zarattini-Barbon-Aziz), código {sha()}, ejecución {run}", "",
-         f"Etiqueta: {ETIQUETA}. Supervivencia: {rec['etiqueta_supervivencia']} "
-         f"({rec['cobertura_deslistadas']:.0%} de deslistadas con datos). T_OOS = {T_OOS}.", "",
+         f"Etiqueta: {ETIQUETA}. Supervivencia: {superv} (bajas del S&P 500/400/600 cubiertas: "
+         f"{cob.get('cubiertas')} de {cob.get('cuentan')} = {cob.get('cobertura', 0):.0%}; puerta {COB.PUERTA:.0%}). "
+         f"T_OOS = {T_OOS}.", "",
+         f"Cobertura por año: {json.dumps(cob.get('por_anio'), ensure_ascii=False)}", "",
+         f"Cobertura por motivo: {json.dumps(cob.get('por_motivo'), ensure_ascii=False)}", "",
          f"Antifuturo: {json.dumps({k: v for k, v in anti.items() if k != 'dias'})}", "",
          "| periodo | caso | operaciones | media diaria (pb) | alfa anual | t NW5 | Sharpe | CAGR | caída máx. |",
          "|---|---|---|---|---|---|---|---|---|"]
