@@ -1,1 +1,6 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-09T14:35:09,90efd779,AXP,sell,stop,3,,313.97,day,new
+2026-12-09T14:35:12,day,MARA,buy,stop,187,,5.31,day,new
+2026-12-09T14:35:11,day,USB,buy,stop,17,,56.92,day,new
+2026-12-09T14:35:09,day,COIN,buy,stop,9,,107.46,day,new
+2026-12-09T14:35:07,day,APP,buy,stop,2,,444.3,day,new
