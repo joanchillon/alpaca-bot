@@ -1,12 +1,13 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
+2026-12-09 14:53,Day trading (stocks in play),MARA,MARA shares,187.0,5.32,994.84,Open,,5.4101,16.85,0.0169
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.495,0.48,0.0001
-2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.78,-42.0,-1.1667
+2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.77,-41.0,-1.1389
 2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.495,2.05,0.0002
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.67,-8.0,-0.1356
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.1603,80.87,0.0176
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.925,-17.59,-0.0038
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.14,78.09,0.017
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.9396,-15.36,-0.0033
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.495,10.07,0.0005
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,726.49,-48.08,-0.0163
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,727.0701,-45.76,-0.0155
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.4,-6.0,-0.1765
 2026-12-09 14:39,Day trading (stocks in play),COIN,COIN shares,9.0,107.5078,967.57,Lost,2026-12-09 14:39,106.5,-9.07,-0.0094
 2026-12-09 14:36,Day trading (stocks in play),AXP,AXP shares,3.0,314.99,944.97,Lost,2026-12-09 14:38,313.55,-4.32,-0.0046
