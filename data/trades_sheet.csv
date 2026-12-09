@@ -1,13 +1,13 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-09 14:53,Day trading (stocks in play),MARA,MARA shares,187.0,5.32,994.84,Open,,5.3695,9.26,0.0093
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.4998,0.63,0.0002
+2026-12-09 14:53,Day trading (stocks in play),MARA,MARA shares,187.0,5.32,994.84,Open,,5.38,11.22,0.0113
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.49,0.32,0.0001
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.72,-36.0,-1.0
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.4998,2.44,0.0003
-2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.75,-16.0,-0.2712
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.49,1.64,0.0002
+2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.88,-29.0,-0.4915
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.345,106.17,0.0231
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.95,-13.77,-0.003
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.4998,10.94,0.0006
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,722.759,-63.0,-0.0213
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,29.955,-13.01,-0.0028
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.49,9.15,0.0005
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,722.65,-63.44,-0.0215
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.44,-10.0,-0.2941
 2026-12-09 15:05,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,654.11,9811.65,Lost,2026-12-09 15:35,651.45,-39.9,-0.0041
 2026-12-09 14:39,Day trading (stocks in play),COIN,COIN shares,9.0,107.5078,967.57,Lost,2026-12-09 14:39,106.5,-9.07,-0.0094
