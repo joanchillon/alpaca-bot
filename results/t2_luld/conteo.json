@@ -1,0 +1,92 @@
+{
+ "tipo": "EXPLORACION A-LULD fase 1 (solo recuento)",
+ "codigo_sha": "b45d207a99bb52cca2c956b0e0e05079a0c79ad2",
+ "rango_datos": [
+  "2016-01-04",
+  "2018-10-31"
+ ],
+ "regla": "hueco>=10min entre 09:45 y 15:30 precedido de c/o-1<=-5% en la ultima barra",
+ "simbolos_pedidos": 577,
+ "simbolos_con_datos": 573,
+ "simbolos_sin_datos": [
+  "CCE",
+  "SNDK",
+  "STI",
+  "TE"
+ ],
+ "barras_total": 30371531,
+ "con_caida": {
+  "n": 2,
+  "por_anio": {
+   "2016": 1,
+   "2017": 1
+  },
+  "dias_con_mas_pausas": {
+   "2016-01-06": 1,
+   "2017-01-18": 1
+  },
+  "simbolos_mas_pausas": {
+   "ESV": 1,
+   "MNK": 1
+  },
+  "dias_distintos": 2,
+  "simbolos_distintos": 2
+ },
+ "sin_caida": {
+  "n": 23917,
+  "por_anio": {
+   "2016": 7349,
+   "2017": 9910,
+   "2018": 6658
+  },
+  "dias_con_mas_pausas": {
+   "2016-11-25": 957,
+   "2018-07-03": 791,
+   "2017-07-03": 657,
+   "2017-11-24": 542,
+   "2016-02-02": 508,
+   "2017-12-26": 185,
+   "2016-02-22": 125,
+   "2017-12-28": 123,
+   "2017-12-27": 112,
+   "2017-12-29": 104,
+   "2016-12-23": 102,
+   "2017-10-09": 89,
+   "2017-12-22": 86,
+   "2016-12-27": 86,
+   "2017-10-13": 79
+  },
+  "simbolos_mas_pausas": {
+   "BBT": 4143,
+   "MTD": 2839,
+   "NWS": 1603,
+   "AZO": 835,
+   "DNB": 687,
+   "ISRG": 650,
+   "ESS": 640,
+   "AMG": 499,
+   "TDG": 451,
+   "BKNG": 441,
+   "COO": 436,
+   "IFF": 401,
+   "RE": 389,
+   "ROP": 359,
+   "AYI": 353,
+   "FRT": 304,
+   "WAT": 231,
+   "EQIX": 223,
+   "BCR": 209,
+   "LLL": 202,
+   "SNA": 193,
+   "AIZ": 192,
+   "ADS": 188,
+   "HSIC": 176,
+   "ANSS": 176,
+   "MHK": 161,
+   "HII": 147,
+   "WLTW": 121,
+   "BLK": 117,
+   "MLM": 116
+  }
+ }
+}
