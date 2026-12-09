@@ -199,7 +199,11 @@ def test_a_git_that_cannot_run_reads_as_none_and_pauses(monkeypatch, error):
 
 
 def test_every_server_program_that_sends_orders_checks_the_pause():
-    """A new server program that sends orders must ask paused() before its entries (fail closed, A-D3)."""
+    """A new server program that sends orders must ask paused() before its entries (fail closed, A-D3).
+
+    An alarm, not a guarantee: it only looks for the text "paused()", so it catches a program that forgot the
+    call but not one that calls it after server_submit, and a comment would satisfy it. Review still checks the order.
+    """
     server = os.path.join(ROOT, "server")
     senders = []
     for name in sorted(os.listdir(server)):

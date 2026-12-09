@@ -17,3 +17,4 @@ def test_research_workflows_use_only_the_data_key(workflow):
     assert used, f"{workflow} reads no secrets: the check below would prove nothing"
     assert used <= ALLOWED, f"{workflow} reads {sorted(used - ALLOWED)}"
     assert "secrets[" not in text and "toJSON(secrets)" not in text      # no dynamic access to every secret
+    assert "secrets: inherit" not in text                                 # a reusable workflow call would get them all
