@@ -1,3 +1,2 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-10T14:35:11,fe83fb63,MCD,sell,stop,3,,281.8,day,new
-2026-12-10T14:35:10,day,PFE,buy,stop,34,,28.98,day,new
