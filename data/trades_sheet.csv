@@ -1,14 +1,14 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-10 15:35,Day trading (QQQ momentum),PSQ,PSQ shares,357.0,28.295,10101.3,Open,,28.295,0.02,0.0
+2026-12-10 15:35,Day trading (QQQ momentum),PSQ,PSQ shares,357.0,28.295,10101.3,Open,,28.2901,-1.73,-0.0002
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.505,0.8,0.0002
-2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.64,-28.0,-0.7778
+2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.65,-29.0,-0.8056
 2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.505,2.87,0.0003
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.83,-24.0,-0.4068
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.835,173.31,0.0377
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.16,18.36,0.004
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,34.83,172.62,0.0375
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.165,19.12,0.0042
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,183.0,100.44,18380.52,Open,,100.505,11.9,0.0006
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,712.57,-103.76,-0.0351
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.52,-18.0,-0.5294
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,712.53,-103.92,-0.0352
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.53,-19.0,-0.5588
 2026-12-10 14:35,Day trading (stocks in play),RIVN,RIVN shares,90.0,11.08,997.2,Lost,2026-12-10 15:30,10.98,-9.0,-0.009
 2026-12-10 15:05,Day trading (stocks in play),ADBE,ADBE shares,4.0,204.82,819.28,Lost,2026-12-10 15:21,203.5225,-5.19,-0.0063
 2026-12-10 14:35,Day trading (stocks in play),AVGO,AVGO shares,2.0,333.56,667.12,Lost,2026-12-10 15:10,331.575,-3.97,-0.006
