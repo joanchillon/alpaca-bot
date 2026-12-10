@@ -49,7 +49,7 @@ crypto,arrival,crypto,6,1.557,7.198,0.0,7.198,6.496,13.661,,0.003,"paper (simula
 d2656b68,arrival,sip,1,9.234,-2.689,55.402,52.728,52.728,52.728,,65.515,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 d4383413,arrival,sip,1,0.297,0.232,-0.074,0.158,0.158,0.158,,1.503,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 d9508b05,arrival,sip,1,2.004,2.009,24.053,26.057,26.057,26.057,,1301.305,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
-day,arrival,sip,43,7.861,4.307,32.099,36.217,56.879,131.531,,186.123,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
+day,arrival,sip,44,7.8,4.27,32.01,36.191,56.223,131.531,,205.202,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 db7692df,arrival,sip,1,4.613,4.613,-0.0,4.613,4.613,4.613,,0.717,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 e10a80f8,arrival,sip,1,5.886,-1.427,69.649,68.232,68.232,68.232,,6646.227,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 e1a05a5c,arrival,sip,1,8.972,12.136,44.858,56.939,56.939,56.939,,115.219,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
