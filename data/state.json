@@ -36,11 +36,11 @@
  },
  "last_calm": "2026-12-10",
  "last_daily": "2026-12-10",
- "last_equity_hour": "2026-12-10 20",
+ "last_equity_hour": "2026-12-10 21",
  "last_fill_ids": [
-  "20261210155330802::f637608e-7aae-4351-81af-b339a29be464"
+  "20261210155958970::4a0a66fc-adf5-4a21-be65-70d2409e1a13"
  ],
- "last_fill_time": "2026-12-10T20:53:30.802561Z",
+ "last_fill_time": "2026-12-10T20:59:58.97033Z",
  "last_options": "2026-12-10",
  "last_sweep": "2026-12-10",
  "last_swing": "2026-12-10",
