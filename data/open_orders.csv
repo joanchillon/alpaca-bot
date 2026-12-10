@@ -1,4 +1,3 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-10T20:53:28,sweep,SGOV,sell,market,102,,,day,new
 2026-12-10T20:48:01,momo,PSQ,sell,market,356,,,cls,new
 2026-12-10T20:45:40,ibs,IVV,buy,market,14,,,cls,new
