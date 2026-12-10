@@ -35,3 +35,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-07 13:12:05,crypto,BTCUSD,sell all,0.078050335,,,crash bounce: 48 hours are up,7343c180-15a1-4951-83e6-c022423e45da,pending_new
 2026-12-07 15:02:05,options,T270115P00022000,sell option,1,,0.36,"cash secured put 22.0 strike, 39 days, 15% a year",19b80cf4-8b1e-43e3-96e7-959e0c0303df,pending_new
 2026-12-07 20:52:29,sweep,SGOV,buy,32,,,"idle cash to T-bills ($3,215)",c25ab440-b01e-439a-8e19-744ce9aa3f7c,pending_new
+2026-12-10 20:53:18,sweep,SGOV,sell,102,,,back to cash: strategies need it,c16d8168-a417-4a31-84d6-c39d51546778,pending_new
