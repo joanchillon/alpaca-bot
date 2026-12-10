@@ -38,15 +38,14 @@
  "last_daily": "2026-12-09",
  "last_equity_hour": "2026-12-10 14",
  "last_fill_ids": [
-  "20261210093614893::1ab60fcd-f7e8-4a68-9a56-38d8d959f978"
+  "20261210094210208::abdacefa-0b66-4fef-97a4-ba0662482ce6"
  ],
- "last_fill_time": "2026-12-10T14:36:14.89339Z",
+ "last_fill_time": "2026-12-10T14:42:10.208092Z",
  "last_options": "2026-12-09",
  "last_sweep": "2026-12-09",
  "last_swing": "2026-12-09",
  "owned": {
   "AVGO": "day",
-  "LULU": "day",
   "RIVN": "day",
   "SGOV": "sweep",
   "SH": "sweep",
