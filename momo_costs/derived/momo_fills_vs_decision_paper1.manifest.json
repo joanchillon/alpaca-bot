@@ -1,11 +1,11 @@
 {
  "type": "paper (paper account 1 fills); research derived file, regenerated each run",
  "repo": "joanchillon/alpaca-bot",
- "code_sha": "ae50f8d1bae9a4ce71a03996cbe3db1082940b4c",
- "fills_sha": "ae50f8d1bae9a4ce71a03996cbe3db1082940b4c",
+ "code_sha": "0bfab69589a9e11d497463803bf969c93e5ffbfe",
+ "fills_sha": "0bfab69589a9e11d497463803bf969c93e5ffbfe",
  "fills": "/home/runner/work/_temp/main/fills.csv, strategy=momo",
  "orders": 8,
- "orders_with_reference": 6,
+ "orders_with_reference": 8,
  "fill_range_utc": [
   "2026-12-03 16:05:24",
   "2026-12-09 15:35:23"
@@ -19,13 +19,15 @@
   "PSQ_2026-12-04.json",
   "PSQ_2026-12-07.json",
   "PSQ_2026-12-08.json",
+  "PSQ_2026-12-09.json",
   "QQQ_2026-11-30.json",
   "QQQ_2026-12-01.json",
   "QQQ_2026-12-02.json",
   "QQQ_2026-12-03.json",
   "QQQ_2026-12-04.json",
   "QQQ_2026-12-07.json",
-  "QQQ_2026-12-08.json"
+  "QQQ_2026-12-08.json",
+  "QQQ_2026-12-09.json"
  ],
  "sign": "cost_bp > 0 = worse than the decision price",
  "kind": "check = a 10:05-15:35 ET momentum check; other = e.g. a closing sell, reference less meaningful"
