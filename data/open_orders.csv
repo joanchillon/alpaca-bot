@@ -1,6 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-10T14:35:08,19d07cce,ADBE,sell,stop,4,,203.88,day,new
 2026-12-10T14:35:13,55dfe021,RIVN,sell,stop,90,,10.99,day,new
-2026-12-10T14:35:12,09959db0,AVGO,sell,stop,2,,331.68,day,new
 2026-12-10T14:35:11,day,MCD,buy,stop,3,,282.37,day,new
 2026-12-10T14:35:10,day,PFE,buy,stop,34,,28.98,day,new

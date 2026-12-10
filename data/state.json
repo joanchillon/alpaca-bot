@@ -38,15 +38,14 @@
  "last_daily": "2026-12-09",
  "last_equity_hour": "2026-12-10 15",
  "last_fill_ids": [
-  "20261210100546947::c8288f1e-13a0-4ee2-b32b-f8f7bcdb60ed"
+  "20261210101050806::cbd9209c-ef2e-43bb-9579-db8e535c1fe3"
  ],
- "last_fill_time": "2026-12-10T15:05:46.9476Z",
+ "last_fill_time": "2026-12-10T15:10:50.806405Z",
  "last_options": "2026-12-10",
  "last_sweep": "2026-12-09",
  "last_swing": "2026-12-09",
  "owned": {
   "ADBE": "day",
-  "AVGO": "day",
   "RIVN": "day",
   "SGOV": "sweep",
   "SH": "sweep",
