@@ -1,4 +1,3 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-11T14:35:14,day,AVGO,buy,stop,2,,337.85,day,new
 2026-12-11T14:35:13,day,UBER,buy,stop,16,,61.2,day,new
 2026-12-11T14:35:08,day,IBM,buy,stop,3,,282.75,day,new
