@@ -1,1 +1,7 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-11T14:35:13,8c79dc69,CCL,sell,stop,32,,30.18,day,new
+2026-12-11T14:35:10,422aa474,AAL,sell,stop,79,,12.46,day,new
+2026-12-11T14:35:10,1bbd38cf,DAL,sell,stop,11,,83.86,day,new
+2026-12-11T14:35:14,day,AVGO,buy,stop,2,,337.85,day,new
+2026-12-11T14:35:13,day,UBER,buy,stop,16,,61.2,day,new
+2026-12-11T14:35:08,day,IBM,buy,stop,3,,282.75,day,new
