@@ -1,14 +1,14 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-11 15:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,638.08,9571.2,Open,,642.85,71.55,0.0075
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.54,1.92,0.0006
+2026-12-11 15:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,638.08,9571.2,Open,,642.2,61.8,0.0065
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.545,2.08,0.0006
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.54,-18.0,-0.5
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.54,5.74,0.0007
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.545,6.15,0.0007
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,0.88,-29.0,-0.4915
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,35.0099,197.27,0.0429
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.195,23.72,0.0052
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,81.0,100.44,8135.64,Open,,100.54,8.1,0.001
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,709.1,-117.64,-0.0398
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.5,-16.0,-0.4706
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,35.02,198.65,0.0432
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.2001,24.5,0.0053
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,81.0,100.44,8135.64,Open,,100.545,8.51,0.001
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,708.59,-119.68,-0.0405
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.51,-17.0,-0.5
 2026-12-10 17:05,Day trading (QQQ momentum),PSQ,PSQ shares,135.0,28.3594,3828.52,Won,2026-12-11 15:05,28.661,40.71,0.0106
 2026-12-11 14:52,Day trading (stocks in play),AVGO,AVGO shares,2.0,337.98,675.96,Lost,2026-12-11 14:53,335.84,-4.28,-0.0063
 2026-12-11 14:36,Day trading (stocks in play),CCL,CCL shares,32.0,30.3444,971.02,Lost,2026-12-11 14:42,30.1728,-5.49,-0.0057
