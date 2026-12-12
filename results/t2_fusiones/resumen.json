@@ -1,0 +1,127 @@
+{
+ "tipo": "EXPLORACION A-FUSIONES paso 1 (sin medias)",
+ "codigo_sha": "892efc9ef268d455e0d9e4a6617d1d10dc094e89",
+ "rango": [
+  "2016-01-04",
+  "2018-10-31"
+ ],
+ "operaciones_en_lista": 715,
+ "en_efectivo_en_lista": 413,
+ "descartes": {
+  "sin_barras": 34,
+  "sin_barra_de_entrada": 32,
+  "precio_menor_2": 27,
+  "sin_dia_de_entrada": 1
+ },
+ "cobertura_pct": 86.85314685314685,
+ "sets": {
+  "efectivo": {
+   "con_abiertas": {
+    "n": 343,
+    "sd_pct": 15.338463274937169,
+    "sd_sin_5_mayores_pct": 11.49854935661324
+   },
+   "cerradas": {
+    "n": 278,
+    "sd_pct": 8.905654942122288,
+    "sd_sin_5_mayores_pct": 5.727846930661887
+   },
+   "por_tipo": {
+    "serie_termina": 199,
+    "8k_102": 79,
+    "abierta": 65
+   },
+   "por_form": {
+    "DEFM14A": 239,
+    "SC TO-T": 104
+   },
+   "meses_distintos": 34,
+   "dias_mercado_p50": 29.0,
+   "dias_mercado_p90": 183.0,
+   "sd_cerradas_sd": {
+    "serie_termina": {
+     "n": 199,
+     "sd_pct": 6.9328632636686995,
+     "sd_sin_5_mayores_pct": 3.0476928957258913
+    },
+    "8k_102": {
+     "n": 79,
+     "sd_pct": 12.509168965971421,
+     "sd_sin_5_mayores_pct": 7.499827408118337
+    }
+   }
+  },
+  "todas": {
+   "con_abiertas": {
+    "n": 621,
+    "sd_pct": 19.581400609101856,
+    "sd_sin_5_mayores_pct": 17.480723506037503
+   },
+   "cerradas": {
+    "n": 431,
+    "sd_pct": 11.11409345164515,
+    "sd_sin_5_mayores_pct": 9.113620841640888
+   },
+   "por_tipo": {
+    "serie_termina": 258,
+    "abierta": 190,
+    "8k_102": 173
+   },
+   "por_form": {
+    "DEFM14A": 502,
+    "SC TO-T": 119
+   },
+   "meses_distintos": 34,
+   "dias_mercado_p50": 37.0,
+   "dias_mercado_p90": 276.0,
+   "sd_cerradas_sd": {
+    "serie_termina": {
+     "n": 258,
+     "sd_pct": 8.133077309743156,
+     "sd_sin_5_mayores_pct": 4.326953029142859
+    },
+    "8k_102": {
+     "n": 173,
+     "sd_pct": 14.48838107598207,
+     "sd_sin_5_mayores_pct": 11.883169718403927
+    }
+   }
+  },
+  "con_canje": {
+   "con_abiertas": {
+    "n": 278,
+    "sd_pct": 23.439506293116043,
+    "sd_sin_5_mayores_pct": 20.69822989445075
+   },
+   "cerradas": {
+    "n": 153,
+    "sd_pct": 14.196329341146964,
+    "sd_sin_5_mayores_pct": 11.008326923849367
+   },
+   "por_tipo": {
+    "abierta": 125,
+    "8k_102": 94,
+    "serie_termina": 59
+   },
+   "por_form": {
+    "DEFM14A": 263,
+    "SC TO-T": 15
+   },
+   "meses_distintos": 34,
+   "dias_mercado_p50": 61.0,
+   "dias_mercado_p90": 276.0,
+   "sd_cerradas_sd": {
+    "serie_termina": {
+     "n": 59,
+     "sd_pct": 11.353222335161849,
+     "sd_sin_5_mayores_pct": 4.802713565734982
+    },
+    "8k_102": {
+     "n": 94,
+     "sd_pct": 15.72519293096426,
+     "sd_sin_5_mayores_pct": 12.073864203833768
+    }
+   }
+  }
+ }
+}
