@@ -5,16 +5,22 @@ on:
     inputs:
       script:
         default: lab.py
+      tag:
+        description: "Optional label (a-z, 0-9, -; up to 32). Runs of the same script with different tags run at once; each writes to results/<script>/<tag>/ and the script reads it as LAB_TAG"
+        default: ""
 
 # The job that runs research code and holds the data key can only read the repo; a second job with no keys
 # commits the results. The script name never goes into a shell command directly (injection), only through env.
 permissions:
   contents: read
 
-# Several labs can run at once (Joan, 2026-12-08: more tests in parallel): one queue per branch and script,
-# and a second run of the same script on the same branch waits instead of cancelling the first.
+# Several labs can run at once (Joan, 2026-12-08: more tests in parallel): one queue per branch, script and tag,
+# and a second run with the same three waits instead of cancelling the first. Different tags (e.g. four configs of
+# one script) run side by side, each with its own results folder, so they never overwrite each other. GitHub keeps
+# one waiting run per queue: a third run with the same branch, script and tag cancels the waiting one, so use a
+# different tag for each run.
 concurrency:
-  group: lab-${{ github.ref }}-${{ inputs.script }}
+  group: lab-${{ github.ref }}-${{ inputs.script }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -25,13 +31,25 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Check the script name
+      - name: Check the script name and tag
         env:
           SCRIPT: ${{ inputs.script }}
+          TAG: ${{ inputs.tag }}
         run: |
           if ! [[ "$SCRIPT" =~ ^[A-Za-z0-9_]+\.py$ ]] || [ ! -f "backtest/$SCRIPT" ]; then
             echo "::error::script must be the name of a file in backtest/, like lab.py (letters, digits, _ and .py only)"
             exit 1
+          fi
+          if [ -n "$TAG" ]; then
+            if ! [[ "$TAG" =~ ^[a-z0-9-]{1,32}$ ]]; then
+              echo "::error::tag must be 1 to 32 of a-z, 0-9 and -"
+              exit 1
+            fi
+            if ! grep -q BT_OUT "backtest/$SCRIPT"; then
+              echo "::error::a tagged run needs a script that writes to BT_OUT (this only checks the name appears), or parallel runs would overwrite each other's results"
+              exit 1
+            fi
+            echo "BT_OUT=$GITHUB_WORKSPACE/results/${SCRIPT%.py}/$TAG" >> "$GITHUB_ENV"
           fi
       - uses: actions/setup-python@v5
         with:
@@ -52,14 +70,23 @@ jobs:
           path: ~/.btcache
           key: btcache-v1-${{ github.run_id }}
           restore-keys: btcache-v1-
+      - name: Note what the cache holds
+        run: echo "CACHE_BEFORE=$(find ~/.btcache -type f -printf '%P %s\n' 2>/dev/null | sort | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
       - name: Run backtests
         env:                  # data only account (A 3.1), never the trading keys of account 1
           ALPACA_KEY_ID: ${{ secrets.ALPACA_DATA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_DATA_SECRET_KEY }}
           SCRIPT: ${{ inputs.script }}
+          LAB_TAG: ${{ inputs.tag }}
         run: python "backtest/$SCRIPT"
-      - name: Save market data cache
+      - name: Check whether the run added market data
         if: always()
+        run: echo "CACHE_AFTER=$(find ~/.btcache -type f -printf '%P %s\n' 2>/dev/null | sort | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
+      # A full copy is saved only when the run downloaded something new: the repo has 10 GB of cache, and four
+      # parallel runs each saving the same 1.75 GB would push out the copies the other branches use. The check
+      # compares file names and sizes: a file rewritten at the same size is not seen, fine as the cache only grows.
+      - name: Save market data cache
+        if: always() && env.CACHE_AFTER != env.CACHE_BEFORE
         uses: actions/cache/save@v4
         with:
           path: ~/.btcache
