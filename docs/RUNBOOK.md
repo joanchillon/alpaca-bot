@@ -79,7 +79,7 @@ Alpaca paper dashboard → regenerate the keys of that account, then:
 | 1 | GitHub secrets `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY` **and** run `setup.sh` again on Oracle (section 5, step 2) | account 1 loop and server fail; the server stays down until `setup.sh` runs |
 | 2 | GitHub secrets `ALPACA2_KEY_ID`, `ALPACA2_SECRET_KEY` | account 2 loop fails |
 
-After rotating: Run workflow on the affected loop and check the next `bot run` commit / heartbeat. The research workflows (`lab.yml`, `backtest.yml`) also use the account 1 secrets today (roadmap A 3.1).
+After rotating: Run workflow on the affected loop and check the next `bot run` commit / heartbeat. The research workflows (`lab.yml`, `backtest.yml`) use only the data only account's keys (`ALPACA_DATA_KEY_ID`, `ALPACA_DATA_SECRET_KEY`, A 3.1), so rotating the trading keys does not touch them; `tests/test_research_keys.py` fails if they ever read another secret.
 
 ## 7. Things that look broken but are not
 

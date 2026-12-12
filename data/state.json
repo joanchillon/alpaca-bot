@@ -35,16 +35,16 @@
   "server-err-day-2026-12-08": "2026-12-08 14:34",
   "stuck-PSQ-2026-12-10": "2026-12-10 21:18"
  },
- "last_calm": "2026-12-10",
- "last_daily": "2026-12-10",
- "last_equity_hour": "2026-12-10 21",
+ "last_calm": "2026-12-11",
+ "last_daily": "2026-12-11",
+ "last_equity_hour": "2026-12-12 00",
  "last_fill_ids": [
-  "20261210155958970::4a0a66fc-adf5-4a21-be65-70d2409e1a13"
+  "20261211155448036::050e8aa8-54ab-440f-a71c-82340cce2ba0"
  ],
- "last_fill_time": "2026-12-10T20:59:58.97033Z",
- "last_options": "2026-12-10",
- "last_sweep": "2026-12-10",
- "last_swing": "2026-12-10",
+ "last_fill_time": "2026-12-11T20:54:48.036457Z",
+ "last_options": "2026-12-11",
+ "last_sweep": "2026-12-11",
+ "last_swing": "2026-12-11",
  "owned": {
   "SGOV": "sweep",
   "SH": "sweep",
@@ -55,6 +55,6 @@
  "start_equity": 100000.0,
  "swing_peaks": {},
  "wheel_reprice": {
-  "date": "2026-12-10"
+  "date": "2026-12-11"
  }
 }

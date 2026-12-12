@@ -1,2 +1,3 @@
 time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_price,stop_price,est_price,est_price_ts,est_src,client_order_id,status,latency_ms,error
 2026-12-10 20:53:28.525,main,sweep,SGOV,sell,market,day,102,,,,,,none,sweep-SGOV-20261210205318,pending_new,70,
+2026-12-11 20:54:42.629,main,sweep,SGOV,buy,market,day,101,,,,100.55,2026-12-11T20:53:17.385907257Z,latest_trade,sweep-SGOV-20261211205436,pending_new,55,

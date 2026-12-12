@@ -140,3 +140,62 @@ def test_full_day_goes_long_on_trend_and_closes_at_bell():
     assert len(buys) == 1 and buys[0]["symbol"] == "QQQ" and buys[0]["client_order_id"].startswith("momo-")
     sells = [o for o in api.submitted if o["side"] == "sell"]
     assert len(sells) == 1 and sells[0]["time_in_force"] == "cls"
+
+
+class LeftoverApi(FakeApi):
+    """Dec 10: the closing sell filled 221 of 356 PSQ and the rest expired, so 135 were held overnight."""
+
+    def __init__(self, extra=()):
+        super().__init__()
+        self.pos = [{"symbol": "PSQ", "qty": "135"}]
+        self.book = [
+            {"id": "b", "symbol": "PSQ", "side": "buy", "qty": "356", "filled_qty": "356", "status": "filled",
+             "type": "market", "client_order_id": "momo-PSQ-20261210120522", "submitted_at": "2026-12-10T17:05:22Z"},
+            {"id": "s", "symbol": "PSQ", "side": "sell", "qty": "356", "filled_qty": "221", "status": "expired",
+             "type": "market", "client_order_id": "momo-PSQ-20261210154801", "submitted_at": "2026-12-10T20:48:01Z"},
+            *extra]
+        self.orders = lambda status="all", after=None, nested=True, limit=500: list(self.book)
+
+    def submit_order(self, **o):
+        self.submitted.append(o)
+        self.book.append({"id": f"n{len(self.book)}", "symbol": o["symbol"], "side": o["side"], "qty": o["qty"],
+                          "filled_qty": "0", "status": "accepted", "type": o["type"],
+                          "client_order_id": o["client_order_id"], "submitted_at": self.t.isoformat()})
+        return {"id": "n"}
+
+
+def test_shares_left_from_yesterday_are_sold_at_the_open_once():
+    api = LeftoverApi()
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    for hm in [(9, 31), (9, 32)]:
+        api.t = datetime(2026, 12, 11, *hm, tzinfo=ET).astimezone(timezone.utc)
+        m.step()
+    assert len(api.submitted) == 1
+    o = api.submitted[0]
+    assert (o["symbol"], o["side"], o["qty"], o["type"], o["time_in_force"]) == ("PSQ", "sell", "135", "market", "day")
+    assert o["client_order_id"].startswith("momo-")
+
+
+def test_after_a_restart_it_never_sells_todays_shares_as_leftover():
+    """Restart at 11:00 after the leftover was sold at 9:31 and a new position bought at 10:05: nothing is sold."""
+    sold = {"id": "x", "symbol": "PSQ", "side": "sell", "qty": "135", "filled_qty": "135", "status": "filled",
+            "type": "market", "client_order_id": "momo-PSQ-20261211093100", "submitted_at": "2026-12-11T14:31:00Z"}
+    bought = {"id": "y", "symbol": "PSQ", "side": "buy", "qty": "350", "filled_qty": "350", "status": "filled",
+              "type": "market", "client_order_id": "momo-PSQ-20261211100520", "submitted_at": "2026-12-11T15:05:20Z"}
+    api = LeftoverApi(extra=(sold, bought))
+    api.pos = [{"symbol": "PSQ", "qty": "350"}]
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    api.t = datetime(2026, 12, 11, 11, 0, tzinfo=ET).astimezone(timezone.utc)
+    assert m.leftover(api.t.astimezone(ET).date()) == {}
+    m.sell_leftover(api.t.astimezone(ET).date())
+    assert api.submitted == []
+
+
+def test_nothing_left_from_yesterday_sends_nothing_at_the_open():
+    api = LeftoverApi()
+    api.book[1].update(filled_qty="356", status="filled")
+    api.pos = []
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    api.t = datetime(2026, 12, 11, 9, 31, tzinfo=ET).astimezone(timezone.utc)
+    m.step()
+    assert api.submitted == []
