@@ -11,6 +11,7 @@ Every trading day (New York time), on 5 minute bars:
       exit a long when QQQ falls back under max(upper bound, VWAP); exit PSQ when QQQ
       rises back over min(lower bound, VWAP)
   - anything still held is sold at the close (market on close order at 15:50)
+  - shares left from an earlier day (a closing order that filled only in part, as on Dec 10) are sold at the open
 Size: 2% daily volatility target on QQQ's last 14 daily returns, capped at 1x the budget.
 Order ids start with "momo-".
 """
@@ -22,7 +23,7 @@ from zoneinfo import ZoneInfo
 import orders
 import own as O
 import settings as S
-from alpaca_api import Alpaca, AlpacaError
+from alpaca_api import Alpaca, AlpacaError, parse_time
 
 ET = ZoneInfo("America/New_York")
 SYMBOL, INVERSE = "QQQ", "PSQ"
@@ -79,6 +80,7 @@ class Momentum:
         self.sigma, self.prev_close, self.size = {}, None, 0.0
         self.done_checks = set()
         self.moc_sent = False
+        self.swept = False
 
     def cid(self, sym):
         return f"{self.key}-{sym}-{self.now():%Y%m%d%H%M%S}"[:48]
@@ -164,6 +166,34 @@ class Momentum:
                                                               time_in_force="day", client_order_id=self.cid(sym)),
                                      est_price=px)
 
+    def leftover(self, today):
+        """Its own shares still held from before today's open: what its orders sent before the open left, minus what
+        its sells sent today already took. Orders with no time count as today's, so it never sells today's shares."""
+        open_utc = datetime.combine(today, time(9, 30), ET).astimezone(timezone.utc)
+        prefix = f"{self.key}-"
+        before, today_sells = [], {}
+        for o in O.all_orders(self.api, self.now() - timedelta(days=O.LOOKBACK_DAYS)):
+            t = o.get("submitted_at")
+            if t and parse_time(str(t)) < open_utc:
+                before.append(o)
+            elif str(o.get("client_order_id", "")).startswith(prefix) and o.get("side") == "sell":
+                q = float(o.get("filled_qty") or 0)
+                if o.get("status") not in O.DONE:
+                    q = max(q, float(o.get("qty") or 0))
+                today_sells[o["symbol"]] = today_sells.get(o["symbol"], 0.0) + q
+        old = O.count(before, prefix)
+        return {s: q - today_sells.get(s, 0.0) for s, q in old.items() if q - today_sells.get(s, 0.0) > 1e-9}
+
+    def sell_leftover(self, today):
+        """Once a day at the open: sells what an earlier day left (the strategy is flat overnight)."""
+        left = self.leftover(today)
+        state, pos = self.holding()
+        if not state or pos["symbol"] not in left:
+            return
+        qty = min(float(pos["qty"]), left[pos["symbol"]])
+        log(f"{qty:g} {pos['symbol']} left from an earlier day (closing order not filled in full), selling at the open")
+        self.sell_now(dict(pos, qty=str(qty)))
+
     def close_at_bell(self):
         state, pos = self.holding()
         if state and any(o["symbol"] == pos["symbol"] and o["side"] == "sell"
@@ -191,6 +221,12 @@ class Momentum:
             self.reset()
         if not clock["is_open"]:
             return 30
+        if not self.swept:
+            self.swept = True                 # once a day, even if it fails: the close sells anything left
+            try:
+                self.sell_leftover(today)
+            except (AlpacaError, O.OrdersIncomplete) as e:
+                log(f"leftover check failed ({e}), the close will sell it")
         if not self.prepared:
             self.prepare(today)
         close_et = datetime.fromisoformat(clock["next_close"]).astimezone(ET)
