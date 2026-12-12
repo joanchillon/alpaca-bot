@@ -184,3 +184,34 @@ def test_paused_still_protects_and_closes_day_trades(monkeypatch):
     t.step()
     out = [o for o in fake.submitted if o["side"] == "sell" and o["type"] == "market"]
     assert [(o["symbol"], o["qty"]) for o in out] == [("AAA", "50")]              # its own shares, never a whole close
+
+
+# ---------------------------------------------------------------- A-D3 guards (external audit, 2026-12-08)
+
+@pytest.mark.parametrize("error", [OSError("git missing"), subprocess.TimeoutExpired("git", 60)])
+def test_a_git_that_cannot_run_reads_as_none_and_pauses(monkeypatch, error):
+    def boom(*a, **k):
+        raise error
+    monkeypatch.setattr(switch.subprocess, "run", boom)
+    assert REAL_READ_REMOTE() is None
+    monkeypatch.setattr(switch, "read_remote", REAL_READ_REMOTE)
+    assert switch.paused(2_000_000.0) is True
+
+
+def test_every_server_program_that_sends_orders_checks_the_pause():
+    """A new server program that sends orders must ask paused() before its entries (fail closed, A-D3).
+
+    An alarm, not a guarantee: it only looks for the text "paused()", so it catches a program that forgot the
+    call but not one that calls it after server_submit, and a comment would satisfy it. Review still checks the order.
+    """
+    server = os.path.join(ROOT, "server")
+    senders = []
+    for name in sorted(os.listdir(server)):
+        if not name.endswith(".py"):
+            continue
+        with open(os.path.join(server, name), encoding="utf-8") as f:
+            text = f.read()
+        if "server_submit(" in text and name != "orders.py":
+            senders.append(name)
+            assert "paused()" in text, f"server/{name} sends orders but never checks paused()"
+    assert {"daytrader.py", "extra.py", "ibs.py", "momentum.py", "overnight.py"} <= set(senders)
