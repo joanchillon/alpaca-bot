@@ -1,14 +1,14 @@
 {
  "type": "paper (paper account 1 fills); research derived file, regenerated each run",
  "repo": "joanchillon/alpaca-bot",
- "code_sha": "4c9e5bb27558268f2764a5f8ef2e9f55843d2666",
- "fills_sha": "4c9e5bb27558268f2764a5f8ef2e9f55843d2666",
+ "code_sha": "85604a0a37467d84da04ac8487b31030811b1ecb",
+ "fills_sha": "85604a0a37467d84da04ac8487b31030811b1ecb",
  "fills": "/home/runner/work/_temp/main/fills.csv, strategy=momo",
- "orders": 14,
+ "orders": 15,
  "orders_with_reference": 12,
  "fill_range_utc": [
   "2026-12-03 16:05:24",
-  "2026-12-11 15:35:22"
+  "2026-12-11 20:05:27"
  ],
  "reference": "close of the 1 min Yahoo bar ending at the 5 min decision bar end (proxy for the IEX bar the bot used)",
  "raw_files": [
