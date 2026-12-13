@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import statistics
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -89,6 +90,8 @@ def summarize(orders, key):
             value = sum(o["val"] for o in have)
             out[f"{g}|{s}"] = {"ordenes": len(sel), "sin_barra": len(sel) - len(have),
                                "mediana_pb": median(bp) if len(bp) >= 3 else None,
+                               "p25_pb": statistics.quantiles(bp, n=4, method="inclusive")[0] if len(bp) >= 3 else None,
+                               "p75_pb": statistics.quantiles(bp, n=4, method="inclusive")[2] if len(bp) >= 3 else None,
                                "media_pb": sum(bp) / len(bp) if len(bp) >= 3 else None,
                                "ponderada_pb": sum(usd) / value * 1e4 if len(bp) >= 3 else None,
                                "usd": sum(usd) if len(bp) >= 3 else None}
