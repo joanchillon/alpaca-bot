@@ -24,6 +24,16 @@ def test_a_tagged_run_writes_to_its_own_folder_and_checks_the_tag():
     assert 'BT_OUT=$GITHUB_WORKSPACE/results/${SCRIPT%.py}/$TAG' in LAB
 
 
+def test_results_are_never_committed():
+    """Results come from Alpaca market data, which may not be redistributed, and the repo is public (DECISIONS #36)."""
+    bt = open(os.path.join(ROOT, ".github", "workflows", "backtest.yml"), encoding="utf-8").read()
+    for wf in (LAB, bt):
+        assert "git push" not in wf and "git add" not in wf and "contents: write" not in wf
+        assert "retention-days: 3" in wf
+    ignore = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read().splitlines()
+    assert "results/" in ignore
+
+
 def test_the_cache_is_saved_only_when_the_run_added_data():
     assert "if: always() && env.CACHE_AFTER != env.CACHE_BEFORE" in LAB
     assert LAB.index("CACHE_BEFORE=") < LAB.index("Run backtests") < LAB.index("CACHE_AFTER=")

@@ -558,13 +558,14 @@ def main(now=None):
     state.setdefault("start_equity", 100000.0)      # the paper account's starting balance
     server_seen = ""
     try:
-        pos = ctx.api.positions()
+        pos = [dict(p, strategy=owner_of(p["symbol"], p.get("asset_class", ""))) for p in ctx.api.positions()]
+        # No current price, market value or open profit in the committed file (DECISIONS #36): data/ is public and
+        # Alpaca market data may not be redistributed. The sheet gets the full positions in memory instead.
         with open(os.path.join(DATA, "positions.csv"), "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["symbol", "strategy", "qty", "avg_entry_price", "current_price", "market_value", "unrealized_pl"])
+            w.writerow(["symbol", "strategy", "qty", "avg_entry_price"])
             for p in pos:
-                w.writerow([p["symbol"], owner_of(p["symbol"], p.get("asset_class", "")), p["qty"], p["avg_entry_price"],
-                            p.get("current_price", ""), p.get("market_value", ""), p.get("unrealized_pl", "")])
+                w.writerow([p["symbol"], p["strategy"], p["qty"], p["avg_entry_price"]])
         try:
             write_execution(ctx)
         except Exception as e:
@@ -586,7 +587,7 @@ def main(now=None):
             record_server_blocks(DATA, server_seen, now)
         except Exception as e:
             errors.append(f"server risk blocks: {e}")
-        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen, ctx.equity)
+        sheet_data.main(DATA, now.replace(tzinfo=None), float(state["start_equity"]), server_seen, ctx.equity, pos)
     except Exception as e:
         errors.append(f"sheet files: {e}")
 
