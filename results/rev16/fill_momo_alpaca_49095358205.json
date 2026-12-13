@@ -1,0 +1,161 @@
+{
+ "manifiesto": {
+  "tipo": "PAPER (fills reales de paper, cuenta 1) frente a barras de Alpaca",
+  "run": "49095358205",
+  "sha_codigo": "cc6f3ce7eda894c9b3293c77f22d8e380f417f81",
+  "script_sha256": "1128406ca0d893e243b4bfb4549e2badc66d96e82d5bf7dec344316a00886f54",
+  "fills_commit": "039d1d5435c27b98f96268288f36d33bd8d23519",
+  "fills_sha256": "38368d3b2a449bf68921e8c10476ffad398a7d4a2385afe5f272a4f67640f220",
+  "ordenes": 15,
+  "desde": "2026-12-03",
+  "hasta": "2026-12-11",
+  "nota": "grupos con menos de 3 ordenes: sin cifra (no publicar precios por orden)",
+  "generado_utc": "2026-12-13T09:56:41+00:00"
+ },
+ "resultados": {
+  "iex_5min": {
+   "intradia|QQQ": {
+    "ordenes": 8,
+    "sin_barra": 0,
+    "mediana_pb": 0.833254662737648,
+    "p25_pb": -6.0020735413995885,
+    "p75_pb": 4.689116562319462,
+    "media_pb": -0.5544416648949058,
+    "ponderada_pb": -0.5385364158573765,
+    "usd": -4.264999999997485
+   },
+   "intradia|PSQ": {
+    "ordenes": 5,
+    "sin_barra": 1,
+    "mediana_pb": -0.0,
+    "p25_pb": -0.054476157270999526,
+    "p75_pb": 4.421843086676591,
+    "media_pb": 4.367366929405591,
+    "ponderada_pb": 4.348452898713737,
+    "usd": 17.615000000000926
+   },
+   "intradia|todos": {
+    "ordenes": 13,
+    "sin_barra": 1,
+    "mediana_pb": 0.009891930656813486,
+    "p25_pb": -1.533978101372624,
+    "p75_pb": 4.689116562319462,
+    "media_pb": 1.0861611998719267,
+    "ponderada_pb": 1.1152435921740007,
+    "usd": 13.35000000000344
+   },
+   "cierre|PSQ": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "cierre|todos": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "arrastre|PSQ": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "arrastre|todos": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   }
+  },
+  "sip_1min": {
+   "intradia|QQQ": {
+    "ordenes": 8,
+    "sin_barra": 0,
+    "mediana_pb": 1.0860091198722222,
+    "p25_pb": -1.8864808503255004,
+    "p75_pb": 3.883698936119062,
+    "media_pb": 0.25309083543492705,
+    "ponderada_pb": 0.2789277708392002,
+    "usd": 2.2089999999991505
+   },
+   "intradia|PSQ": {
+    "ordenes": 5,
+    "sin_barra": 0,
+    "mediana_pb": 5.289244410633387,
+    "p25_pb": 3.639626523869177,
+    "p75_pb": 7.0621468926557185,
+    "media_pb": 6.621525449088672,
+    "ponderada_pb": 6.6399124982558,
+    "usd": 33.6800000000028
+   },
+   "intradia|todos": {
+    "ordenes": 13,
+    "sin_barra": 0,
+    "mediana_pb": 3.639626523869177,
+    "p25_pb": -0.583545981445166,
+    "p75_pb": 4.906724356588121,
+    "media_pb": 2.7024887637632906,
+    "ponderada_pb": 2.7623988326944087,
+    "usd": 35.88900000000195
+   },
+   "cierre|PSQ": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "cierre|todos": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "arrastre|PSQ": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   },
+   "arrastre|todos": {
+    "ordenes": 1,
+    "sin_barra": 0,
+    "mediana_pb": null,
+    "p25_pb": null,
+    "p75_pb": null,
+    "media_pb": null,
+    "ponderada_pb": null,
+    "usd": null
+   }
+  }
+ }
+}
