@@ -77,6 +77,14 @@ def features(pos, raw, adj):
     return pd.DataFrame(rows)
 
 
+def terciles(x):
+    """1 low, 2 mid, 3 high; NaN where there is no data (a whole period can be empty: SIP starts in 2016)."""
+    v = x.dropna()
+    if len(v) < 3:
+        return pd.Series(float("nan"), index=x.index)
+    return (pd.qcut(v.rank(method="first"), 3, labels=False) + 1).reindex(x.index)
+
+
 def main():
     path = os.path.join(HERE, "ref", "a13f_in.csv")
     pos = pd.read_csv(path)
@@ -91,7 +99,7 @@ def main():
     feats = ["size", "value", "momentum", "quality"]
     f = features(pos.dropna(subset=["symbol"]), raw, adj)
     for k in feats:  # terciles across the covered universe of the 20 funds, per period: 1 low, 3 high
-        f[k + "_t"] = f.groupby("per")[k].transform(lambda x: pd.qcut(x.rank(method="first"), 3, labels=False) + 1)
+        f[k + "_t"] = f.groupby("per")[k].transform(terciles)
     d = pos.merge(f, on=["per", "symbol"], how="left")
 
     out = []
@@ -100,7 +108,7 @@ def main():
         for k in feats:
             have = g[g[k].notna()]
             w = have.w.sum()
-            row[k + "_cover"] = w
+            row[k + "_cover"] = w if f.loc[f.per == per, k].notna().any() else float("nan")
             for t, name in ((1, "low"), (3, "high")):
                 row[f"{k}_{name}"] = have.w[have[k + "_t"] == t].sum() / w if w > 0 else float("nan")
         out.append(row)
@@ -116,7 +124,9 @@ def main():
         "prices": "Alpaca SIP daily, raw for market cap, adjustment=all for momentum 12-1",
         "range": [str(START.date()), str(END.date())],
         "symbols_requested": len(symbols), "symbols_with_bars": len(raw), "symbols_rejected": sorted(bad),
-        "symbol_periods": len(f), "coverage_symbol_periods": {k: round(float(f[k].notna().mean()), 3) for k in feats},
+        "symbol_periods": len(f),
+        "periods_with_data": {k: sorted(f.per[f[k].notna()].unique()) for k in feats},
+        "coverage_symbol_periods": {k: round(float(f[k].notna().mean()), 3) for k in feats},
     }
     with open(os.path.join(res, "a13f_style_manifest.json"), "w") as fh:
         json.dump(manifest, fh, indent=1)
