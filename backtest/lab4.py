@@ -135,39 +135,10 @@ def top_by_dollar_volume(daily, member, n=100):
 # =========================================================================== 2. long history
 
 def long_daily(sym):
-    os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"{sym}.csv")
-    if os.path.exists(path) and time.time() - os.path.getmtime(path) < 3 * 86400:
-        return pd.read_csv(path, index_col=0, parse_dates=True)
-    df = None
-    try:
-        from urllib.parse import quote
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(sym)}"
-        r = requests.get(url, params={"period1": 0, "period2": int(time.time()), "interval": "1d", "events": "div,split"},
-                         headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
-        j = r.json()["chart"]["result"][0]
-        q = j["indicators"]["quote"][0]
-        adj = j["indicators"]["adjclose"][0]["adjclose"]
-        df = pd.DataFrame({"o": q["open"], "h": q["high"], "l": q["low"], "c": q["close"], "v": q["volume"], "adj": adj},
-                          index=pd.to_datetime(j["timestamp"], unit="s").normalize())
-        f = df["adj"] / df["c"]
-        for k in "ohlc":
-            df[k] = df[k] * f
-        df["v"] = df["v"].fillna(0)                     # indexes like ^VIX have no volume
-        df = df.drop(columns="adj").dropna()
-        src = "yahoo"
-    except Exception as e:
-        print(sym, "yahoo failed:", e, flush=True)
-    if df is None or len(df) < 1000:
-        r = requests.get("https://stooq.com/q/d/l/", params={"s": f"{sym.lower()}.us", "i": "d"}, timeout=60)
-        df = pd.read_csv(io.StringIO(r.text))
-        df = df.rename(columns={"Date": "t", "Open": "o", "High": "h", "Low": "l", "Close": "c", "Volume": "v"})
-        df = df.set_index(pd.to_datetime(df["t"])).drop(columns="t")
-        src = "stooq"
-    df = df[~df.index.duplicated()].sort_index()
-    df.to_csv(path)
-    print(sym, src, df.index[0].date(), len(df), flush=True)
-    return df
+    """Long daily history came from Yahoo, with Stooq as fallback. Both are removed (DECISIONS #37): Yahoo's terms
+    forbid automated fetching and Stooq's are not cleared yet. Labs that need it stop here until a source whose terms
+    allow it is wired in."""
+    raise RuntimeError(f"long_daily({sym}): Yahoo and Stooq removed (DECISIONS #37); no allowed long history source yet")
 
 
 # =========================================================================== 4. walk forward
