@@ -1,16 +1,16 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-14 14:38,Day trading (stocks in play),PEP,PEP shares,7.0,136.47,955.29,Open,,138.51,14.28,0.0149
-2026-12-14 14:37,Day trading (stocks in play),SHOP,SHOP shares,6.0,164.835,989.01,Open,,164.93,0.57,0.0006
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,100.56,1.01,0.0001
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.56,2.56,0.0008
-2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.56,-20.0,-0.5556
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.56,7.38,0.0009
-2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,1.13,-54.0,-0.9153
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,35.0799,206.86,0.045
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.295,39.02,0.0085
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,81.0,100.44,8135.64,Open,,100.56,9.72,0.0012
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,707.64,-123.48,-0.0418
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.49,-15.0,-0.4412
+2026-12-14 14:38,Day trading (stocks in play),PEP,PEP shares,7.0,136.47,955.29,Open,,138.23,12.32,0.0129
+2026-12-14 14:37,Day trading (stocks in play),SHOP,SHOP shares,6.0,164.835,989.01,Open,,164.55,-1.71,-0.0017
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,100.5551,0.52,0.0001
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.5551,2.4,0.0007
+2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.58,-22.0,-0.6111
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,100.5551,6.98,0.0008
+2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,1.17,-58.0,-0.9831
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,35.15,216.46,0.0471
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,30.305,40.55,0.0088
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,81.0,100.44,8135.64,Open,,100.5551,9.32,0.0011
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,706.295,-128.86,-0.0436
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,0.5,-16.0,-0.4706
 2026-12-14 15:05,Day trading (QQQ momentum),QQQ,QQQ shares,17.0,648.46,11023.82,Lost,2026-12-14 15:35,647.4418,-17.31,-0.0016
 2026-12-14 14:37,Day trading (stocks in play),AVGO,AVGO shares,2.0,364.345,728.69,Lost,2026-12-14 15:07,359.9,-8.89,-0.0122
 2026-12-11 15:35,Day trading (QQQ momentum),QQQ,QQQ shares,15.0,638.08,9571.2,Won,2026-12-11 20:05,640.1673,31.31,0.0033
