@@ -1,5 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-15T14:35:09,c598dd75,DKNG,sell,stop,61,,16.05,day,new
 2026-12-15T14:35:18,day,MCD,buy,stop,3,,288.66,day,new
 2026-12-15T14:35:16,day,LRCX,buy,stop,5,,179.29,day,new
 2026-12-15T14:35:14,day,AMAT,buy,stop,3,,304.72,day,new
