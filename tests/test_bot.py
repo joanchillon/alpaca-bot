@@ -240,6 +240,7 @@ def _run(now, state=None, alloc=None, **kw):
             S.ALLOC.clear()
             S.ALLOC.update(old)
         files = os.listdir(d)
+        _run.read = {n: open(os.path.join(d, n)).read() for n in ("positions.csv", "trades_sheet.csv") if n in files}
         return fake, files
 
 
@@ -318,6 +319,26 @@ def test_sheet_files_written():
     now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
     fake, files = _run(now)
     assert {"trades_sheet.csv", "info_summary.csv", "info_strategies.csv", "info_daily.csv", "positions.csv"} <= set(files)
+
+
+def test_committed_files_carry_no_current_prices():
+    """data/ is public and Alpaca market data may not be redistributed (DECISIONS #36)."""
+    now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)
+    _run(now)
+    assert _run.read["positions.csv"].splitlines()[0] == "symbol,strategy,qty,avg_entry_price"
+
+
+def test_open_rows_have_profit_but_no_now_price(tmp_path):
+    import csv
+    import sheet_data
+    with open(tmp_path / "fills.csv", "w") as f:
+        f.write("time_utc,strategy,symbol,side,qty,price,value,order_id,fill_id\n"
+                "2026-12-04 17:00:00,crypto,BTC/USD,buy,0.1,60000,6000,o1,f1\n")
+    held = [{"symbol": "BTCUSD", "strategy": "crypto", "qty": "0.1", "avg_entry_price": "60000", "current_price": "61000"}]
+    sheet_data.main(str(tmp_path), datetime(2026, 12, 5), positions=held)
+    with open(tmp_path / "trades_sheet.csv") as f:
+        row = next(csv.DictReader(f))
+    assert row["Status"] == "Open" and row["Exit / now price"] == "" and float(row["Profit ($)"]) == 100
 
 
 def test_pause_state_paused_blocks_entries():

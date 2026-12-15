@@ -9,8 +9,10 @@ on:
         description: "Optional label (a-z, 0-9, -; up to 32). Runs of the same script with different tags run at once; each writes to results/<script>/<tag>/ and the script reads it as LAB_TAG"
         default: ""
 
-# The job that runs research code and holds the data key can only read the repo; a second job with no keys
-# commits the results. The script name never goes into a shell command directly (injection), only through env.
+# The job that runs research code and holds the data key can only read the repo. The script name never goes into a
+# shell command directly (injection), only through env.
+# Results are never committed (DECISIONS #36): they are built from Alpaca market data, which may not be redistributed,
+# and this repo is public. They stay a run artifact for 3 days: download them with `gh run download <run id>`.
 permissions:
   contents: read
 
@@ -91,40 +93,11 @@ jobs:
         with:
           path: ~/.btcache
           key: btcache-v1-${{ github.run_id }}
-      - name: Hand the results to the save job
+      - name: Keep the results as a run artifact (never committed)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lab-results-${{ github.run_id }}
           path: results/
           if-no-files-found: ignore
-          retention-days: 7
-
-  save:
-    needs: backtest
-    if: always() && needs.backtest.result != 'skipped'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write         # only this job can push, and it has no Alpaca keys and runs no research code
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        continue-on-error: true            # nothing to save if the lab wrote no results
-        with:
-          name: lab-results-${{ github.run_id }}
-          path: results/
-      - name: Save results
-        run: |
-          git config user.name "alpaca-bot"
-          git config user.email "alpaca-bot@users.noreply.github.com"
-          git add results/
-          git commit -q -m "Backtest results" || exit 0
-          # Another lab may push in between: rebase and retry. If both wrote the same file, this run's copy
-          # wins (-X theirs replays this commit on top), as if the runs had gone one after the other.
-          for i in 1 2 3 4 5; do
-            if git pull -q --rebase -X theirs && git push -q; then exit 0; fi
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 10))
-          done
-          echo "::error::could not save the results after 5 tries"
-          exit 1
+          retention-days: 3

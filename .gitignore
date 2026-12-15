@@ -9,3 +9,6 @@ __pycache__/
 
 # the server programs' risk log (A 2.1b): stays on the machine, so git pull never meets it
 logs/
+
+# backtest and lab output (DECISIONS #36): built from Alpaca market data, never committed to this public repo
+results/

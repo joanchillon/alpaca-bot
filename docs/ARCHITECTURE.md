@@ -12,7 +12,7 @@ Both Alpaca accounts are **paper**. This repo is fully independent of the Kalshi
 | Day trading service | Oracle VM, systemd `alpaca-day` (`server/setup.sh`) | `server/main.py` | paper 1 | day (stocks in play), QQQ momentum, overnight, IBS |
 | Account 2 loop | GitHub Actions `day2.yml` | `scripts/day2_loop.sh` → `server/main.py` with `BOT_PROFILE=day2` | paper 2 | day, momentum, SPY momentum, trend day |
 | Pause | `pause.yml` | writes `data/PAUSE_STATE` (`running`/`paused`); bot reads it after `git pull`, server via `git fetch`; anything but `running` = paused | both | stops new entries, never exits; fails closed (A 2.2) |
-| Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none (data only key of a separate empty paper account, A 3.1) | results to `results/` |
+| Research | `lab.yml`, `backtest.yml` | `backtest/*.py` | none (data only key of a separate empty paper account, A 3.1) | results as a 3 day run artifact, never committed (DECISIONS #36) |
 | Tests | `tests.yml` | `pytest tests` | none | |
 
 ```
