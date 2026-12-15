@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,704.0,21.54,0.0051
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,703.46,18.3,0.0044
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,100.57,2.02,0.0002
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,100.57,2.88,0.0009
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,0.6,-24.0,-0.6667
