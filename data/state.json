@@ -39,8 +39,8 @@
   "server-err-overnight-2026-12-12": "2026-12-12 21:28",
   "stuck-PSQ-2026-12-10": "2026-12-10 21:18"
  },
- "last_calm": "2026-12-14",
- "last_daily": "2026-12-14",
+ "last_calm": "2026-12-15",
+ "last_daily": "2026-12-15",
  "last_equity_hour": "2026-12-15 20",
  "last_fill_ids": [
   "20261215132809170::af5444a8-4f01-49e9-9c36-67ea98fcd371"
@@ -48,7 +48,7 @@
  "last_fill_time": "2026-12-15T18:28:09.170671Z",
  "last_options": "2026-12-15",
  "last_sweep": "2026-12-14",
- "last_swing": "2026-12-14",
+ "last_swing": "2026-12-15",
  "owned": {
   "SGOV": "sweep",
   "SH": "sweep",
