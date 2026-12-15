@@ -6,7 +6,9 @@ CSV files the "Alpaca" Google Sheet imports (IMPORTDATA from the repo's raw file
   data/info_strategies.csv Info tab: per strategy
   data/info_daily.csv      Info tab: day by day
 
-Built from data/fills.csv (every fill), data/positions.csv (snapshot each run) and data/equity.csv.
+Built from data/fills.csv (every fill), the positions the bot read this run (data/positions.csv when run alone) and
+data/equity.csv. Open rows leave "Exit / now price" empty (DECISIONS #36): these files are public and Alpaca market
+data may not be redistributed. Their profit is still filled in.
 """
 
 import csv
@@ -116,10 +118,11 @@ def money(x):
     return round(x, 2)
 
 
-def main(data="data", now=None, start_equity=100000.0, server_seen="", equity_now=None):
+def main(data="data", now=None, start_equity=100000.0, server_seen="", equity_now=None, positions=None):
     now = now or datetime.utcnow()
     fills = fills_io.load_fills(data)
-    positions = read(data, "positions.csv")
+    if positions is None:
+        positions = read(data, "positions.csv")
     equity = read(data, "equity.csv")
     done, opened = build_trades(fills, positions, now)
 
@@ -129,7 +132,7 @@ def main(data="data", now=None, start_equity=100000.0, server_seen="", equity_no
         ret = t["profit"] / t["cost"] if t["cost"] else ""
         rows.append([t["open"][:16], NAMES.get(t["strategy"], t["strategy"]), t["symbol"], describe(t["symbol"]),
                      round(t["qty"], 6), round(t["entry"], 4), money(t["cost"]), status, t["close"][:16],
-                     round(t["exit"], 4), money(t["profit"]), round(ret, 4) if ret != "" else ""])
+                     round(t["exit"], 4) if t["close"] else "", money(t["profit"]), round(ret, 4) if ret != "" else ""])
     write(data, "trades_sheet.csv", ["Opened (UTC)", "Strategy", "Symbol", "What it is", "Qty", "Entry price",
                                      "Cost ($)", "Status", "Closed (UTC)", "Exit / now price", "Profit ($)", "Return"], rows)
 

@@ -126,6 +126,18 @@ def test_no_ids_for_the_public_artifact(tmp_path):
     assert "order_id" not in header
 
 
+def test_the_written_report_has_no_prices(tmp_path):
+    """data/ is committed to a public repo and quotes may not be redistributed (DECISIONS #36): basis points only."""
+    with open(tmp_path / "decisions.csv", "w") as f:
+        f.write("client_order_id,est_price\nmomo-QQQ-1,500.00\n")
+    S.main(str(tmp_path), "2026-12-01", api=Api([order(1)]), now=NOW)
+    with open(tmp_path / "slippage.csv") as f:
+        rows = list(csv.DictReader(f))
+    for col in ("fill_price", "mid_submit", "mid_fill", "est_price"):
+        assert col not in rows[0]
+    assert rows[0]["slip_arrival_bp"] and rows[0]["slip_decision_bp"]
+
+
 def test_decision_price_when_the_log_exists(tmp_path):
     with open(tmp_path / "decisions.csv", "w") as f:
         f.write("client_order_id,est_price\nmomo-QQQ-1,500.00\n")

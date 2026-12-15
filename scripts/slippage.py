@@ -50,10 +50,12 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from alpaca_api import Alpaca, AlpacaError, parse_time  # noqa: E402
 from day2_export import all_orders  # noqa: E402
 
+# No price columns (fill_price, mid_submit, mid_fill, est_price; DECISIONS #36): quotes are Alpaca market data, which
+# may not be redistributed, and data/ is committed to a public repo. Only the derived costs in basis points are kept.
+# measure() still computes them in memory; the writer drops every key not listed here.
 COLS = ["order_id", "submitted_utc", "filled_utc", "strategy", "symbol", "asset_class", "side", "type",
-        "time_in_force", "filled_qty", "fill_price", "ref_type", "feed", "mid_submit", "half_spread_submit_bp",
-        "mid_fill", "exec_vs_mid_fill_bp", "drift_bp", "slip_arrival_bp", "fill_latency_s", "est_price",
-        "slip_decision_bp", "label"]
+        "time_in_force", "filled_qty", "ref_type", "feed", "half_spread_submit_bp", "exec_vs_mid_fill_bp",
+        "drift_bp", "slip_arrival_bp", "fill_latency_s", "slip_decision_bp", "label"]
 SUMMARY_COLS = ["strategy", "ref_type", "feed", "n", "median_half_spread_submit_bp", "median_exec_vs_mid_fill_bp",
                 "median_drift_bp", "median_slip_arrival_bp", "mean_slip_arrival_bp", "p90_slip_arrival_bp",
                 "median_slip_decision_bp", "median_fill_latency_s", "label"]

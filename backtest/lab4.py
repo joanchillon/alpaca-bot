@@ -136,7 +136,7 @@ def top_by_dollar_volume(daily, member, n=100):
 
 def long_daily(sym):
     """Long daily history came from Yahoo, with Stooq as fallback. Both are removed (DECISIONS #37): Yahoo's terms
-    forbid automated fetching and Stooq's are not cleared yet. Labs that need it stop here until a source whose terms
+    forbid automated fetching and Stooq is not allowed either. Labs that need it stop here until a source whose terms
     allow it is wired in."""
     raise RuntimeError(f"long_daily({sym}): Yahoo and Stooq removed (DECISIONS #37); no allowed long history source yet")
 
