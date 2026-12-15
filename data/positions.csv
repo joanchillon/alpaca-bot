@@ -1,5 +1,6 @@
 symbol,strategy,qty,avg_entry_price
 BAC261231P00045000,options,-1,0.59
+DKNG,day,61,16.17
 IVV,ibs,6,700.41
 ORCL,day,9,108.98
 SGOV,sweep,296,100.490169
