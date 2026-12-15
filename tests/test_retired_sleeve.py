@@ -3,7 +3,7 @@ The Dec 16 review retires only crypto so far (Joan, Dec 7)."""
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -69,3 +69,23 @@ def test_daily_at_zero_still_exits_and_buys_nothing(monkeypatch):
     fake, _ = TB._run(EOD, alloc={"daily": 0.0}, positions=[dict(AAPL)], state={"owned": {"AAPL": "daily"}})
     assert "AAPL" in fake.closed
     assert not [o for o in fake.submitted if o["client_order_id"].startswith("daily-") and o["side"] == "buy"]
+
+
+@pytest.mark.parametrize("share,puts", [(0.10, 1), (0.0, 0)])
+def test_wheel_at_zero_sells_no_new_put_while_one_is_open(share, puts):
+    """Its 50% take profit still runs; with no money no put is sold. Covered calls on assigned shares go on (#38)."""
+    now = datetime(2026, 12, 2, 11, 0, tzinfo=ET).astimezone(timezone.utc)
+    held = {"symbol": "BAC261231P00045000", "qty": "-1", "avg_entry_price": "0.59", "market_value": "-59",
+            "asset_class": "us_option", "current_price": "0.59"}
+    fake, _ = TB._run(now, alloc={"options": share}, positions=[held])
+    assert len([o for o in fake.submitted if o["client_order_id"].startswith("options-") and o["side"] == "sell"]) == puts
+
+
+def test_calm_at_zero_sells_its_spy_at_the_next_end_of_day(monkeypatch):
+    def long_history(self, syms, tf, start, now):             # calm needs 300 closes; the fake market has 260
+        return {s: [TB.bar(now - timedelta(days=400 - i), 700 + i % 3) for i in range(400)] for s in syms}
+    monkeypatch.setattr(TB.FakeApi, "history_bars", long_history)
+    monkeypatch.setattr(TB.FakeApi, "calendar", lambda self, a, b: [], raising=False)
+    spy = dict(AAPL, symbol="SPY", qty="4", avg_entry_price="738", market_value="2800", current_price="700")
+    fake, _ = TB._run(EOD, alloc={"calm": 0.0}, positions=[spy], state={"owned": {"SPY": "calm"}})
+    assert "SPY" in fake.closed and not [o for o in fake.submitted if o["symbol"] == "SPY" and o["side"] == "buy"]
