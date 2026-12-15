@@ -5,6 +5,8 @@ import tempfile
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import settings as S
@@ -244,6 +246,7 @@ def _run(now, state=None, alloc=None, **kw):
         return fake, files
 
 
+@pytest.mark.usefixtures("crypto_share")
 def test_full_run_entries():
     now = datetime(2026, 12, 2, 9, 56, tzinfo=ET).astimezone(timezone.utc)   # day trading window
     fake, files = _run(now, alloc={"day": 0.2})
@@ -277,6 +280,7 @@ def test_full_run_options():
     assert len(opts) == 1 and opts[0]["side"] == "sell" and opts[0]["type"] == "limit"
 
 
+@pytest.mark.usefixtures("crypto_share")
 def test_market_closed_only_crypto():
     now = datetime(2026, 12, 5, 12, 0, tzinfo=ET).astimezone(timezone.utc)
     fake, _ = _run(now, is_open=False)

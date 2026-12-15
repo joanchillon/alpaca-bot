@@ -16,7 +16,8 @@ ALLOC = {
                          # Backtest 2019-2026 with ETF costs: about +6%/yr, worst drop -11%
     "daily": 0.14,
     "swing": 0.19,
-    "crypto": 0.10,
+    "crypto": 0.0,       # was 0.10. Retired at the Dec 16 review (Joan, Dec 7; DECISIONS #23, #38): no new buys;
+                         # anything held leaves by its own exit rules
     "options": 0.10,
     "calm": 0.12,        # SPY sleeve: pension month end buying (all 12%) and calm after the storm (3%)
     "ibs": 0.10,         # IBS mean reversion on the S&P 500 (server/ibs.py), lab 9 (Dec 3)
