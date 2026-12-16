@@ -199,3 +199,56 @@ def test_nothing_left_from_yesterday_sends_nothing_at_the_open():
     api.t = datetime(2026, 12, 11, 9, 31, tzinfo=ET).astimezone(timezone.utc)
     m.step()
     assert api.submitted == []
+
+
+# ---------------------------------------------------------------- a 0 share only exits (DECISIONS #39)
+
+def no_share(monkeypatch):
+    monkeypatch.setitem(M.S.ALLOC, "momo", 0.0)
+
+
+def run(api, times, day=(2026, 11, 27)):
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    for hm in times:
+        api.t = datetime(*day, *hm, tzinfo=ET).astimezone(timezone.utc)
+        m.step()
+
+
+ALL_DAY = [(9, 31)] + [(10 + k // 2, 5 + 30 * (k % 2), 30) for k in range(12)] + [(15, 51), (15, 55)]
+
+
+def test_zero_share_buys_nothing_on_a_day_it_would_have_bought(monkeypatch):
+    api = FakeApi()
+    run(api, ALL_DAY)
+    assert [o["side"] for o in api.submitted][:1] == ["buy"]        # the same day with its share: it buys
+    no_share(monkeypatch)
+    api = FakeApi()
+    run(api, ALL_DAY)
+    assert api.submitted == [] and api.closed == []
+
+
+def test_zero_share_sells_yesterdays_shares_at_the_open_once(monkeypatch):
+    no_share(monkeypatch)
+    api = LeftoverApi()
+    run(api, [(9, 31), (9, 32)], day=(2026, 12, 11))
+    run(api, [(9, 40)], day=(2026, 12, 11))                         # a restart does not sell them twice
+    assert [(o["symbol"], o["side"], o["qty"], o["time_in_force"]) for o in api.submitted] == [("PSQ", "sell", "135", "day")]
+
+
+def test_zero_share_still_exits_on_the_signal_and_does_not_buy_back(monkeypatch):
+    """Holding PSQ on a day QQQ trends up: sold at the first check, and QQQ is not bought after it."""
+    no_share(monkeypatch)
+    api = FakeApi()
+    api.pos = [{"symbol": "PSQ", "qty": "350"}]
+    run(api, ALL_DAY)
+    assert [(o["symbol"], o["side"], o["qty"], o["time_in_force"]) for o in api.submitted] == [("PSQ", "sell", "350", "day")]
+
+
+def test_zero_share_sells_at_the_close_even_after_a_restart(monkeypatch):
+    """Bought with its share, then the server restarts at 15:51 with the share at 0: the closing sell goes out."""
+    api = FakeApi()
+    run(api, [(9, 31), (10, 5, 30)])
+    qty = api.submitted[0]["qty"]
+    no_share(monkeypatch)
+    run(api, [(15, 51)])
+    assert [(o["symbol"], o["side"], o["qty"], o.get("time_in_force")) for o in api.submitted[1:]] == [("QQQ", "sell", qty, "cls")]

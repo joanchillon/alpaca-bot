@@ -12,6 +12,7 @@ Every trading day (New York time), on 5 minute bars:
       rises back over min(lower bound, VWAP)
   - anything still held is sold at the close (market on close order at 15:50)
   - shares left from an earlier day (a closing order that filled only in part, as on Dec 10) are sold at the open
+With a 0 share (S.ALLOC) it only exits: the three sales above go on, nothing is bought (DECISIONS #39).
 Size: 2% daily volatility target on QQQ's last 14 daily returns, capped at 1x the budget.
 Order ids start with "momo-".
 """
@@ -155,6 +156,8 @@ class Momentum:
         log(f"check {j}: QQQ {price:.2f} band {lower:.2f}-{upper:.2f} vwap {vwap:.2f} holding {state} -> {action}")
         if action == "exit":
             self.sell_now(pos)
+        elif action and S.ALLOC.get(self.key, 0) <= 0:
+            log(f"its share is 0: no {action}, exits only")
         elif action in ("enter_long", "enter_short") and not __import__("switch").paused() \
                 and not any(o["symbol"] in (self.symbol, self.inverse) for o in self.api.open_orders(nested=False)):
             sym = self.symbol if action == "enter_long" else self.inverse
@@ -211,8 +214,7 @@ class Momentum:
             log(f"market on close sell for {pos['symbol']}")
 
     def step(self):
-        if S.ALLOC.get(self.key, 0) <= 0:
-            return 60
+        """Runs with a 0 share too, so what it still holds is sold; check() blocks the buys."""
         clock = self.api.clock()
         now = self.now().astimezone(ET)
         today = now.date()
