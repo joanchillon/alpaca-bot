@@ -239,9 +239,16 @@ class DayTrader:
         except OrdersIncomplete as e:
             log(f"stranded check skipped, nothing sold: {e}")
             return
+        error = None
         for s in self.stranded(today):
             if mine.get(s):
-                self.sell_own(s, mine[s], "left over from an earlier day's day trade")
+                try:
+                    self.sell_own(s, mine[s], "left over from an earlier day's day trade")
+                except Exception as e:             # one refused sale must not stop the others
+                    log(f"could not sell {s}, left over from an earlier day: {e}")
+                    error = e
+        if error:
+            raise error                            # step() tries again, and the heartbeat shows ERR day
 
     # ------------------------------------------------------------ steps
     def prepare(self, today):
@@ -437,9 +444,6 @@ class DayTrader:
             self.reset()
             self.day = today
             self.to_recover = clock["is_open"] and now.time() > time(9, 36)
-        if self.to_recover:
-            self.recover(today)                    # an error here is retried at the next step (DECISIONS #42)
-            self.to_recover = False
         if not clock["is_open"]:
             if not self.prepared and now.time() >= time(9, 0) and now.time() < time(9, 30) and S.ALLOC.get("day", 0) > 0:
                 self.prepare(today)
@@ -455,6 +459,9 @@ class DayTrader:
             self.flat = self.flatten()             # flat only once the broker shows no day positions; retried until then
             if not self.flat and now >= close_et - timedelta(minutes=5):
                 raise RuntimeError("day trading positions still open 5 minutes before the close")
+        if self.to_recover:
+            self.recover(today)                    # an error here is retried at the next step (DECISIONS #42)
+            self.to_recover = False
         if not self.prepared and not self.placed and t < time(9, 40):      # only the entries need it
             self.prepare(today)
             self.prepared = True
