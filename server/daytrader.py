@@ -98,6 +98,7 @@ class DayTrader:
         self.atrs, self.usual, self.plan = {}, {}, {}
         self.start_pl = None
         self.checked_stranded = False
+        self.to_recover = False
 
     # ------------------------------------------------------------ helpers
     def cid(self, sym, kind):
@@ -182,6 +183,7 @@ class DayTrader:
         shares are sold rather than left without a stop."""
         start = datetime.combine(today, time(0, 0), ET)
         plain = []
+        self.plan = {}                             # a second try starts again from the orders
         for o in self._all_orders(start):
             cid = str(o.get("client_order_id", ""))
             if cid.startswith("day-in-") and o["symbol"] not in self.plan:
@@ -434,8 +436,10 @@ class DayTrader:
         if self.day != today:
             self.reset()
             self.day = today
-            if clock["is_open"] and now.time() > time(9, 36):
-                self.recover(today)
+            self.to_recover = clock["is_open"] and now.time() > time(9, 36)
+        if self.to_recover:
+            self.recover(today)                    # an error here is retried at the next step (DECISIONS #42)
+            self.to_recover = False
         if not clock["is_open"]:
             if not self.prepared and now.time() >= time(9, 0) and now.time() < time(9, 30) and S.ALLOC.get("day", 0) > 0:
                 self.prepare(today)
@@ -446,12 +450,14 @@ class DayTrader:
         t = now.time()
         if S.ALLOC.get("day", 0) <= 0:
             return 60
-        if not self.prepared:
+        # the end of day sale goes first: an error in anything below must never stop it (DECISIONS #42)
+        if not self.flat and now >= exit_at:
+            self.flat = self.flatten()             # flat only once the broker shows no day positions; retried until then
+            if not self.flat and now >= close_et - timedelta(minutes=5):
+                raise RuntimeError("day trading positions still open 5 minutes before the close")
+        if not self.prepared and not self.placed and t < time(9, 40):      # only the entries need it
             self.prepare(today)
             self.prepared = True
-        if not getattr(self, "checked_stranded", False) and t >= time(9, 30, 30):
-            self.checked_stranded = True
-            self.sell_stranded(today)
         if not self.placed and time(9, 35, 5) <= t < time(9, 40):
             self.placed = True                     # first: an error inside must never lead to a second round of entries
             try:
@@ -465,10 +471,9 @@ class DayTrader:
         if self.placed and not self.cancelled and (t >= ENTRY_END or self.loss_limit_hit()):
             self.cancel_entries()
             self.cancelled = True
-        if not self.flat and now >= exit_at:
-            self.flat = self.flatten()             # flat only once the broker shows no day positions; retried until then
-            if not self.flat and now >= close_et - timedelta(minutes=5):
-                raise RuntimeError("day trading positions still open 5 minutes before the close")
+        if not self.checked_stranded and t >= time(9, 30, 30) and not time(9, 34) <= t < time(9, 41):
+            self.sell_stranded(today)              # an error here is retried, but not while the entries go in
+            self.checked_stranded = True
         if time(9, 34) <= t < time(9, 41) or (self.placed and not self.flat):
             return 2
         return 15
