@@ -1,14 +1,14 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,-50.22,-0.012
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,2.02,0.0002
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,,2.88,0.0009
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,-50.11,-0.0119
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,2.53,0.0002
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,,3.04,0.0009
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,,-29.0,-0.8056
-2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,,8.2,0.001
+2026-12-04 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,82.0,100.47,8238.54,Open,,,8.61,0.001
 2026-12-04 15:53,Options wheel,BAC261231P00045000,"BAC put $45, expires 2026-12-31",-1.0,0.59,59.0,Open,,,-89.0,-1.5085
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,319.21,0.0694
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,33.66,0.0073
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,40.0,100.44,4017.6,Open,,,5.2,0.0013
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-187.04,-0.0633
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,40.0,100.44,4017.6,Open,,,5.4,0.0013
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-187.16,-0.0634
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,-41.0,-1.2059
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,41.0,100.44,4118.04,Won,2026-12-15 20:56,100.56,4.92,0.0012
 2026-12-15 16:53,Day trading (stocks in play),DKNG,DKNG shares,61.0,16.17,986.37,Lost,2026-12-15 18:28,16.05,-7.32,-0.0074
