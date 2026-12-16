@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,-46.86,-0.0112
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,-46.32,-0.011
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,2.53,0.0002
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.48,3215.36,Open,,,3.04,0.0009
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Open,,,-29.0,-0.8056
@@ -8,7 +8,7 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,316.47,0.0688
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,57.38,0.0125
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,40.0,100.44,4017.6,Open,,,5.4,0.0013
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-184.4,-0.0624
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-183.36,-0.0621
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,-41.0,-1.2059
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,41.0,100.44,4118.04,Won,2026-12-15 20:56,100.56,4.92,0.0012
 2026-12-15 16:53,Day trading (stocks in play),DKNG,DKNG shares,61.0,16.17,986.37,Lost,2026-12-15 18:28,16.05,-7.32,-0.0074
