@@ -8,7 +8,9 @@ en este tramo; por eso el DSR se da tambien con el M acumulado, parametro --m-ac
 
 Tramo: 2016-01-04 -> 2018-10-31 (assert de fecha maxima; nunca se carga nada posterior).
 Universo de cada fecha s (datos hasta el cierre de s): precio SIN AJUSTAR >= 5 $ y volumen en dolares medio de 20 dias >= 5 M$.
-ETF fuera (por bolsa y por nombre; conteos en el manifiesto). Se piden tambien los activos inactivos. El script PARA, sin calcular ni mostrar ningun resultado (solo manifiesto de cobertura y motivo), si:
+ETF fuera (por bolsa y por nombre; conteos en el manifiesto). Miembros del S&P 500 sin barras con su ticker de hoy: se pide el ticker
+historico con asof (A CONFIRMAR en el primer run), cortando las barras posteriores a su salida del indice; el manifiesto informa asof
+usado, respuestas vacias, recuperados por asof y por alias, y los tickers con barras parciales. Se piden tambien los activos inactivos. El script PARA, sin calcular ni mostrar ningun resultado (solo manifiesto de cobertura y motivo), si:
 (a) los miembros-dia del S&P 500 (backtest/ref/sp500_history.csv, con equivalencias de ticker en ALIAS_SP500) sin barras diarias > 2 %
 (regla del 10 dic), o (b) los simbolos del universo que hoy estan inactivos son < 15 % (o el endpoint no da inactivos): solo supervivientes.
 Si el % de accion-dias sin precio de una celda pasa del 2 %, esa celda no puede ser candidata. Sensibilidad informativa: las acciones que
@@ -74,7 +76,7 @@ NOMBRE_ETF = ("ETF", "ETN", "FUND", "FUNDS", "TRUST", "ISHARES", "PROSHARES", "S
 # MYL -> VTRS se quita: Viatris es una sociedad nueva (Upjohn + Mylan), no el cambio de nombre de Mylan.
 ALIAS_SP500 = {"FB": "META", "PCLN": "BKNG", "ANTM": "ELV", "ABC": "COR", "CBS": "PARA", "UTX": "RTX", "WLTW": "WTW", "SYMC": "GEN",
                "COG": "CTRA", "JEC": "J", "BHGE": "BKR", "ARNC": "HWM", "DPS": "KDP", "TMK": "GL", "HCP": "DOC", "KORS": "CPRI",
-               "DISCA": "WBD", "LB": "BBWI", "ADS": "BFH", "FLT": "CPAY", "PKI": "RVTY", "BBT": "TFC", "DWDP": "DD", "HRS": "LHX"}
+               "DISCA": "WBD", "LB": "BBWI", "ADS": "BFH", "FLT": "CPAY", "PKI": "RVTY", "BBT": "TFC", "DWDP": "DD", "HRS": "LHX", "FBHS": "FBIN"}
 # ETF conocidos de NASDAQ y NYSE que NO pueden estar en el universo: si alguno aparece, el script PARA.
 ETF_CONOCIDOS = frozenset("""QQQ TLT IEF IBB SMH SPY IWM XLF GLD SLV DIA VTI VOO EEM EFA HYG LQD XLE XLK XLV XLY XLP XLI XLU XLB XLRE ARKK SOXX XBI
 KRE GDX USO TQQQ SQQQ SPXL SPXS UVXY VXX AGG BND VNQ SHY TIP IYR SDS SSO QLD PSQ SH MDY IJH IJR VEA VWO XOP XME ITB IYT""".split())
@@ -212,23 +214,120 @@ def sp500_matriz(dias, ruta=None):
     return pd.DataFrame(M, index=dias, columns=cols)
 
 
-def cobertura_sp500(M, raw, fechas):
-    """% de miembro-dias del S&P 500 sin barra diaria (tickers equivalentes resueltos con ALIAS_SP500)."""
-    cols = {}
+def cobertura_sp500(M, raw, fechas, equiv=None):
+    """% de miembro-dias del S&P 500 sin barra diaria. Serie de cada ticker: la de su equivalencia (ALIAS_SP500) o, si no tiene, la del
+    ticker historico (recuperada con asof) o la de la serie identica ya bajada (equiv). Lista tambien los tickers con barras PARCIALES."""
+    cols, por_alias = {}, []
     for t in M.columns:
         r = ALIAS_SP500.get(t, t)
-        cols[t] = raw[r]["c"].reindex(fechas) if r in raw else pd.Series(np.nan, index=fechas)
+        if r in raw:
+            k = r
+            if r != t:
+                por_alias.append(t)
+        else:
+            k = (equiv or {}).get(t)                     # nunca raw[t] a secas: hoy puede ser otra empresa
+        cols[t] = raw[k]["c"].reindex(fechas) if k in raw else pd.Series(np.nan, index=fechas)
     cr = pd.DataFrame(cols).reindex(columns=M.columns)
     falta = M.values & cr.isna().values
+    total = max(M.values.sum(), 1)
     sin_ninguna = [t for t in M.columns if cr[t].isna().all()]
-    return {"pct_miembro_dias_sin_barras": float(falta.sum() / max(M.values.sum(), 1) * 100), "miembro_dias": int(M.values.sum()),
-            "tickers_sin_ninguna_barra": len(sin_ninguna), "tickers_distintos": int(M.shape[1]), "ejemplos_sin_barras": sin_ninguna[:30]}
+    parciales = []
+    for j, t in enumerate(M.columns):
+        n_f, n_m = int(falta[:, j].sum()), int(M.values[:, j].sum())
+        if n_f and t not in sin_ninguna:
+            parciales.append({"ticker": t, "miembro_dias": n_m, "sin_barra": n_f, "pct_sin_barra": round(n_f / n_m * 100, 2),
+                              "puntos_del_total": round(n_f / total * 100, 4)})
+    parciales.sort(key=lambda x: -x["sin_barra"])
+    return {"pct_miembro_dias_sin_barras": float(falta.sum() / total * 100), "miembro_dias": int(M.values.sum()),
+            "tickers_sin_ninguna_barra": len(sin_ninguna), "tickers_distintos": int(M.shape[1]), "ejemplos_sin_barras": sin_ninguna[:30],
+            "recuperados_por_alias": len(por_alias), "tickers_parciales": parciales,
+            "pct_miembro_dias_de_parciales": float(sum(x["sin_barra"] for x in parciales) / total * 100)}
 
 
 # ------------------------------------------------------------------ datos
+def pedir_barras(api, syms, adj, asof=None):
+    """Barras diarias SIP 2016-01-01..2018-10-31 de Alpaca (data API v2). asof (AAAA-MM-DD): el simbolo se interpreta como se llamaba
+    ese dia. A CONFIRMAR en el primer run (la documentacion local no lo recoge): que asof existe en /v2/stocks/bars y como se comporta."""
+    from alpaca_api import DATA, iso
+    from data import ET, with_backoff
+    params = {"symbols": ",".join(syms), "timeframe": "1Day", "start": iso(datetime(2016, 1, 1, tzinfo=timezone.utc)),
+              "end": iso(datetime(2018, 10, 31, 23, 59, 59, tzinfo=timezone.utc)), "limit": 10000, "feed": "sip", "adjustment": adj}
+    if asof:
+        params["asof"] = asof
+    got = with_backoff(lambda: api._paged_bars(f"{DATA}/v2/stocks/bars", params))
+    out = {}
+    for s in syms:
+        rows = got.get(s, [])
+        if not rows and asof and len(syms) == 1 and len(got) == 1:        # por si la respuesta viene con el simbolo de hoy
+            rows = next(iter(got.values()))
+        if rows:
+            df = pd.DataFrame(rows).set_index("t").sort_index()
+            df = df[~df.index.duplicated(keep="last")][["o", "h", "l", "c", "v"]].astype("float64")
+            df.index = df.index.tz_convert(ET).normalize().tz_localize(None)
+        else:
+            df = pd.DataFrame(columns=["o", "h", "l", "c", "v"], dtype="float64")
+            df.index = pd.DatetimeIndex([])
+        out[s] = df
+    return out
+
+
+def serie_identica(df, raw):
+    """Clave de raw con la MISMA serie (mismos cierres en >= 99 % de >= 20 dias comunes), o None."""
+    medio = df.index[len(df) // 2]
+    for k, d in raw.items():
+        if medio not in d.index or not np.isclose(d.at[medio, "c"], df.at[medio, "c"], rtol=1e-6):
+            continue
+        comun = df.index.intersection(d.index)
+        if len(comun) >= min(20, len(df)) and np.isclose(df.loc[comun, "c"], d.loc[comun, "c"], rtol=1e-6).mean() >= 0.99:
+            return k
+    return None
+
+
+def recuperar_asof(pedir, M, raw):
+    """Para cada miembro del S&P 500 sin barras con su ticker de hoy, pide el ticker historico con asof = min(ultimo dia en el indice,
+    2018-10-31) y descarta las barras posteriores a la salida del indice (el ticker puede ser hoy otra empresa). Anade a raw (una sola
+    serie por empresa). Devuelve (informe, {ticker: asof usado}, {ticker: (salida o None)}, {ticker: clave de raw con su serie}).
+    pedir(ticker, asof) -> DataFrame."""
+    informe, usados, cortes, equiv = [], {}, {}, {}
+    for t in M.columns:
+        if ALIAS_SP500.get(t, t) in raw:
+            continue
+        dias = M.index[M[t].values]
+        if not len(dias):
+            continue
+        salida = dias[-1]
+        dentro_al_final = salida >= M.index[-1]
+        asof = min(salida, TRAMO_FIN).strftime("%Y-%m-%d")
+        e = {"ticker": t, "asof": asof, "salida_indice": None if dentro_al_final else str(salida.date())}
+        try:
+            df = pedir(t, asof)
+        except Exception as ex:                   # p. ej. el parametro no se acepta: queda informado, sin barras
+            e.update({"error": f"{type(ex).__name__}: {str(ex)[:120]}", "vacia": True, "barras": 0})
+            informe.append(e)
+            continue
+        recibidas = len(df)
+        if not dentro_al_final:
+            df = df[df.index <= salida]
+        e.update({"vacia": recibidas == 0, "barras": len(df), "barras_descartadas_tras_salida": recibidas - len(df),
+                  "primera": str(df.index[0].date()) if len(df) else None, "ultima": str(df.index[-1].date()) if len(df) else None})
+        if len(df):
+            e["acaba_antes_de_salida"] = bool((min(salida, M.index[-1]) - df.index[-1]).days > 10)
+            dup = serie_identica(df, raw)
+            if dup:
+                e["duplicada_de"] = dup
+                equiv[t] = dup
+            else:
+                raw[t] = df
+                equiv[t] = t
+                usados[t] = asof
+                cortes[t] = None if dentro_al_final else salida
+        informe.append(e)
+    return informe, usados, cortes, equiv
+
+
 def cargar_real(args):
-    from alpaca_api import DATA, Alpaca, AlpacaError, iso
-    from data import ET, _load, _save, with_backoff
+    from alpaca_api import Alpaca, AlpacaError
+    from data import _load, _save
     api = Alpaca(feed="sip")
     info = {"activos_activos": None, "activos_inactivos": None, "inactivos_ok": False, "filtro_etf": {}}
     simbolos, inactivos = set(), set()
@@ -262,27 +361,37 @@ def cargar_real(args):
                 pendientes.append(s)
         for i in range(0, len(pendientes), 100):
             chunk = pendientes[i:i + 100]
-            params = {"symbols": ",".join(chunk), "timeframe": "1Day", "start": iso(datetime(2016, 1, 1, tzinfo=timezone.utc)),
-                      "end": iso(datetime(2018, 10, 31, 23, 59, 59, tzinfo=timezone.utc)), "limit": 10000, "feed": "sip",
-                      "adjustment": adj}
-            got = with_backoff(lambda: api._paged_bars(f"{DATA}/v2/stocks/bars", params))
+            got = pedir_barras(api, chunk, adj)
             for s in chunk:
-                rows = got.get(s, [])
-                if rows:
-                    df = pd.DataFrame(rows).set_index("t").sort_index()
-                    df = df[~df.index.duplicated(keep="last")][["o", "h", "l", "c", "v"]].astype("float64")
-                    df.index = df.index.tz_convert(ET).normalize().tz_localize(None)
-                else:
-                    df = pd.DataFrame(columns=["o", "h", "l", "c", "v"], dtype="float64")
-                    df.index = pd.DatetimeIndex([])
-                out[s] = df
-                _save(f"f4_{adj}", s, df)
+                out[s] = got[s]
+                _save(f"f4_{adj}", s, got[s])
             print(f"  {adj}: {min(i + 100, len(pendientes))}/{len(pendientes)}", flush=True)
         return out
 
+    def con_asof(sym, asof, adj):
+        df = _load(f"f4_{adj}_asof", f"{sym}_{asof}")
+        if df is None:
+            df = pedir_barras(api, [sym], adj, asof)[sym]
+            _save(f"f4_{adj}_asof", f"{sym}_{asof}", df)
+        return df
+
     raw = bajar(simbolos, "raw")
     raw = {s: d for s, d in raw.items() if len(d)}
-    return raw, (lambda syms: bajar(list(syms), "all")), inactivos, info
+    informe, usados, cortes, equiv = recuperar_asof(lambda t, a: con_asof(t, a, "raw"), Msp, raw)
+    info["asof"] = {"nota": "parametro asof de /v2/stocks/bars: A CONFIRMAR en el primer run", "intentos": informe,
+                    "recuperados": len(usados), "duplicados_de_otra_serie": sum(1 for k, v in equiv.items() if k != v), "vacias": sum(1 for e in informe if e["vacia"])}
+    info["_equiv"] = equiv
+
+    def bajar_adj(syms):
+        syms = list(syms)
+        out = bajar([x for x in syms if x not in usados], "all")
+        for x in syms:
+            if x in usados:
+                df = con_asof(x, usados[x], "all")
+                out[x] = df if cortes[x] is None else df[df.index <= cortes[x]]
+        return out
+
+    return raw, bajar_adj, inactivos, info
 
 
 def sintetico(args, rng):
@@ -460,13 +569,14 @@ def correr(args):
     T = len(fechas)
     # ---- cobertura y filtro de ETF: ANTES de bajar precios ajustados o calcular ninguna rentabilidad
     inact_fuera = info.pop("_inact_fuera_bolsa", set())
+    equiv = info.pop("_equiv", {})
     n_inact_con_barras = len([x for x in inactivos if x in raw])
     frac_inact_univ = len(set(keep) & set(inactivos)) / max(len(keep), 1)
     if args.sintetico:
         sp = pd.DataFrame(True, index=fechas, columns=[x for x in sorted(raw) if len(raw[x]) == T][:40])
     else:
         sp = sp500_matriz(fechas)
-    cob_sp = cobertura_sp500(sp, raw, fechas)
+    cob_sp = cobertura_sp500(sp, raw, fechas, equiv)
     etf_en_universo = sorted(set(keep) & ETF_CONOCIDOS)
     motivos_cob = []
     if not info.get("inactivos_ok") or frac_inact_univ < UMBRAL_INACTIVAS_UNIVERSO:

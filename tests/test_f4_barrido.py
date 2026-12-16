@@ -103,7 +103,7 @@ def test_known_etf_in_universe_stops_the_script_and_prints_no_results(capsys, mo
 
 
 def test_sp500_coverage_over_2pct_stops(monkeypatch):
-    def cobertura_mala(M, raw, fechas):
+    def cobertura_mala(M, raw, fechas, equiv=None):
         return {"pct_miembro_dias_sin_barras": 5.0, "miembro_dias": 1, "tickers_sin_ninguna_barra": 1, "tickers_distintos": 1, "ejemplos_sin_barras": []}
     monkeypatch.setattr(F, "cobertura_sp500", cobertura_mala)
     r = F.correr(args(efecto=0.003))
@@ -138,3 +138,66 @@ def test_acquired_company_without_own_bars_counts_as_missing(tmp_path):
     out = F.cobertura_sp500(M, {"VTRS": ix, "RTX": ix, "LHX": ix, "AAA": ix}, fechas)
     assert out["tickers_sin_ninguna_barra"] == 2 and abs(out["pct_miembro_dias_sin_barras"] - 50.0) < 1e-6
     assert "MYL" not in F.ALIAS_SP500 and "RTN" not in F.ALIAS_SP500 and F.ALIAS_SP500["HRS"] == "LHX"
+
+
+class ClienteFalso:
+    """Imita api._paged_bars: con asof devuelve las barras del ticker historico; sin asof, nada."""
+    def __init__(self, series):
+        self.series, self.pedidos = series, []
+
+    def _paged_bars(self, url, params):
+        self.pedidos.append(dict(params))
+        s = params["symbols"]
+        if "asof" not in params or s not in self.series:
+            return {}
+        return {s: [{"t": pd.Timestamp(d, tz="America/New_York").to_pydatetime(), "o": p, "h": p, "l": p, "c": p, "v": 1.0}
+                    for d, p in self.series[s]]}
+
+
+def _dias(a, b, precio):
+    return [(str(d.date()), precio + i * 0.1) for i, d in enumerate(pd.bdate_range(a, b))]
+
+
+def _miembros(tickers_salida, fechas):
+    M = pd.DataFrame(False, index=fechas, columns=list(tickers_salida))
+    for t, salida in tickers_salida.items():
+        M.loc[M.index <= pd.Timestamp(salida), t] = True
+    return M
+
+
+def test_asof_recovers_old_ticker_trims_after_exit_and_reports():
+    fechas = pd.bdate_range("2016-01-04", "2016-06-30")
+    M = _miembros({"TE": "2016-03-31", "STI": "2016-06-30", "NADA": "2016-06-30", "OK": "2016-06-30"}, fechas)
+    api = ClienteFalso({"TE": _dias("2016-01-04", "2016-06-30", 20), "STI": _dias("2016-01-04", "2016-06-30", 50)})
+    raw = {"OK": pd.DataFrame({"c": 1.0}, index=fechas)}
+    inf, usados, cortes, equiv = F.recuperar_asof(lambda t, a: F.pedir_barras(api, [t], "raw", a)[t], M, raw)
+    e = {x["ticker"]: x for x in inf}
+    assert set(e) == {"TE", "STI", "NADA"}                                       # OK ya tenia barras: no se pide
+    assert e["TE"]["asof"] == "2016-03-31" and e["STI"]["asof"] == "2016-06-30"
+    assert [p["asof"] for p in api.pedidos if p["symbols"] == "TE"] == ["2016-03-31"]
+    assert raw["TE"].index.max() <= pd.Timestamp("2016-03-31") and e["TE"]["barras_descartadas_tras_salida"] > 0
+    assert e["STI"]["barras_descartadas_tras_salida"] == 0 and not e["STI"]["acaba_antes_de_salida"]
+    assert e["NADA"]["vacia"] and "NADA" not in raw and usados == {"TE": "2016-03-31", "STI": "2016-06-30"}
+    cob = F.cobertura_sp500(M, raw, fechas, equiv)
+    assert cob["tickers_sin_ninguna_barra"] == 1 and cob["tickers_parciales"] == []
+
+
+def test_asof_series_identical_to_existing_one_is_not_duplicated_and_partials_are_listed():
+    fechas = pd.bdate_range("2016-01-04", "2016-06-30")
+    M = _miembros({"OLD": "2016-06-30", "PAR": "2016-06-30"}, fechas)
+    api = ClienteFalso({"OLD": _dias("2016-01-04", "2016-06-30", 30)})
+    misma = F.pedir_barras(api, ["OLD"], "raw", "2016-06-30")["OLD"]
+    raw = {"NEW": misma, "PAR": misma.iloc[:60]}
+    inf, usados, _, equiv = F.recuperar_asof(lambda t, a: F.pedir_barras(api, [t], "raw", a)[t], M, raw)
+    assert equiv == {"OLD": "NEW"} and "OLD" not in raw and usados == {}
+    cob = F.cobertura_sp500(M, raw, fechas, equiv)
+    assert cob["tickers_sin_ninguna_barra"] == 0 and [p["ticker"] for p in cob["tickers_parciales"]] == ["PAR"]
+    assert abs(cob["tickers_parciales"][0]["pct_sin_barra"] - round((len(fechas) - 60) / len(fechas) * 100, 2)) < 1e-9
+
+
+def test_alias_counts_and_fbhs():
+    fechas = pd.bdate_range("2016-01-04", "2016-01-08")
+    M = _miembros({"FBHS": "2016-01-08", "FB": "2016-01-08"}, fechas)
+    ix = pd.DataFrame({"c": 1.0}, index=fechas)
+    assert F.ALIAS_SP500["FBHS"] == "FBIN"
+    assert F.cobertura_sp500(M, {"FBIN": ix, "META": ix}, fechas)["recuperados_por_alias"] == 2
