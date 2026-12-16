@@ -189,6 +189,7 @@ def _scenario(name, monkeypatch):
     return TB._run(datetime(2026, 12, 5, 12, 0, tzinfo=ET).astimezone(timezone.utc), is_open=False)
 
 
+@pytest.mark.usefixtures("crypto_share")
 @pytest.mark.parametrize("name", ["entries", "end_of_day", "options", "sweep", "closed"])
 def test_enforcing_sends_exactly_the_same_orders(name, monkeypatch):
     monkeypatch.setattr(orders, "ENFORCE", False)

@@ -530,8 +530,11 @@ def main(now=None):
           f"market {'open' if ctx.market_open else 'closed'}{'  PAUSED' if paused else ''}")
     try:
         for name, fn in strategies.ALL:
-            if S.ALLOC.get(name, 0) <= 0:
-                continue
+            if S.ALLOC.get(name, 0) <= 0 and not ctx.positions_of(name):
+                continue                    # a retired strategy still runs while it holds something, so its exits
+                                            # happen: crypto, daily and swing by their own rules, buying nothing. Calm
+                                            # sells all at the next window; the wheel can still write covered calls
+                                            # and resend a put: solve that before giving it a 0 share (DECISIONS #38)
             try:
                 fn(ctx)
             except Exception as e:

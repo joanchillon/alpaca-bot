@@ -3,6 +3,8 @@ import sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -79,6 +81,7 @@ def test_options_checks(tmp_path):
     assert "not covered" in text and "need $1,200" in text and "expired" in text
 
 
+@pytest.mark.usefixtures("crypto_share")
 def test_no_phantom_loss_when_a_position_is_closed_this_run(tmp_path):
     """Regression (issue #3, 2026-12-05): crypto sold BTC in a run; the check dropped BTC from the holdings while its
     sale was not in fills.csv yet, and reported crypto down $3,720. Made up numbers below."""

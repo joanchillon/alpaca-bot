@@ -3,6 +3,8 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -129,6 +131,7 @@ def test_sweep_parks_and_returns_cash():
     assert c.api.sent == []
 
 
+@pytest.mark.usefixtures("crypto_share")
 def test_crisis_sleeve_monthly_split():
     from collections import defaultdict
     import bot

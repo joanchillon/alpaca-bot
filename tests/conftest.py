@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "server"))
 sys.path.insert(0, ROOT)
 
 import orders  # noqa: E402
+import settings as S  # noqa: E402
 import switch  # noqa: E402
 
 
@@ -25,3 +26,9 @@ def pause_state_running(monkeypatch):
 def server_risk_log_in_tmp(tmp_path, monkeypatch):
     """The server programs' risk log (A 2.1b) goes to the test's own folder, never into the repo."""
     monkeypatch.setattr(orders, "SERVER_LOG_DIR", str(tmp_path / "server_logs"))
+
+
+@pytest.fixture
+def crypto_share(monkeypatch):
+    """Crypto's share before it was retired (DECISIONS #38), for the tests of its rules and of the paper test's shares."""
+    monkeypatch.setitem(S.ALLOC, "crypto", 0.10)
