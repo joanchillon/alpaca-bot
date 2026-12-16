@@ -229,8 +229,6 @@ class Momentum:
                 self.sell_leftover(today)
             except (AlpacaError, O.OrdersIncomplete) as e:
                 log(f"leftover check failed ({e}), the close will sell it")
-        if not self.prepared:
-            self.prepare(today)
         close_et = datetime.fromisoformat(clock["next_close"]).astimezone(ET)
         if not self.moc_sent and now >= close_et - timedelta(minutes=12):   # Alpaca takes closing orders until 15:50
             try:
@@ -242,6 +240,8 @@ class Momentum:
                     self.sell_now(pos)
             self.moc_sent = True
             return 30
+        if not self.prepared:                 # after the close above: without its data it still sells (DECISIONS #40)
+            self.prepare(today)
         for j in CHECK_BARS:
             bar_end = datetime.combine(today, time(9, 30), ET) + timedelta(minutes=5 * j + 5)
             if j not in self.done_checks and bar_end + timedelta(seconds=20) <= now < bar_end + timedelta(minutes=4) \

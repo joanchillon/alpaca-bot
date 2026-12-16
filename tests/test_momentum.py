@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -252,3 +253,25 @@ def test_zero_share_sells_at_the_close_even_after_a_restart(monkeypatch):
     no_share(monkeypatch)
     run(api, [(15, 51)])
     assert [(o["symbol"], o["side"], o["qty"], o.get("time_in_force")) for o in api.submitted[1:]] == [("QQQ", "sell", qty, "cls")]
+
+
+@pytest.mark.parametrize("share", [0.0, 0.15])
+def test_closes_at_the_bell_with_its_data_down_all_day(monkeypatch, share):
+    """Its 14 days of bars fail on every call: no buys, but what it holds goes out with the closing order, once."""
+    monkeypatch.setitem(M.S.ALLOC, "momo", share)
+    api = FakeApi()
+    api.pos = [{"symbol": "QQQ", "qty": "20"}]
+
+    def down(*a, **k):
+        raise M.AlpacaError(500, "data down")
+    api.history_bars = down
+    m = M.Momentum(api=api, clock=lambda: api.t)
+    errors = 0
+    for hm in ALL_DAY:
+        api.t = datetime(2026, 11, 27, *hm, tzinfo=ET).astimezone(timezone.utc)
+        try:
+            m.step()
+        except M.AlpacaError:                 # server/main.py catches it, shows ERR momo and calls step() again
+            errors += 1
+    assert errors >= 12
+    assert [(o["symbol"], o["side"], o["qty"], o["time_in_force"]) for o in api.submitted] == [("QQQ", "sell", "20", "cls")]
