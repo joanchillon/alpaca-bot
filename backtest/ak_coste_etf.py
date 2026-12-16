@@ -19,6 +19,38 @@ FRANJAS = {"09:30-09:35": (34200, 34500), "09:35-10:00": (34500, 36000), "10-11"
            "15:00-15:55": (54000, 57300), "15:55-16:00": (57300, 57600)}
 
 
+PAR = {"IBIT": "BTC/USD", "ETHA": "ETH/USD"}
+COLUMNAS = {"simbolo", "periodo", "plazo", "franja_NY", "n", "mov_medio_pct", "mov_mediano_pct", "spread_usado_pct",
+            "spread_mediano_pct", "spread_p90_pct", "acierto_necesario_pct", "acierto_con_peor_franja_pct",
+            "dif_cripto_mediana_pct", "dif_cripto_p90_pct", "n_dif"}
+
+
+def movimientos(x, sel):
+    """Movimiento CON signo por plazo, solo para uso interno; indice = inicio del tramo (sesion y posicion)."""
+    y = x[sel(x.index)]
+    out = {}
+    # intradia: apertura de la barra i al cierre de la barra i+k-1, sin solapar y dentro de la sesion
+    for nombre, k in (("15 min", 1), ("1 h", 4), ("4 h", 16)):
+        r, t = [], []
+        for _, d in y.groupby(y.index.normalize()):
+            for i in range(0, len(d) - k + 1, k):
+                r.append((d["c"].iloc[i + k - 1] / d["o"].iloc[i] - 1) * 100)
+                t.append(d.index[i])
+        out[nombre] = pd.Series(r, index=t, dtype="float64")
+    c = y["c"].groupby(y.index.normalize()).last()
+    for nombre, k in (("1 dia (cierre a cierre)", 1), ("3 sesiones", 3), ("5 sesiones", 5)):
+        p = c.iloc[::k]
+        out[nombre] = (p / p.shift(1) - 1).dropna() * 100
+    return out
+
+
+def solo_agregados(t):
+    """Condicion del Validador 2: nada de precios, barras, signos ni fechas sueltas en la salida."""
+    assert set(t.columns) <= COLUMNAS and len(t) < 100
+    num = t.select_dtypes("number")
+    assert (num.fillna(0) >= 0).all().all()
+
+
 def main():
     api = Data().api
     filas, franjas = [], []
@@ -29,6 +61,10 @@ def main():
         x = regular_session(x)
         dia = x.index.normalize()
         cierre = x["c"].groupby(dia).last()
+        cr = with_backoff(lambda: api.crypto_bars([PAR[sym]], "15Min", ini))[PAR[sym]]
+        cr = pd.DataFrame(cr).set_index("t").sort_index()
+        cr.index = cr.index.tz_convert(ET).tz_localize(None)
+        cr = cr[~cr.index.duplicated()].reindex(x.index)  # misma barra que el ETF; sin relleno
         rng = random.Random(f"20261216{sym}")
         dias = [d for d in cierre.index[cierre.index >= pd.Timestamp("2026-09-16")] if len(x[dia == d]) == 26]
         spreads = {}
@@ -51,32 +87,28 @@ def main():
         peor = max(v[0] for v in spreads.values())  # incluye apertura y cierre
         cierre_sp = spreads["15:55-16:00"][0]
         for periodo, sel in (("exploracion hasta 2026-05-16", lambda i: i <= CORTE),
-                             ("desde 2026-05-17 (solo absoluto)", lambda i: i > CORTE)):
-            y = x[sel(x.index)]
-            movs = {}
-            # intradia: apertura de la barra i al cierre de la barra i+k-1, sin solapar y dentro de la sesion
-            for nombre, k in (("15 min", 1), ("1 h", 4), ("4 h", 16)):
-                r = []
-                for _, d in y.groupby(y.index.normalize()):
-                    for i in range(0, len(d) - k + 1, k):
-                        r.append(abs(d["c"].iloc[i + k - 1] / d["o"].iloc[i] - 1) * 100)
-                movs[nombre] = (pd.Series(r), dia_entero)
-            c = cierre[sel(cierre.index)]
-            for nombre, k in (("1 dia (cierre a cierre)", 1), ("3 sesiones", 3), ("5 sesiones", 5)):
-                p = c.iloc[::k]
-                movs[nombre] = ((p / p.shift(1) - 1).abs().dropna() * 100, cierre_sp)
-            for nombre, (m, spread) in movs.items():
+                             ("desde 2026-05-17 (solo absoluto)", lambda i: i > CORTE),
+                             ("ultimo trimestre (desde 2026-09-16)", lambda i: i >= pd.Timestamp("2026-09-16"))):
+            etf, cri = movimientos(x, sel), movimientos(cr, sel)
+            for nombre, r in etf.items():
+                m = r.abs()
+                spread = cierre_sp if ("dia" in nombre or "sesiones" in nombre) else dia_entero
+                dif = (r - cri[nombre].reindex(r.index)).abs().dropna()
                 media = float(m.mean())
                 filas.append({"simbolo": sym, "periodo": periodo, "plazo": nombre, "n": len(m),
                               "mov_medio_pct": round(media, 3), "mov_mediano_pct": round(float(m.median()), 3),
                               "spread_usado_pct": round(spread, 4),
                               "acierto_necesario_pct": round((0.5 + spread / (2 * media)) * 100, 2),
-                              "acierto_con_peor_franja_pct": round((0.5 + peor / (2 * media)) * 100, 2)})
+                              "acierto_con_peor_franja_pct": round((0.5 + peor / (2 * media)) * 100, 2),
+                              "dif_cripto_mediana_pct": round(float(dif.median()), 3),
+                              "dif_cripto_p90_pct": round(float(dif.quantile(0.9)), 3), "n_dif": len(dif)})
     os.makedirs(OUT, exist_ok=True)
-    res = pd.DataFrame(filas)
+    res, fr = pd.DataFrame(filas), pd.DataFrame(franjas)
+    solo_agregados(res)
+    solo_agregados(fr)
+    print("spread: cotizaciones SIP")
     res.to_csv(os.path.join(OUT, "coste_etf.csv"), index=False)
     print(res.to_string(index=False))
-    fr = pd.DataFrame(franjas)
     fr.to_csv(os.path.join(OUT, "spread_franjas.csv"), index=False)
     print(fr.to_string(index=False))
 
