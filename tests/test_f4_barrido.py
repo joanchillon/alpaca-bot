@@ -3,10 +3,12 @@ con fuga se detecta, 'solo supervivientes' marca todo como no candidato y nada p
 
 import argparse
 import importlib.util
+import json
 import os
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("f4_barrido", os.path.join(ROOT, "backtest", "f4_barrido.py"))
@@ -214,8 +216,10 @@ def test_return_over_300pct_is_removed_from_stock_reference_and_signals():
     assert np.isnan(R.iloc[j, 0]) and R.iloc[j, 1] == 0 and int(inval.values.sum()) == 1
     mkt = R.where(U).mean(axis=1).fillna(0.0)
     assert mkt.iloc[j] == 0                                                      # la referencia tampoco lo ve (solo B)
-    assert lista == [{"ticker": "A", "fecha": str(fechas[j].date()), "rentabilidad_ajustada": 4.0, "rentabilidad_sin_ajustar": 4.0,
-                      "en_universo": True, "anulada": True}]
+    assert lista == [{"ticker": "A", "fecha": str(fechas[j].date()), "tramo": "mas de +300 %", "causa_probable": "movimiento real o dato malo",
+                      "en_universo": True, "anulado": True}]
+    sin_ajustar_plano = pd.DataFrame(100.0, index=fechas, columns=["A", "B"])      # sin ajustar no salta: ajuste dudoso
+    assert F.quitar_invalidas(ca.pct_change(fill_method=None), sin_ajustar_plano, U, ["A", "B"], fechas)[2][0]["causa_probable"] == "ajuste dudoso"
     vr = pd.DataFrame(1e6, index=fechas, columns=["A", "B"])
     s = F.senales(ca, oa, vr, vr * 100, R, mkt, inval)
 
@@ -255,6 +259,54 @@ def test_volatility_of_each_leg_and_jump_in_full_run(monkeypatch):
         return raw, bajar, ina, info
     monkeypatch.setattr(F, "sintetico", con_salto)
     r = F.correr(args())
-    assert [(x["ticker"], x["anulada"]) for x in r["saltos"] if x["anulada"]] == [("S001", True)]
+    assert [(x["ticker"], x["anulado"]) for x in r["saltos"] if x["anulado"]] == [("S001", True)]
     c = r["resultados"]["rev5|h5"]["c10"]
     assert all(0 < c[leg]["vol_anual_pct"] < 40 for leg in ("largo", "corto", "largo_corto"))
+
+
+# Unicos numeros admitidos junto a un ticker: recuentos de dias/barras de cobertura (nunca precios ni rentabilidades)
+RECUENTOS = {"barras", "barras_descartadas_tras_salida", "miembro_dias", "sin_barra", "pct_sin_barra", "puntos_del_total"}
+
+
+def _por_accion(x):
+    if isinstance(x, dict):
+        if "ticker" in x:
+            yield x
+        for v in x.values():
+            yield from _por_accion(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _por_accion(v)
+
+
+def test_output_json_has_no_numeric_value_per_stock(monkeypatch, capsys):
+    orig = F.sintetico
+
+    def con_salto(a, rng):
+        raw, bajar, ina, info = orig(a, rng)
+        d = raw["S001"].copy()
+        d.iloc[400:, :4] *= 5
+        d.iloc[500:, :4] *= 2.5
+        raw["S001"] = d
+        asof = {"intentos": [{"ticker": "ZZZ", "asof": "2016-06-30", "vacia": False, "barras": 10}]}
+        return raw, bajar, ina, {**info, "asof": asof}
+    monkeypatch.setattr(F, "sintetico", con_salto)
+    F.main(["--sintetico", "--n-sint", "100"])
+    d = json.loads(capsys.readouterr().out)
+    filas = list(_por_accion(d))
+    saltos = d["manifiesto"]["rentabilidades_sobre_100pct"]
+    assert saltos and {x["tramo"] for x in saltos} == {"mas de +300 %", "+100 a +300 %"}
+    for fila in filas:
+        numericos = {k for k, v in fila.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        assert numericos <= RECUENTOS, sorted(numericos)
+    assert all(set(x) == {"ticker", "fecha", "tramo", "causa_probable", "en_universo", "anulado"} for x in saltos)
+
+
+def test_failure_log_shows_type_and_place_but_no_values(monkeypatch, capsys):
+    def revienta(argv=None):
+        raise ValueError("precio 123.456 de AAPL")
+    monkeypatch.setattr(F, "main", revienta)
+    with pytest.raises(SystemExit):
+        F.ejecutar([])
+    out = capsys.readouterr()
+    assert "ERROR: ValueError" in out.err and "123.456" not in out.err + out.out and "AAPL" not in out.err + out.out

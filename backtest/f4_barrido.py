@@ -34,7 +34,7 @@ Candidata = no solo-supervivientes, <= 2 % sin precio, pasa BH, permutacion <= 0
 t por encima de los controles al azar, y el canario detectado. Lo que pase es CANDIDATO, no resultado: sigue tesis, registro y las
 cuatro pruebas de research/registro/ROBUSTEZ.md (meseta, costes x2, sin las 5 mejores operaciones, control al azar).
 Dato invalido: rentabilidad diaria ajustada > +300 % (split mal ajustado) = sin dato en la accion y en la referencia, y se anulan los dias
-de las senales cuyas ventanas la usan; las > +100 % se listan en el manifiesto (solo informar). Celdas con menos de 30 dias: "no medida"
+de las senales cuyas ventanas la usan; las > +100 % se listan en el manifiesto (solo informar, SIN precios ni rentabilidades). Celdas con menos de 30 dias: "no medida"
 (cifras vacias, sin p de permutacion ni DSR).
 Sesgos conocidos y declarados: retorno NaN = 0 (una deslistada pierde su caida final: optimista); ETF y acciones no se distinguen
 en la lista de Alpaca; la lista de activos es la de hoy (cambios de ticker pueden perder historia).
@@ -48,6 +48,8 @@ import math
 import os
 import subprocess
 import sys
+import traceback
+import warnings
 from datetime import datetime, timezone
 from statistics import NormalDist
 
@@ -307,7 +309,8 @@ def recuperar_asof(pedir, M, raw):
         try:
             df = pedir(t, asof)
         except Exception as ex:                   # p. ej. el parametro no se acepta: queda informado, sin barras
-            e.update({"error": f"{type(ex).__name__}: {str(ex)[:120]}", "vacia": True, "barras": 0})
+            estado = getattr(ex, "status", None)          # sin el texto del error: el log y el manifiesto son publicos
+            e.update({"error": type(ex).__name__ + (f" HTTP {int(estado)}" if estado else ""), "vacia": True, "barras": 0})
             informe.append(e)
             continue
         recibidas = len(df)
@@ -500,14 +503,22 @@ def fuga(ca, h, inval=None):
 
 
 def quitar_invalidas(R, cr, U, keep, fechas):
-    """R sin las rentabilidades > RENT_INVALIDA (NaN en la accion y por tanto en la referencia). Devuelve (R, mascara, lista > +100 %)."""
-    Rsin = cr.pct_change(fill_method=None)
+    """R sin las rentabilidades > RENT_INVALIDA (NaN en la accion y por tanto en la referencia). Devuelve (R, mascara, lista > +100 %).
+    La lista NO lleva ningun precio ni rentabilidad (repo publico, DECISIONS #36): ticker, fecha, tramo, causa probable y dos marcas."""
+    Rsin = cr.pct_change(fill_method=None).values
     inval = R > RENT_INVALIDA
     Uprev = U.shift(1, fill_value=False).values
-    filas, cols = np.nonzero((R > RENT_A_LISTAR).values)
-    lista = [{"ticker": keep[j], "fecha": str(fechas[i].date()), "rentabilidad_ajustada": float(R.values[i, j]),
-              "rentabilidad_sin_ajustar": None if np.isnan(Rsin.values[i, j]) else float(Rsin.values[i, j]),
-              "en_universo": bool(Uprev[i, j]), "anulada": bool(inval.values[i, j])} for i, j in zip(filas, cols)]
+    previa = cr.shift(1).notna().values
+    lista = []
+    for i, j in zip(*np.nonzero((R > RENT_A_LISTAR).values)):
+        if not previa[i, j]:
+            causa = "hueco"                            # sin barra previa reciente
+        elif Rsin[i, j] > RENT_A_LISTAR:
+            causa = "movimiento real o dato malo"
+        else:
+            causa = "ajuste dudoso"
+        lista.append({"ticker": keep[j], "fecha": str(fechas[i].date()), "tramo": "mas de +300 %" if inval.values[i, j] else "+100 a +300 %",
+                      "causa_probable": causa, "en_universo": bool(Uprev[i, j]), "anulado": bool(inval.values[i, j])})
     return R.mask(inval), inval, lista
 
 
@@ -776,5 +787,18 @@ def main(argv=None):
     return r
 
 
+def ejecutar(argv=None):
+    """El log de Actions es publico: ningun valor por accion en stderr. Sin warnings y, si algo falla, solo el tipo de error y el sitio."""
+    warnings.simplefilter("ignore")
+    try:
+        main(argv)
+    except Exception as ex:
+        for f in traceback.extract_tb(ex.__traceback__):
+            print(f"  {os.path.basename(f.filename)}:{f.lineno} {f.name}", file=sys.stderr)
+        estado = getattr(ex, "status", None)
+        print(f"ERROR: {type(ex).__name__}" + (f" HTTP {int(estado)}" if estado else ""), file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    ejecutar()
