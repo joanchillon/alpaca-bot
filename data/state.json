@@ -43,9 +43,9 @@
  "last_daily": "2026-12-15",
  "last_equity_hour": "2026-12-16 14",
  "last_fill_ids": [
-  "20261216094149059::4435f39d-75b6-4f31-b8f8-bea48aa5d87d"
+  "20261216094302021::fea4b35a-44fc-42fe-a0aa-7552ac004a36"
  ],
- "last_fill_time": "2026-12-16T14:41:49.059237Z",
+ "last_fill_time": "2026-12-16T14:43:02.021113Z",
  "last_options": "2026-12-15",
  "last_sweep": "2026-12-15",
  "last_swing": "2026-12-15",
@@ -53,7 +53,6 @@
   "BKNG": "day",
   "SGOV": "sweep",
   "SH": "sweep",
-  "SHOP": "day",
   "SPY": "calm",
   "TJX": "day",
   "UUP": "sweep"
