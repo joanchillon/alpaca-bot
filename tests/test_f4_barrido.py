@@ -201,3 +201,60 @@ def test_alias_counts_and_fbhs():
     ix = pd.DataFrame({"c": 1.0}, index=fechas)
     assert F.ALIAS_SP500["FBHS"] == "FBIN"
     assert F.cobertura_sp500(M, {"FBIN": ix, "META": ix}, fechas)["recuperados_por_alias"] == 2
+
+
+def test_return_over_300pct_is_removed_from_stock_reference_and_signals():
+    fechas = pd.bdate_range("2016-01-04", periods=320)
+    ca = pd.DataFrame(100.0, index=fechas, columns=["A", "B"])
+    j = 280
+    ca.iloc[j:, 0] = 500.0                                                       # salto de +400 % en A (split mal ajustado)
+    oa = ca.copy()
+    U = pd.DataFrame(True, index=fechas, columns=["A", "B"])
+    R, inval, lista = F.quitar_invalidas(ca.pct_change(fill_method=None), ca, U, ["A", "B"], fechas)
+    assert np.isnan(R.iloc[j, 0]) and R.iloc[j, 1] == 0 and int(inval.values.sum()) == 1
+    mkt = R.where(U).mean(axis=1).fillna(0.0)
+    assert mkt.iloc[j] == 0                                                      # la referencia tampoco lo ve (solo B)
+    assert lista == [{"ticker": "A", "fecha": str(fechas[j].date()), "rentabilidad_ajustada": 4.0, "rentabilidad_sin_ajustar": 4.0,
+                      "en_universo": True, "anulada": True}]
+    vr = pd.DataFrame(1e6, index=fechas, columns=["A", "B"])
+    s = F.senales(ca, oa, vr, vr * 100, R, mkt, inval)
+
+    def anulados(nom):
+        return [i for i in range(j - 30, len(fechas)) if np.isnan(s[nom].iloc[i, 0]) and not np.isnan(s[nom].iloc[i, 1])]
+    assert anulados("rev5") == list(range(j, j + 5))
+    assert anulados("rev21") == list(range(j, j + 21))
+    assert anulados("noche_vs_dia") == list(range(j, j + 21))
+    assert anulados("mom6_1") == list(range(j + 21, len(fechas)))                 # j+21 .. j+125, recortado al final
+    assert anulados("mom12_1") == list(range(j + 21, len(fechas)))
+    assert anulados("pico_volumen") == [] and anulados("tamano_pequeno") == []    # no usan la rentabilidad
+    for h in (5, 21):
+        f = F.fuga(ca, h, inval)
+        malos = [i for i in range(len(fechas) - h - 1) if np.isnan(f.iloc[i, 0])]
+        assert malos == list(range(j - 1 - h, j - 1))                             # exactamente las cohortes que tendrian el salto
+
+
+def test_cell_without_data_is_null_without_dsr_or_p():
+    r = F.correr(args(min_nombres=1000))                                          # ninguna fecha llega al minimo
+    for k, v in r["resultados"].items():
+        lc = v["c10"]["largo_corto"]
+        assert v["no_medida"] and lc["t_min"] is None and lc["media_diaria_pb"] is None and lc["vol_anual_pct"] is None
+        if "candidata" in v:
+            assert v["p_permutacion"] is None and v["p_una_cola"] is None and v["dsr_M16"] is None and v["dsr_M_acumulado"] is None
+            assert v["razones_no_candidata"] == ["no medida"] and not v["candidata"]
+    assert r["candidatas"] == [] and r["M"] == 16 and not r["canario_ok"]
+
+
+def test_volatility_of_each_leg_and_jump_in_full_run(monkeypatch):
+    orig = F.sintetico
+
+    def con_salto(a, rng):
+        raw, bajar, ina, info = orig(a, rng)
+        d = raw["S001"].copy()
+        d.iloc[400:, :4] *= 5
+        raw["S001"] = d
+        return raw, bajar, ina, info
+    monkeypatch.setattr(F, "sintetico", con_salto)
+    r = F.correr(args())
+    assert [(x["ticker"], x["anulada"]) for x in r["saltos"] if x["anulada"]] == [("S001", True)]
+    c = r["resultados"]["rev5|h5"]["c10"]
+    assert all(0 < c[leg]["vol_anual_pct"] < 40 for leg in ("largo", "corto", "largo_corto"))

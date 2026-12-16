@@ -9,7 +9,7 @@ en este tramo; por eso el DSR se da tambien con el M acumulado, parametro --m-ac
 Tramo: 2016-01-04 -> 2018-10-31 (assert de fecha maxima; nunca se carga nada posterior).
 Universo de cada fecha s (datos hasta el cierre de s): precio SIN AJUSTAR >= 5 $ y volumen en dolares medio de 20 dias >= 5 M$.
 ETF fuera (por bolsa y por nombre; conteos en el manifiesto). Miembros del S&P 500 sin barras con su ticker de hoy: se pide el ticker
-historico con asof (A CONFIRMAR en el primer run), cortando las barras posteriores a su salida del indice; el manifiesto informa asof
+historico con asof, cortando las barras posteriores a su salida del indice; el manifiesto informa asof
 usado, respuestas vacias, recuperados por asof y por alias, y los tickers con barras parciales. Se piden tambien los activos inactivos. El script PARA, sin calcular ni mostrar ningun resultado (solo manifiesto de cobertura y motivo), si:
 (a) los miembros-dia del S&P 500 (backtest/ref/sp500_history.csv, con equivalencias de ticker en ALIAS_SP500) sin barras diarias > 2 %
 (regla del 10 dic), o (b) los simbolos del universo que hoy estan inactivos son < 15 % (o el endpoint no da inactivos): solo supervivientes.
@@ -33,6 +33,9 @@ Control de entradas al azar: senales aleatorias con semilla; un candidato debe s
 Candidata = no solo-supervivientes, <= 2 % sin precio, pasa BH, permutacion <= 0,05, DSR(M=16 y M acumulado) >= 0,95, alfa > 0 con coste 20 pb,
 t por encima de los controles al azar, y el canario detectado. Lo que pase es CANDIDATO, no resultado: sigue tesis, registro y las
 cuatro pruebas de research/registro/ROBUSTEZ.md (meseta, costes x2, sin las 5 mejores operaciones, control al azar).
+Dato invalido: rentabilidad diaria ajustada > +300 % (split mal ajustado) = sin dato en la accion y en la referencia, y se anulan los dias
+de las senales cuyas ventanas la usan; las > +100 % se listan en el manifiesto (solo informar). Celdas con menos de 30 dias: "no medida"
+(cifras vacias, sin p de permutacion ni DSR).
 Sesgos conocidos y declarados: retorno NaN = 0 (una deslistada pierde su caida final: optimista); ETF y acciones no se distinguen
 en la lista de Alpaca; la lista de activos es la de hoy (cambios de ticker pueden perder historia).
 El repo es publico: no se guarda ningun precio ni dato por accion, SOLO agregados.
@@ -66,6 +69,8 @@ UMBRAL_SIN_PRECIO = 0.02
 N_ND = NormalDist()
 UMBRAL_INACTIVAS_UNIVERSO = 0.15              # % del universo (simbolos que alguna vez entran) que hoy esta inactivo; menos = solo supervivientes
 UMBRAL_SP500_SIN_BARRAS = 0.02                # regla del 10 dic: > 2 % de miembro-dias del S&P 500 sin barras -> ninguna celda candidata
+RENT_INVALIDA = 3.0                           # rentabilidad diaria ajustada > +300 %: dato invalido (fijado tras el run 49750736151, Validador)
+RENT_A_LISTAR = 1.0                           # > +100 %: se listan en el manifiesto (solo informar)
 CAIDA_DESLISTADA = -0.30                      # sensibilidad informativa: dia en que la accion desaparece
 BOLSAS_OK = ("NYSE", "NASDAQ", "AMEX")        # ARCA, BATS (y NYSEARCA, OTC...) fuera: ahi estan los ETF
 NOMBRE_ETF = ("ETF", "ETN", "FUND", "FUNDS", "TRUST", "ISHARES", "PROSHARES", "SPDR", "VANGUARD", "INVESCO", "WISDOMTREE",
@@ -247,7 +252,7 @@ def cobertura_sp500(M, raw, fechas, equiv=None):
 # ------------------------------------------------------------------ datos
 def pedir_barras(api, syms, adj, asof=None):
     """Barras diarias SIP 2016-01-01..2018-10-31 de Alpaca (data API v2). asof (AAAA-MM-DD): el simbolo se interpreta como se llamaba
-    ese dia. A CONFIRMAR en el primer run (la documentacion local no lo recoge): que asof existe en /v2/stocks/bars y como se comporta."""
+    ese dia (confirmado en el run 49750736151)."""
     from alpaca_api import DATA, iso
     from data import ET, with_backoff
     params = {"symbols": ",".join(syms), "timeframe": "1Day", "start": iso(datetime(2016, 1, 1, tzinfo=timezone.utc)),
@@ -378,7 +383,7 @@ def cargar_real(args):
     raw = bajar(simbolos, "raw")
     raw = {s: d for s, d in raw.items() if len(d)}
     informe, usados, cortes, equiv = recuperar_asof(lambda t, a: con_asof(t, a, "raw"), Msp, raw)
-    info["asof"] = {"nota": "parametro asof de /v2/stocks/bars: A CONFIRMAR en el primer run", "intentos": informe,
+    info["asof"] = {"intentos": informe,
                     "recuperados": len(usados), "duplicados_de_otra_serie": sum(1 for k, v in equiv.items() if k != v), "vacias": sum(1 for e in informe if e["vacia"])}
     info["_equiv"] = equiv
 
@@ -448,7 +453,17 @@ def construir(raw, bajar_adj, args):
     return fechas, keep, cr, vr, dv20, U, ca, oa
 
 
-def senales(ca, oa, vr, dv20, R, mkt):
+def anular_ventana(sig, inval, desde, hasta):
+    """NaN en la senal del dia s si hay un dia invalido j con s - hasta <= j <= s - desde (es decir, s en [j+desde, j+hasta])."""
+    if inval is None or not inval.values.any():
+        return sig
+    malo = inval.astype("float32").shift(desde).rolling(hasta - desde + 1, min_periods=1).sum() > 0
+    return sig.mask(malo)
+
+
+def senales(ca, oa, vr, dv20, R, mkt, inval=None):
+    """inval: dias con rentabilidad invalida (ya NaN en R). Se anulan los dias de cada senal cuya ventana de precios usa ese salto.
+    tamano y pico de volumen no usan la rentabilidad ajustada: no cambian."""
     s = {}
     s["mom12_1"] = ca.shift(21) / ca.shift(252) - 1
     s["mom6_1"] = ca.shift(21) / ca.shift(126) - 1
@@ -471,12 +486,29 @@ def senales(ca, oa, vr, dv20, R, mkt):
         else:
             res = R - beta.mul(mkt, axis=0)
             s["volidio_baja_63"] = -res.rolling(w, min_periods=mp).std()
+    ventanas = {"mom12_1": (21, 251), "mom6_1": (21, 125), "rev5": (0, 4), "rev21": (0, 20), "hueco_reversion": (0, 0),
+                "noche_vs_dia": (0, 20), "beta_baja_252": (0, 251), "volidio_baja_63": (0, 62)}
+    for nom, (a, b) in ventanas.items():
+        s[nom] = anular_ventana(s[nom], inval, a, b)
     return s
 
 
-def fuga(ca, h):
+def fuga(ca, h, inval=None):
     """Canario: retorno futuro de la cohorte (entrada al cierre de s+1, h dias): lo que una senal con fuga conoceria."""
-    return ca.shift(-(1 + h)) / ca.shift(-1) - 1
+    f = ca.shift(-(1 + h)) / ca.shift(-1) - 1
+    return anular_ventana(f, inval, -(1 + h), -2)
+
+
+def quitar_invalidas(R, cr, U, keep, fechas):
+    """R sin las rentabilidades > RENT_INVALIDA (NaN en la accion y por tanto en la referencia). Devuelve (R, mascara, lista > +100 %)."""
+    Rsin = cr.pct_change(fill_method=None)
+    inval = R > RENT_INVALIDA
+    Uprev = U.shift(1, fill_value=False).values
+    filas, cols = np.nonzero((R > RENT_A_LISTAR).values)
+    lista = [{"ticker": keep[j], "fecha": str(fechas[i].date()), "rentabilidad_ajustada": float(R.values[i, j]),
+              "rentabilidad_sin_ajustar": None if np.isnan(Rsin.values[i, j]) else float(Rsin.values[i, j]),
+              "en_universo": bool(Uprev[i, j]), "anulada": bool(inval.values[i, j])} for i, j in zip(filas, cols)]
+    return R.mask(inval), inval, lista
 
 
 def pesos(sig, U, min_nombres):
@@ -518,12 +550,13 @@ def estadisticos(y, ctx, mask, h):
     yy, xx = y[mask], ctx.mkt[mask]
     sem, blq = ctx.semana[mask], (np.arange(mask.sum()) // max(5, h))
     if mask.sum() < 30:
-        return {"dias": int(mask.sum()), "sin_datos": True, "alfa_anual_pct": -9.0, "t_semanal": -9.0, "t_bloques_h": -9.0, "t_min": -9.0,
-                "media_diaria_pb": 0.0}
+        return {"dias": int(mask.sum()), "sin_datos": True, "media_diaria_pb": None, "anual_pct": None, "vol_anual_pct": None,
+                "sharpe_anual": None, "alfa_anual_pct": None, "beta_vs_ew": None, "t_semanal": None, "t_bloques_h": None, "t_min": None}
     a, b, t_s = ols_cluster(yy, xx, sem)
     _, _, t_b = ols_cluster(yy, xx, blq)
     sd = float(np.std(yy, ddof=1)) if len(yy) > 2 else float("nan")
     return {"dias": int(mask.sum()), "media_diaria_pb": float(np.mean(yy) * 1e4), "anual_pct": float(np.mean(yy) * 252 * 100),
+            "vol_anual_pct": sd * math.sqrt(252) * 100,
             "sharpe_anual": float(np.mean(yy) / sd * math.sqrt(252)) if sd else None, "alfa_anual_pct": a * 252 * 100,
             "beta_vs_ew": b, "t_semanal": t_s, "t_bloques_h": t_b, "t_min": float(min(t_s, t_b))}
 
@@ -542,13 +575,15 @@ def celda(sig, ctx, h, args, permutar=True, rng=None):
         gls = (Wl * ctx.R0s).sum(axis=1).astype("float64")
         res["sens_deslistadas_largo_c10"] = estadisticos(gls - 2 * COSTE * ent_l / h, ctx, mask, h)
     serie = (gl + gs - 2 * COSTE * (ent_l + ent_s) / h)[mask]
-    if len(serie) < 30:
-        serie = np.zeros(30) + np.arange(30) * 1e-12
+    medida = len(serie) >= 30
+    res["no_medida"] = not medida
     # sin precio: dias de tenencia de las posiciones sin barra
     den = float((media_h(((wl > 0) | (ws > 0)).astype("float32"), h)).sum())
     sinp = float((media_h(((wl > 0) | (ws > 0)).astype("float32"), h) * ctx.NAN).sum() / den) if den else float("nan")
     res["pct_sin_precio"] = sinp * 100
-    if permutar:
+    if permutar and not medida:
+        res["p_permutacion"] = None
+    elif permutar:
         stat0 = float(np.mean(serie))
         nul = []
         for _ in range(args.permutaciones):
@@ -593,7 +628,7 @@ def correr(args):
         return {"parada": motivos_cob, "cobertura": cob, "fechas": fechas, "M": 16}
     solo_sup = False
     ca, oa = ajustadas(bajar_adj, fechas, keep)
-    R = ca.pct_change(fill_method=None)
+    R, inval, saltos = quitar_invalidas(ca.pct_change(fill_method=None), cr, U, keep, fechas)
     Uprev = U.shift(1, fill_value=False)
     mkt = R.where(Uprev).mean(axis=1).fillna(0.0)                              # igual ponderado del universo (conocido el dia anterior)
     ctx = Ctx()
@@ -608,7 +643,7 @@ def correr(args):
     ctx.semana = np.array([d.isocalendar()[0] * 100 + d.isocalendar()[1] for d in fechas])
     prev_uni = Uprev.values
     sin_precio_uni = float((prev_uni & ctx.NAN.astype(bool)).sum() / max(prev_uni.sum(), 1) * 100)
-    sen = senales(ca, oa, vr, dv20, R, mkt)
+    sen = senales(ca, oa, vr, dv20, R, mkt, inval)
     resultados, series = {}, {}
     for h in HORIZONTES:
         for nom in SENALES + CONTROLES:
@@ -618,29 +653,39 @@ def correr(args):
     # canario y controles al azar por horizonte
     canario, azar = {}, {}
     for h in HORIZONTES:
-        c = celda(fuga(ca, h), ctx, h, args, permutar=False)["res"]["c10"]["largo_corto"]
-        canario[f"h{h}"] = {"t_min": c["t_min"], "media_diaria_pb": c["media_diaria_pb"], "detectado": bool(c["t_min"] > 5 and c["media_diaria_pb"] > 0)}
+        c = celda(fuga(ca, h, inval), ctx, h, args, permutar=False)["res"]["c10"]["largo_corto"]
+        canario[f"h{h}"] = {"t_min": c["t_min"], "media_diaria_pb": c["media_diaria_pb"],
+                            "detectado": bool(c["t_min"] is not None and c["t_min"] > 5 and c["media_diaria_pb"] > 0)}
         ts = []
         for _ in range(args.controles_azar):
             z = pd.DataFrame(rng.standard_normal(ca.shape).astype("float32"), index=ca.index, columns=ca.columns)
             ts.append(celda(z, ctx, h, args, permutar=False)["res"]["c10"]["largo_corto"]["t_min"])
-        azar[f"h{h}"] = {"n": len(ts), "t_max": float(max(ts)), "t_media": float(np.mean(ts)),
-                         "frac_t_sobre_1_96": float(np.mean(np.array(ts) > 1.96))}
+        ts = [x for x in ts if x is not None]
+        azar[f"h{h}"] = {"n": len(ts), "t_max": float(max(ts)) if ts else None, "t_media": float(np.mean(ts)) if ts else None,
+                         "frac_t_sobre_1_96": float(np.mean(np.array(ts) > 1.96)) if ts else None}
     canario_ok = all(v["detectado"] for v in canario.values())
     # correcciones sobre las M = 16 celdas
     claves = [f"{n}|h{h}" for h in HORIZONTES for n in SENALES]
     M = len(claves)
     ts = {k: resultados[k]["c10"]["largo_corto"]["t_min"] for k in claves}
-    p = {k: p_una_cola(ts[k]) for k in claves}
+    medidas = [k for k in claves if not resultados[k]["no_medida"]]
+    p = {k: p_una_cola(ts[k]) if k in medidas else 1.0 for k in claves}        # no medida: p = 1 dentro de M = 16 (M no cambia)
     orden = sorted(claves, key=lambda k: p[k])
     kmax = max([i + 1 for i, k in enumerate(orden) if p[k] <= (i + 1) / M * Q_BH], default=0)
     bh = {k: (i + 1) <= kmax for i, k in enumerate(orden)}
-    srs = [float(np.mean(series[k]) / np.std(series[k], ddof=1)) if np.std(series[k]) > 0 else 0.0 for k in claves]
-    var_sr_cruz = float(np.var(srs, ddof=1))
+    srs = [float(np.mean(series[k]) / np.std(series[k], ddof=1)) if np.std(series[k]) > 0 else 0.0 for k in medidas]
+    var_sr_cruz = float(np.var(srs, ddof=1)) if len(srs) > 1 else 0.0
     candidatas = []
     pot_previa = potencia_previa(DIAS_TRAMO_HABILES)
     for k in claves:
         h = int(k.split("|h")[1])
+        if k not in medidas:                                  # sin datos suficientes: ni p, ni BH, ni permutacion, ni DSR
+            r = resultados[k]
+            r["p_una_cola"], r["bh_q010"], r["dsr_M16"], r["dsr_M_acumulado"], r["sr0_M16"], r["sr0_M_acum"] = (None,) * 6
+            r["dsr_M16_varianza_cruzada_informativo"] = None
+            r["potencia_previa"], r["no_concluyente"] = pot_previa[k], True
+            r["candidata"], r["razones_no_candidata"] = False, ["no medida"]
+            continue
         var_nula = h / max(len(series[k]), 1)                  # varianza del SR bajo la nula = 1/T_eff (la que decide)
         d_m, sr0 = dsr(series[k], M, h, var_nula)
         d_acum, sr0a = dsr(series[k], max(args.m_acum, M), h, var_nula)
@@ -658,7 +703,7 @@ def correr(args):
             razones.append("DSR(M=16 o M acumulado) < 0,95")
         if r["c20"]["largo_corto"]["alfa_anual_pct"] <= 0:
             razones.append("alfa <= 0 con coste 20 pb")
-        if ts[k] <= azar[f"h{h}"]["t_max"]:
+        if azar[f"h{h}"]["t_max"] is not None and ts[k] <= azar[f"h{h}"]["t_max"]:
             razones.append("no supera la t maxima de los controles al azar")
         if not canario_ok:
             razones.append("canario no detectado: run no valido")
@@ -673,7 +718,7 @@ def correr(args):
     return {"fechas": fechas, "keep": keep, "resultados": resultados, "canario": canario, "azar": azar, "candidatas": candidatas,
             "cobertura": {**cob, "pct_sin_precio_universo": sin_precio_uni, "solo_supervivientes": solo_sup,
                           "desaparecidas_en_sensibilidad": int(len(desap))},
-            "M": M, "canario_ok": canario_ok}
+            "M": M, "canario_ok": canario_ok, "saltos": saltos}
 
 
 def main(argv=None):
@@ -710,7 +755,8 @@ def main(argv=None):
            "q_bh": Q_BH, "permutaciones": args.permutaciones, "controles_azar": args.controles_azar,
            "universo": {"precio_sin_ajustar_min": MIN_PRECIO, "dolares_medios_20d_min": MIN_DOLARES, "min_nombres_por_fecha": args.min_nombres},
            "citadas_cerradas": ["A-REV10", "A-REV-VOLBAJO", "A-HUECO-NOTICIA", "A-TUG"], "controles_fuera_de_M": list(CONTROLES),
-           "cobertura": r["cobertura"], "potencia_previa_16_celdas": potencia_previa(DIAS_TRAMO_HABILES),
+           "cobertura": r["cobertura"], "rentabilidad_invalida_sobre": RENT_INVALIDA, "rentabilidades_sobre_100pct": r["saltos"],
+           "potencia_previa_16_celdas": potencia_previa(DIAS_TRAMO_HABILES),
            "potencia_nota": "formula de tools/potencia.py; efecto 0,5 %/21 d y sd 4 %/21 d escalados al horizonte; potencia < 0,5 = celda NO CONCLUYENTE (un negativo no vale)", "sesgos_declarados": [
                "retorno NaN = 0 (deslistada pierde su caida final; sensibilidad -30 % el dia que desaparece, solo pata larga, informativa)",
                "ETF excluidos: activas por bolsa (solo NYSE/NASDAQ/AMEX) y por nombre; inactivas solo por nombre (entran OTC o sin bolsa si tienen barras); conteos en cobertura.filtro_etf",
