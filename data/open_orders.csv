@@ -1,5 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-16T14:35:08,9bfb569e,BKNG,sell,stop,6,,146.13,day,new
 2026-12-16T14:35:12,416a73f3,TJX,sell,stop,7,,135.98,day,new
 2026-12-16T14:35:18,day,COP,buy,stop,8,,123.65,day,new
 2026-12-16T14:35:11,day,MS,buy,stop,6,,160.43,day,new
