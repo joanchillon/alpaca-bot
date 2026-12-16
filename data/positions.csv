@@ -1,9 +1,10 @@
 symbol,strategy,qty,avg_entry_price
 BAC261231P00045000,options,-1,0.59
+BKNG,day,6,146.913333
 IVV,ibs,6,700.41
-ON,day,15,64.344
 SGOV,sweep,255,100.498235
 SH,sweep,137,33.57
+SHOP,day,5,169.61
 SOFI270115P00012000,options,-1,0.34
 SPY,calm,4,738.51
 T270115P00022000,options,-1,0.36
