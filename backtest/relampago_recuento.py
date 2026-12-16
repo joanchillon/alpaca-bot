@@ -14,8 +14,8 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+from data import ET, HALF_DAYS, with_backoff   # primero: data.py pone la raiz del repo en sys.path
 from alpaca_api import DATA, Alpaca, AlpacaError, iso
-from data import ET, HALF_DAYS, with_backoff
 from f4_barrido import ETF_CONOCIDOS, filtrar_activos
 
 OUT = os.environ.get("BT_OUT", os.path.join(os.path.dirname(__file__), "..", "results", "relampago"))
