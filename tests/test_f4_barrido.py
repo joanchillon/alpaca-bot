@@ -25,7 +25,7 @@ def test_noise_gives_no_candidate_and_canary_is_detected():
     assert r["candidatas"] == []
     assert r["canario_ok"] and all(v["detectado"] for v in r["canario"].values())
     assert r["M"] == 16 and len(r["resultados"]) == 20                        # 16 celdas de M + 4 de control (beta, volatilidad)
-    assert not r["cobertura"]["solo_supervivientes"]
+    assert not r["cobertura"]["solo_supervivientes"] and not r["cobertura"]["motivos_cobertura"]
 
 
 def test_injected_drift_gives_momentum_candidates():
@@ -34,7 +34,7 @@ def test_injected_drift_gives_momentum_candidates():
     assert not any(k.startswith(F.CONTROLES) for k in r["candidatas"])        # los controles nunca son candidatos
 
 
-def test_survivors_only_marks_every_cell_not_candidate(monkeypatch):
+def test_survivors_only_stops_without_results(monkeypatch):
     orig = F.sintetico
 
     def sin_inactivos(a, rng):
@@ -42,8 +42,8 @@ def test_survivors_only_marks_every_cell_not_candidate(monkeypatch):
         return raw, bajar, set(), {**info, "inactivos_ok": False}
     monkeypatch.setattr(F, "sintetico", sin_inactivos)
     r = F.correr(args(efecto=0.003))
-    assert r["cobertura"]["solo_supervivientes"] and r["candidatas"] == []
-    assert all(any(x.startswith("solo supervivientes") for x in v["razones_no_candidata"]) for k, v in r["resultados"].items() if "candidata" in v)
+    assert "parada" in r and "resultados" not in r and "candidatas" not in r
+    assert r["parada"][0].startswith("solo supervivientes")
 
 
 def test_nothing_after_the_tramo_is_loaded():
@@ -76,17 +76,38 @@ def test_etf_filter_by_exchange_and_name():
            {"symbol": "QQQ", "exchange": "NASDAQ", "name": "Invesco QQQ Trust, Series 1"},
            {"symbol": "XYZ", "exchange": "BATS", "name": "Some Corp"},
            {"symbol": "ABC", "exchange": "NYSE", "name": "ProShares Ultra Fund"},
+           {"symbol": "BNK", "exchange": "NYSE", "name": "Northern Trust Corporation"},
+           {"symbol": "VTI", "exchange": "NASDAQ", "name": "Total Stock Market Index"},
+           {"symbol": "NON", "exchange": "NYSE", "name": ""},
            {"symbol": "BRK.B", "exchange": "NYSE", "name": "Berkshire Hathaway"}]
-    keep, c = F.filtrar_activos(lst)
-    assert keep == {"AAPL"} and c["por_bolsa"] == 2 and c["por_nombre_ademas"] == 2 and c["simbolo_no_alfabetico"] == 1
+    keep, c, _ = F.filtrar_activos(lst, "active")
+    assert keep == {"AAPL"} and c["por_bolsa"] == 2 and c["sin_nombre_fuera"] == 1 and c["simbolo_no_alfabetico"] == 1
+    assert c["por_nombre_ademas"] == 4 and c["caen_solo_por_trust_fund"] == 1 and c["trust_fund_total"] == 4   # Northern Trust cae solo por "Trust"
 
 
-def test_sp500_coverage_over_2pct_blocks_every_candidate(monkeypatch):
+def test_inactive_assets_do_not_use_todays_exchange():
+    lst = [{"symbol": "OLDA", "exchange": "OTC", "name": "Old Co Common Stock"}, {"symbol": "OLDB", "name": "Old B Inc"},
+           {"symbol": "OLDC", "exchange": "OTC", "name": "Old ETF Fund"}, {"symbol": "OLDD", "exchange": "NYSE", "name": "Old D"}]
+    keep, c, fuera = F.filtrar_activos(lst, "inactive")
+    assert keep == {"OLDA", "OLDB", "OLDD"} and fuera == {"OLDA", "OLDB"} and c["inactivas_fuera_de_bolsa_ok_que_entran"] == 2
+
+
+def test_known_etf_in_universe_stops_the_script_and_prints_no_results(capsys, monkeypatch):
+    raw, bajar, ina, info = F.sintetico(args(), np.random.default_rng(3))
+    raw["QQQ"] = next(iter(raw.values())).copy()
+    monkeypatch.setattr(F, "sintetico", lambda aa, rr: (raw, bajar, ina, info))
+    r = F.main(["--sintetico", "--n-sint", "100"])
+    out = capsys.readouterr().out
+    assert "parada" in r and "ETF conocido" in r["parada"][-1]
+    assert "PARADA" in out and '"resultados"' not in out and '"candidatas"' not in out and '"canario"' not in out
+
+
+def test_sp500_coverage_over_2pct_stops(monkeypatch):
     def cobertura_mala(M, raw, fechas):
         return {"pct_miembro_dias_sin_barras": 5.0, "miembro_dias": 1, "tickers_sin_ninguna_barra": 1, "tickers_distintos": 1, "ejemplos_sin_barras": []}
     monkeypatch.setattr(F, "cobertura_sp500", cobertura_mala)
     r = F.correr(args(efecto=0.003))
-    assert r["candidatas"] == [] and any("S&P 500" in m for m in r["cobertura"]["motivos_cobertura"])
+    assert "parada" in r and "resultados" not in r and any("S&P 500" in m for m in r["parada"])
 
 
 def test_sp500_coverage_counts_alias_and_missing(tmp_path):
@@ -105,3 +126,15 @@ def test_power_flags_inconclusive_cells_and_sensitivity_is_informative():
     r = F.correr(args())
     assert "sens_deslistadas_largo_c10" in r["resultados"]["rev5|h5"] and r["cobertura"]["desaparecidas_en_sensibilidad"] > 0
     assert "no_concluyente" in r["resultados"]["rev5|h5"]
+
+
+def test_acquired_company_without_own_bars_counts_as_missing(tmp_path):
+    csv = tmp_path / "sp.csv"
+    csv.write_text('date,tickers\n2015-12-01,"MYL,RTN,AAA,HRS"\n')
+    fechas = pd.bdate_range("2016-01-04", "2016-01-08")
+    M = F.sp500_matriz(fechas, str(csv))
+    ix = pd.DataFrame({"c": 1.0}, index=fechas)
+    # VTRS (Viatris) y RTX existen, pero MYL (Mylan) y RTN (Raytheon, comprada) NO se mapean a ellos; HRS (Harris) si, a LHX
+    out = F.cobertura_sp500(M, {"VTRS": ix, "RTX": ix, "LHX": ix, "AAA": ix}, fechas)
+    assert out["tickers_sin_ninguna_barra"] == 2 and abs(out["pct_miembro_dias_sin_barras"] - 50.0) < 1e-6
+    assert "MYL" not in F.ALIAS_SP500 and "RTN" not in F.ALIAS_SP500 and F.ALIAS_SP500["HRS"] == "LHX"

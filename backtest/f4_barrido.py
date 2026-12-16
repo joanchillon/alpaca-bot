@@ -8,7 +8,7 @@ en este tramo; por eso el DSR se da tambien con el M acumulado, parametro --m-ac
 
 Tramo: 2016-01-04 -> 2018-10-31 (assert de fecha maxima; nunca se carga nada posterior).
 Universo de cada fecha s (datos hasta el cierre de s): precio SIN AJUSTAR >= 5 $ y volumen en dolares medio de 20 dias >= 5 M$.
-ETF fuera (por bolsa y por nombre; conteos en el manifiesto). Se piden tambien los activos inactivos. TODAS las celdas son NO candidatas si:
+ETF fuera (por bolsa y por nombre; conteos en el manifiesto). Se piden tambien los activos inactivos. El script PARA, sin calcular ni mostrar ningun resultado (solo manifiesto de cobertura y motivo), si:
 (a) los miembros-dia del S&P 500 (backtest/ref/sp500_history.csv, con equivalencias de ticker en ALIAS_SP500) sin barras diarias > 2 %
 (regla del 10 dic), o (b) los simbolos del universo que hoy estan inactivos son < 15 % (o el endpoint no da inactivos): solo supervivientes.
 Si el % de accion-dias sin precio de una celda pasa del 2 %, esa celda no puede ser candidata. Sensibilidad informativa: las acciones que
@@ -67,14 +67,17 @@ UMBRAL_SP500_SIN_BARRAS = 0.02                # regla del 10 dic: > 2 % de miemb
 CAIDA_DESLISTADA = -0.30                      # sensibilidad informativa: dia en que la accion desaparece
 BOLSAS_OK = ("NYSE", "NASDAQ", "AMEX")        # ARCA, BATS (y NYSEARCA, OTC...) fuera: ahi estan los ETF
 NOMBRE_ETF = ("ETF", "ETN", "FUND", "FUNDS", "TRUST", "ISHARES", "PROSHARES", "SPDR", "VANGUARD", "INVESCO", "WISDOMTREE",
-              "VANECK", "DIREXION", "GLOBAL X", "FIRST TRUST", "SCHWAB", "POWERSHARES", "ULTRASHORT", "ULTRAPRO", "VELOCITYSHARES",
+              "VANECK", "VICTORYSHARES", "INDEX", "DIREXION", "GLOBAL X", "FIRST TRUST", "SCHWAB", "POWERSHARES", "ULTRASHORT", "ULTRAPRO", "VELOCITYSHARES",
               "CURRENCYSHARES", "FLEXSHARES", "XTRACKERS", "X-TRACKERS", "GRAYSCALE", "BARCLAYS", "ARK ", "PIMCO", "SPROTT")
-# Equivalencias de ticker historico -> ticker actual en Alpaca (de memoria, publicable; lo no resuelto cuenta como SIN barras: conservador)
-ALIAS_SP500 = {"FB": "META", "PCLN": "BKNG", "ANTM": "ELV", "ABC": "COR", "CBS": "PARA", "VIAB": "PARA", "UTX": "RTX", "LLL": "LHX",
-               "WLTW": "WTW", "SYMC": "GEN", "COG": "CTRA", "JEC": "J", "BHGE": "BKR", "ARNC": "HWM", "DPS": "KDP", "TMK": "GL",
-               "HCP": "DOC", "KORS": "CPRI", "DISCA": "WBD", "DISCK": "WBD", "MYL": "VTRS", "LB": "BBWI", "ADS": "BFH", "FLT": "CPAY",
-               "PKI": "RVTY", "CXO": "COP", "APC": "OXY", "TSS": "GPN", "BBT": "TFC", "STI": "TFC", "WRK": "SW", "DWDP": "DD",
-               "TWTR": "TWTR", "GGP": "BPY", "RTN": "RTX", "UA": "UA"}
+# Equivalencias de ticker historico -> ticker actual en Alpaca: SOLO cambios de nombre de la MISMA empresa (de memoria, publicable). Las empresas
+# compradas o fusionadas (CXO, APC, TSS, STI, RTN, VIAB, GGP, LLL, WRK, DISCK, MYL...) se buscan por su propio ticker; sin barras = sin barras.
+# MYL -> VTRS se quita: Viatris es una sociedad nueva (Upjohn + Mylan), no el cambio de nombre de Mylan.
+ALIAS_SP500 = {"FB": "META", "PCLN": "BKNG", "ANTM": "ELV", "ABC": "COR", "CBS": "PARA", "UTX": "RTX", "WLTW": "WTW", "SYMC": "GEN",
+               "COG": "CTRA", "JEC": "J", "BHGE": "BKR", "ARNC": "HWM", "DPS": "KDP", "TMK": "GL", "HCP": "DOC", "KORS": "CPRI",
+               "DISCA": "WBD", "LB": "BBWI", "ADS": "BFH", "FLT": "CPAY", "PKI": "RVTY", "BBT": "TFC", "DWDP": "DD", "HRS": "LHX"}
+# ETF conocidos de NASDAQ y NYSE que NO pueden estar en el universo: si alguno aparece, el script PARA.
+ETF_CONOCIDOS = frozenset("""QQQ TLT IEF IBB SMH SPY IWM XLF GLD SLV DIA VTI VOO EEM EFA HYG LQD XLE XLK XLV XLY XLP XLI XLU XLB XLRE ARKK SOXX XBI
+KRE GDX USO TQQQ SQQQ SPXL SPXS UVXY VXX AGG BND VNQ SHY TIP IYR SDS SSO QLD PSQ SH MDY IJH IJR VEA VWO XOP XME ITB IYT""".split())
 # Potencia previa de cada celda (formula de tools/potencia.py: t = efecto/sd*sqrt(n), potencia = P(t >= 2); efecto y sd escalados al horizonte
 # a partir de 0,5 %/21 d (mitad de una tesis de 1 %/mes) y sd 4 %/21 d; n = periodos no solapados utiles tras el calentamiento).
 WARM = {"mom12_1": 252, "mom6_1": 126, "rev5": 5, "rev21": 21, "tamano_pequeno": 20, "pico_volumen": 60, "hueco_reversion": 1, "noche_vs_dia": 21,
@@ -153,26 +156,44 @@ def potencia_previa(dias=DIAS_TRAMO_HABILES):
     return out
 
 
-def filtrar_activos(lst):
-    """Lista de /v2/assets -> (simbolos que quedan, cuantos se quitan por cada criterio). Ante la duda, fuera."""
+def filtrar_activos(lst, estado="active"):
+    """Lista de /v2/assets -> (simbolos que quedan, conteos por criterio, inactivas que entran fuera de NYSE/NASDAQ/AMEX). Ante la duda, fuera.
+    Activas: bolsa NYSE/NASDAQ/AMEX, con nombre y sin nombre de ETF. Inactivas: la bolsa de hoy no se usa (OTC o sin bolsa entran si
+    despues tienen barras SIP en el tramo); solo cuenta el nombre."""
     import re
-    rx = re.compile(r"(?<![A-Z0-9])(" + "|".join(re.escape(x.strip()) for x in NOMBRE_ETF) + r")(?![A-Z0-9])", re.I)
-    c = {"total": len(lst), "por_bolsa": 0, "por_nombre_ademas": 0, "por_nombre_total": 0, "simbolo_no_alfabetico": 0, "quedan": 0}
-    keep = set()
+    todo = [x.strip() for x in NOMBRE_ETF]
+    rx = re.compile(r"(?<![A-Z0-9])(" + "|".join(re.escape(x) for x in todo) + r")(?![A-Z0-9])", re.I)
+    rx_tf = re.compile(r"(?<![A-Z0-9])(TRUST|FUND|FUNDS)(?![A-Z0-9])", re.I)
+    rx_otro = re.compile(r"(?<![A-Z0-9])(" + "|".join(re.escape(x) for x in todo if x not in ("TRUST", "FUND", "FUNDS")) + r")(?![A-Z0-9])", re.I)
+    c = {"estado": estado, "total": len(lst), "por_bolsa": 0, "sin_nombre_fuera": 0, "por_nombre_ademas": 0, "por_nombre_total": 0,
+         "trust_fund_total": 0, "caen_solo_por_trust_fund": 0, "simbolo_no_alfabetico": 0, "inactivas_fuera_de_bolsa_ok_que_entran": 0, "quedan": 0}
+    keep, fuera = set(), set()
     for a in lst:
-        sym, nom = a.get("symbol", ""), str(a.get("name") or "")
+        sym, nom, exch = a.get("symbol", ""), str(a.get("name") or ""), a.get("exchange")
         nombre = bool(rx.search(nom))
+        tf = bool(rx_tf.search(nom))
         c["por_nombre_total"] += nombre
-        if a.get("exchange") not in BOLSAS_OK:
-            c["por_bolsa"] += 1
-        elif nombre:
+        c["trust_fund_total"] += tf
+        if estado == "active":
+            if exch not in BOLSAS_OK:
+                c["por_bolsa"] += 1
+                continue
+            if not nom.strip():
+                c["sin_nombre_fuera"] += 1
+                continue
+        if nombre:
             c["por_nombre_ademas"] += 1
-        elif not sym.isalpha():
+            c["caen_solo_por_trust_fund"] += int(tf and not rx_otro.search(nom))
+            continue
+        if not sym.isalpha():
             c["simbolo_no_alfabetico"] += 1
-        else:
-            keep.add(sym)
+            continue
+        keep.add(sym)
+        if estado != "active" and exch not in BOLSAS_OK:
+            fuera.add(sym)
+    c["inactivas_fuera_de_bolsa_ok_que_entran"] = len(fuera)
     c["quedan"] = len(keep)
-    return keep, c
+    return keep, c, fuera
 
 
 def sp500_matriz(dias, ruta=None):
@@ -214,8 +235,10 @@ def cargar_real(args):
     for estado in ("active", "inactive"):
         try:
             lst = api._req("GET", f"{api.base}/v2/assets", params={"status": estado, "asset_class": "us_equity"})
-            sel, cuenta = filtrar_activos(lst)
+            sel, cuenta, fuera = filtrar_activos(lst, estado)
             simbolos |= sel
+            if estado == "inactive":
+                info["_inact_fuera_bolsa"] = fuera
             info["filtro_etf"][estado] = cuenta
             if estado == "inactive":
                 inactivos = sel
@@ -290,7 +313,8 @@ def matriz(d, col, fechas, simbolos):
     return m.astype("float32")
 
 
-def construir(raw, bajar_adj, args):
+def universo(raw):
+    """Fechas, universo y volumenes SIN ajustar; no necesita rentabilidades ni barras ajustadas."""
     fechas = pd.DatetimeIndex(sorted({x for d in raw.values() for x in d.index}))
     fechas = fechas[(fechas >= TRAMO_INI) & (fechas <= TRAMO_FIN)]
     assert fechas.max() <= TRAMO_FIN, "fecha posterior al tramo"
@@ -298,12 +322,20 @@ def construir(raw, bajar_adj, args):
     cr, vr = matriz(raw, "c", fechas, simbolos), matriz(raw, "v", fechas, simbolos)
     dv20 = (cr * vr).rolling(20, min_periods=20).mean()
     U = (cr >= MIN_PRECIO) & (dv20 >= MIN_DOLARES)                              # precio sin ajustar, conocido al cierre de s
-    ever = U.any(axis=0)
-    keep = list(U.columns[ever.values])
+    keep = list(U.columns[U.any(axis=0).values])
+    return fechas, keep, cr[keep], vr[keep], dv20[keep], U[keep]
+
+
+def ajustadas(bajar_adj, fechas, keep):
     adj = bajar_adj(keep)
     ca, oa = matriz(adj, "c", fechas, keep), matriz(adj, "o", fechas, keep)
-    U, cr, dv20, vr = U[keep], cr[keep], dv20[keep], vr[keep]
     assert max(ca.index.max(), oa.index.max()) <= TRAMO_FIN
+    return ca, oa
+
+
+def construir(raw, bajar_adj, args):
+    fechas, keep, cr, vr, dv20, U = universo(raw)
+    ca, oa = ajustadas(bajar_adj, fechas, keep)
     return fechas, keep, cr, vr, dv20, U, ca, oa
 
 
@@ -424,8 +456,33 @@ def celda(sig, ctx, h, args, permutar=True, rng=None):
 def correr(args):
     rng = np.random.default_rng(SEMILLA)
     raw, bajar_adj, inactivos, info = sintetico(args, rng) if args.sintetico else cargar_real(args)
-    fechas, keep, cr, vr, dv20, U, ca, oa = construir(raw, bajar_adj, args)
+    fechas, keep, cr, vr, dv20, U = universo(raw)
     T = len(fechas)
+    # ---- cobertura y filtro de ETF: ANTES de bajar precios ajustados o calcular ninguna rentabilidad
+    inact_fuera = info.pop("_inact_fuera_bolsa", set())
+    n_inact_con_barras = len([x for x in inactivos if x in raw])
+    frac_inact_univ = len(set(keep) & set(inactivos)) / max(len(keep), 1)
+    if args.sintetico:
+        sp = pd.DataFrame(True, index=fechas, columns=[x for x in sorted(raw) if len(raw[x]) == T][:40])
+    else:
+        sp = sp500_matriz(fechas)
+    cob_sp = cobertura_sp500(sp, raw, fechas)
+    etf_en_universo = sorted(set(keep) & ETF_CONOCIDOS)
+    motivos_cob = []
+    if not info.get("inactivos_ok") or frac_inact_univ < UMBRAL_INACTIVAS_UNIVERSO:
+        motivos_cob.append("solo supervivientes (inactivas < 15 % del universo o endpoint sin inactivos)")
+    if cob_sp["pct_miembro_dias_sin_barras"] > UMBRAL_SP500_SIN_BARRAS * 100:
+        motivos_cob.append("S&P 500: miembro-dias sin barras > 2 %")
+    if etf_en_universo:
+        motivos_cob.append("ETF conocido en el universo: " + ",".join(etf_en_universo))
+    cob = {"pct_universo_inactivo_hoy": frac_inact_univ * 100, "sp500": cob_sp, "motivos_cobertura": motivos_cob,
+           "activos_inactivos_con_barras": n_inact_con_barras, "simbolos_con_barras": len(raw), "simbolos_en_universo_alguna_vez": len(keep),
+           "inactivas_fuera_de_bolsa_ok_con_barras": len([x for x in inact_fuera if x in raw]), "etf_conocidos_en_universo": etf_en_universo,
+           "dias": T, "universo_mediano": float(np.median(U.sum(axis=1))), **info}
+    if motivos_cob:
+        return {"parada": motivos_cob, "cobertura": cob, "fechas": fechas, "M": 16}
+    solo_sup = False
+    ca, oa = ajustadas(bajar_adj, fechas, keep)
     R = ca.pct_change(fill_method=None)
     Uprev = U.shift(1, fill_value=False)
     mkt = R.where(Uprev).mean(axis=1).fillna(0.0)                              # igual ponderado del universo (conocido el dia anterior)
@@ -438,25 +495,9 @@ def correr(args):
     ult = np.where(ca.notna().values.any(axis=0), T - 1 - np.argmax(ca.notna().values[::-1], axis=0), -1)
     desap = np.where((ult >= 0) & (ult < T - 5))[0]
     ctx.R0s[ult[desap] + 1, desap] = CAIDA_DESLISTADA
-    # cobertura S&P 500 (regla del 10 dic) y % del universo hoy inactivo
     ctx.semana = np.array([d.isocalendar()[0] * 100 + d.isocalendar()[1] for d in fechas])
-    # cobertura
     prev_uni = Uprev.values
     sin_precio_uni = float((prev_uni & ctx.NAN.astype(bool)).sum() / max(prev_uni.sum(), 1) * 100)
-    n_inact_con_barras = len([x for x in inactivos if x in raw])
-    frac_inact_univ = len(set(keep) & set(inactivos)) / max(len(keep), 1)
-    if args.sintetico:
-        sp = pd.DataFrame(False, index=fechas, columns=[x for x in sorted(raw) if len(raw[x]) == T][:40])
-        sp[:] = True
-    else:
-        sp = sp500_matriz(fechas)
-    cob_sp = cobertura_sp500(sp, raw, fechas)
-    motivos_cob = []
-    if not info.get("inactivos_ok") or frac_inact_univ < UMBRAL_INACTIVAS_UNIVERSO:
-        motivos_cob.append("solo supervivientes (inactivas < 15 % del universo o endpoint sin inactivos)")
-    if cob_sp["pct_miembro_dias_sin_barras"] > UMBRAL_SP500_SIN_BARRAS * 100:
-        motivos_cob.append("S&P 500: miembro-dias sin barras > 2 %")
-    solo_sup = bool(motivos_cob)
     sen = senales(ca, oa, vr, dv20, R, mkt)
     resultados, series = {}, {}
     for h in HORIZONTES:
@@ -520,11 +561,8 @@ def correr(args):
         if not razones:
             candidatas.append(k)
     return {"fechas": fechas, "keep": keep, "resultados": resultados, "canario": canario, "azar": azar, "candidatas": candidatas,
-            "cobertura": {"pct_sin_precio_universo": sin_precio_uni, "activos_inactivos_con_barras": n_inact_con_barras,
-                          "simbolos_con_barras": len(raw), "pct_universo_inactivo_hoy": frac_inact_univ * 100, "sp500": cob_sp,
-                          "motivos_cobertura": motivos_cob, "solo_supervivientes": solo_sup, "desaparecidas_en_sensibilidad": int(len(desap)), **info,
-                          "simbolos_en_universo_alguna_vez": len(keep), "dias": T,
-                          "universo_mediano": float(np.median(U.sum(axis=1)))},
+            "cobertura": {**cob, "pct_sin_precio_universo": sin_precio_uni, "solo_supervivientes": solo_sup,
+                          "desaparecidas_en_sensibilidad": int(len(desap))},
             "M": M, "canario_ok": canario_ok}
 
 
@@ -542,6 +580,17 @@ def main(argv=None):
     args.controles_azar = args.controles_azar or (6 if args.sintetico else 20)
     args.min_nombres = args.min_nombres or (30 if args.sintetico else 100)
     r = correr(args)
+    if "parada" in r:                  # sin resultados: solo el manifiesto de cobertura y el motivo
+        cuerpo = json.dumps({"PARADA": r["parada"], "manifiesto": {"sha_codigo": sha_codigo(), "script_sha256": hashlib.sha256(
+            open(os.path.abspath(__file__), "rb").read()).hexdigest(), "tramo": [str(TRAMO_INI.date()), str(TRAMO_FIN.date())],
+            "cobertura": r["cobertura"], "generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}}, indent=1, default=float)
+        print(cuerpo)
+        if not args.sintetico:
+            out = os.path.join(ROOT, "results", "f4")
+            os.makedirs(out, exist_ok=True)
+            with open(os.path.join(out, f"f4_barrido_{os.environ.get('GITHUB_RUN_ID', 'local')}_PARADA.json"), "x", encoding="utf-8") as f:
+                f.write(cuerpo)
+        return r
     fechas = r["fechas"]
     run_id = "sintetico" if args.sintetico else os.environ.get("GITHUB_RUN_ID", "local")
     man = {"tipo": "DATOS INVENTADOS" if args.sintetico else "EXPLORACION F4 (barras diarias de Alpaca, sip, 2016-01-04..2018-10-31); NO es resultado",
@@ -554,8 +603,8 @@ def main(argv=None):
            "cobertura": r["cobertura"], "potencia_previa_16_celdas": potencia_previa(DIAS_TRAMO_HABILES),
            "potencia_nota": "formula de tools/potencia.py; efecto 0,5 %/21 d y sd 4 %/21 d escalados al horizonte; potencia < 0,5 = celda NO CONCLUYENTE (un negativo no vale)", "sesgos_declarados": [
                "retorno NaN = 0 (deslistada pierde su caida final; sensibilidad -30 % el dia que desaparece, solo pata larga, informativa)",
-               "ETF excluidos por bolsa (ARCA, BATS, resto fuera de NYSE/NASDAQ/AMEX) y por nombre; conteos en cobertura.filtro_etf",
-               "entrada al cierre de s+1 (un dia despues de la senal), primer retorno el de s+2", "sin coste de prestamo del corto", "ETF y acciones sin distinguir",
+               "ETF excluidos: activas por bolsa (solo NYSE/NASDAQ/AMEX) y por nombre; inactivas solo por nombre (entran OTC o sin bolsa si tienen barras); conteos en cobertura.filtro_etf",
+               "entrada al cierre de s+1 (un dia despues de la senal), primer retorno el de s+2", "sin coste de prestamo del corto", "ETF no listados por nombre pueden colarse (control: lista de ETF conocidos; si aparece uno, el script PARA)",
                "lista de activos de hoy", "DSR con T efectivo = dias / h", "t = minimo de semanal y bloques de max(5,h) dias"],
            "generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     if r["cobertura"]["solo_supervivientes"]:
