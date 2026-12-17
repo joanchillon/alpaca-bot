@@ -4,4 +4,3 @@ created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-17T14:35:15,day,MRK,buy,stop,7,,139.7,day,new
 2026-12-17T14:35:12,day,HD,buy,stop,3,,327.47,day,new
 2026-12-17T14:35:09,day,LOW,buy,stop,4,,215.02,day,new
-2026-12-17T14:35:08,day,UNP,buy,stop,3,,276.67,day,new
