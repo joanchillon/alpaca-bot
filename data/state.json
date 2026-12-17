@@ -41,12 +41,12 @@
  },
  "last_calm": "2026-12-16",
  "last_daily": "2026-12-16",
- "last_equity_hour": "2026-12-17 14",
+ "last_equity_hour": "2026-12-17 15",
  "last_fill_ids": [
   "20261217095155911::00747c10-908a-4500-bcde-1a08c7b68fea"
  ],
  "last_fill_time": "2026-12-17T14:51:55.911623Z",
- "last_options": "2026-12-16",
+ "last_options": "2026-12-17",
  "last_sweep": "2026-12-16",
  "last_swing": "2026-12-16",
  "owned": {
