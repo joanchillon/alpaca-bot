@@ -1,6 +1,5 @@
 symbol,strategy,qty,avg_entry_price
 BAC261231P00045000,options,-1,0.59
-GILD,day,6,155.231667
 IVV,ibs,6,700.41
 QQQ,momo,22,657.980455
 SGOV,sweep,255,100.498235
