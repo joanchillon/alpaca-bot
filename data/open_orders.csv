@@ -1,3 +1,1 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-17T20:48:06,momo,QQQ,sell,market,22,,,cls,new
-2026-12-17T20:45:35,ibs,IVV,sell,market,6,,,cls,new
