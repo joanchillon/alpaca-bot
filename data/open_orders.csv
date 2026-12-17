@@ -1,5 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-17T14:35:09,3d98f0f0,LOW,sell,stop,4,,214.37,day,new
 2026-12-17T14:35:12,333e3044,HD,sell,stop,3,,326.63,day,new
 2026-12-17T14:35:13,ffdb1deb,SMCI,sell,stop,41,,24.05,day,new
 2026-12-17T14:35:15,day,MRK,buy,stop,7,,139.7,day,new
-2026-12-17T14:35:09,day,LOW,buy,stop,4,,215.02,day,new
