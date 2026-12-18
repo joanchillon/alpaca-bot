@@ -1,7 +1,6 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-18T14:35:15,538d56da,ZTS,sell,stop,12,,79.16,day,new
 2026-12-18T14:35:12,702f2618,BKNG,sell,stop,6,,149.65,day,new
-2026-12-18T14:35:17,9c7a8f06,ADI,sell,stop,2,,357.58,day,new
 2026-12-18T14:35:16,711ff0de,AFRM,sell,stop,14,,68.87,day,new
 2026-12-18T14:35:08,84ccbe4b,GM,sell,stop,12,,83.02,day,new
 2026-12-18T14:35:13,day,SBUX,buy,stop,9,,104.17,day,new
