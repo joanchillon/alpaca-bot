@@ -1,7 +1,10 @@
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+import pytest
+import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -76,7 +79,7 @@ class Fake:
         self.submitted.append(o)
         oid = str(len(self.submitted))
         self.open.append({"id": oid, **o})
-        self.hist.append({"id": oid, "status": "new", "filled_qty": "0", **o})
+        self.hist.append({"id": oid, "status": "new", "filled_qty": "0", "created_at": self.t.isoformat(), **o})
         return {"id": oid}
 
     def fill(self, sym):
@@ -452,3 +455,144 @@ def test_refused_stop_never_breaks_the_step():
     t.step()
     out = [o for o in fake.submitted if o["side"] == "sell"]
     assert [(o["type"], o["qty"]) for o in out] == [("market", "50")]
+
+
+# ---------------------------------------------------------------- sales with the data or the broker failing (DECISIONS #42)
+
+def _failing_day(monkeypatch, times, bought, fail_orders=0, bars_down=True):
+    """A restart holding 50 AAA of its own, bought on `bought` with its stop loss at the broker. The 1 minute bars fail
+    on every call; the order list on its first `fail_orders` calls. Returns the sells, the errors and the broker."""
+    monkeypatch.setattr(DT, "UNIVERSE", ["AAA", "BBB"])
+    monkeypatch.setattr(DT._time, "sleep", lambda s: None)
+    fake = Fake(datetime(2026, 12, 3, 9, 31, tzinfo=ET))
+    fake.hist.append({"id": "p1", "symbol": "AAA", "side": "buy", "type": "stop", "stop_price": "10.81", "qty": "50",
+                      "filled_qty": "50", "status": "filled", "client_order_id": f"day-in-AAA-{bought:%Y%m%d}093506",
+                      "filled_at": f"{bought:%Y-%m-%d}T14:40:00Z", "submitted_at": f"{bought:%Y-%m-%d}T14:35:06Z",
+                      "order_class": "oto", "legs": []})
+    fake.pos = [{"symbol": "AAA", "qty": "50", "unrealized_pl": "0"}]
+    bars, calls = fake.stock_bars, []
+
+    def stock_bars(syms, tf, *a, **k):
+        if tf == "1Min" and bars_down:
+            raise AlpacaError(500, "1 minute bars down")
+        return bars(syms, tf, *a, **k)
+
+    def orders(status="all", after=None, nested=True, limit=500):
+        calls.append(1)
+        if len(calls) <= fail_orders:
+            raise AlpacaError(500, "orders down")
+        since = after.astimezone(timezone.utc).isoformat() if after else ""
+        return [o for o in fake.hist if o.get("submitted_at", "2026-12-03T20:00:00Z") >= since]
+    fake.stock_bars, fake.orders = stock_bars, orders
+    t, errors = DT.DayTrader(api=fake, clock=lambda: fake.t), []
+    for hm in times:
+        fake.t = datetime(2026, 12, 3, *hm, tzinfo=ET).astimezone(timezone.utc)
+        try:
+            t.step()
+        except Exception as e:                     # server/main.py catches it, shows ERR day and calls step() again
+            errors.append((hm, str(e)))
+        if any(o["side"] == "sell" for o in fake.submitted):
+            fake.pos = []
+    return [(o["symbol"], o["qty"], o["type"]) for o in fake.submitted if o["side"] == "sell"], errors, t
+
+
+def test_restart_with_orders_failing_once_and_no_bars_still_sells_at_the_end(monkeypatch):
+    sells, errors, t = _failing_day(monkeypatch, [(11, 0), (11, 1)], date(2026, 12, 3), fail_orders=1)
+    assert sells == [] and len(errors) == 1 and "AAA" in t.plan            # read again at the next step
+    sells, _, t = _failing_day(monkeypatch, [(11, 0), (11, 1), (15, 46), (15, 50)], date(2026, 12, 3), fail_orders=1)
+    assert sells == [("AAA", "50", "market")] and t.flat
+
+
+def test_shares_of_an_earlier_day_are_sold_with_no_bars(monkeypatch):
+    """Before 9:40 the missing bars stop the step (no entries yet, nothing to sell first); after it they do not."""
+    sells, _, _ = _failing_day(monkeypatch, [(9, 31), (9, 36), (9, 42), (9, 43), (15, 46)], date(2026, 12, 2))
+    assert sells == [("AAA", "50", "market")]
+
+
+def test_the_end_of_day_sale_goes_before_anything_that_can_fail(monkeypatch):
+    """Orders readable only from 15:46 on, and cancel_entries(), protect() and prepare() failing: it sells all the same."""
+    def fail(*a, **k):
+        raise AlpacaError(500, "down")
+    for name in ("prepare", "protect", "cancel_entries", "loss_limit_hit", "sell_stranded"):
+        monkeypatch.setattr(DT.DayTrader, name, fail)
+    sells, _, t = _failing_day(monkeypatch, [(11, 0), (15, 0), (15, 46), (15, 50)], date(2026, 12, 3), fail_orders=2)
+    assert sells == [("AAA", "50", "market")] and t.flat
+
+
+def test_a_second_recover_never_sells_twice(monkeypatch):
+    """Two plain entries with no ATR: AAA is sold, BBB's sale fails. The second try sells BBB only."""
+    monkeypatch.setattr(DT._time, "sleep", lambda s: None)
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    fake.hist.append(dict(fake.hist[0], id="p2", symbol="BBB", qty="30", filled_qty="30",
+                          client_order_id="day-in-BBB-20261203093507"))
+    fake.pos.append({"symbol": "BBB", "qty": "30", "unrealized_pl": "0"})
+    fake.history_bars = lambda syms, tf, start, now: {}
+    send, refused = fake.submit_order, []
+
+    def submit(**o):
+        if o["symbol"] == "BBB" and not refused:
+            refused.append(1)
+            raise AlpacaError(500, "down")
+        return send(**o)
+    fake.submit_order = submit
+    t = DT.DayTrader(api=fake, clock=lambda: fake.t)
+    fake.t = datetime(2026, 12, 3, 12, 30, tzinfo=ET).astimezone(timezone.utc)
+    for _ in range(3):
+        try:
+            t.step()
+        except AlpacaError:
+            pass
+    assert refused and [(o["symbol"], o["side"], o["qty"]) for o in fake.submitted] == [("AAA", "sell", "50"), ("BBB", "sell", "30")]
+
+
+@pytest.mark.parametrize("case, sold", [("BBB always refused", ["AAA"]), ("no network for the daily bars", ["AAA", "BBB"])])
+def test_the_end_of_day_sale_goes_out_with_recover_failing_all_day(monkeypatch, case, sold):
+    """Restart at 12:30 with AAA (its stop loss at the broker) and BBB (a plain entry, no ATR): recover() fails every time."""
+    monkeypatch.setattr(DT._time, "sleep", lambda s: None)
+    fake = Fake(datetime(2026, 12, 3, 12, 30, tzinfo=ET))
+    _plain_entry_filled(fake)
+    fake.hist[0].update(order_class="oto", legs=[])
+    fake.hist.append(dict(fake.hist[0], id="p2", symbol="BBB", qty="30", filled_qty="30", order_class="simple",
+                          client_order_id="day-in-BBB-20261203093507"))
+    fake.pos.append({"symbol": "BBB", "qty": "30", "unrealized_pl": "0"})
+    send = fake.submit_order
+
+    def history_bars(syms, tf, start, now):
+        if case.startswith("no network"):
+            raise requests.ConnectionError("down")
+        return {}
+
+    def submit(**o):
+        if o["symbol"] == "BBB" and case.startswith("BBB"):
+            raise AlpacaError(403, "refused")
+        out = send(**o)
+        fake.pos = [p for p in fake.pos if p["symbol"] != o["symbol"]]
+        return out
+    fake.history_bars, fake.submit_order = history_bars, submit
+    t, errors = DT.DayTrader(api=fake, clock=lambda: fake.t), []
+    for hm in [(12, 30), (12, 31), (14, 31), (15, 46), (15, 50), (15, 56)]:
+        fake.t = datetime(2026, 12, 3, *hm, tzinfo=ET).astimezone(timezone.utc)
+        try:
+            t.step()
+        except Exception as e:
+            errors.append(str(e))
+    assert len(errors) >= 3
+    assert [(o["symbol"], o["side"], o["type"]) for o in fake.submitted] == [(s, "sell", "market") for s in sold]
+    assert ("still open" in errors[-1]) == (sold == ["AAA"])               # the 15:55 alarm
+
+
+def test_one_refused_sale_does_not_stop_the_other_shares_of_an_earlier_day(monkeypatch):
+    t = _bare_trader(None)
+    sold = []
+
+    def sell_own(s, q, why):
+        if s == "AAA":
+            raise AlpacaError(403, "refused")
+        sold.append(s)
+    monkeypatch.setattr(t, "day_held", lambda after=None: {"AAA": 5, "BBB": 7})
+    monkeypatch.setattr(t, "stranded", lambda today: ["AAA", "BBB"])
+    monkeypatch.setattr(t, "sell_own", sell_own)
+    with pytest.raises(AlpacaError):                                       # so step() tries again
+        t.sell_stranded(date(2026, 12, 7))
+    assert sold == ["BBB"]
