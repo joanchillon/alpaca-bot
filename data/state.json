@@ -44,20 +44,22 @@
  "last_daily": "2026-12-17",
  "last_equity_hour": "2026-12-18 14",
  "last_fill_ids": [
-  "20261218094126369::343b5db0-e45c-4052-ab51-864510878028"
+  "20261218094849878::2c081a1d-b1af-418a-8c74-9ac61ad149aa"
  ],
- "last_fill_time": "2026-12-18T14:41:26.369455Z",
+ "last_fill_time": "2026-12-18T14:48:49.878167Z",
  "last_options": "2026-12-17",
  "last_sweep": "2026-12-17",
  "last_swing": "2026-12-17",
  "owned": {
   "ADI": "day",
   "AFRM": "day",
+  "BKNG": "day",
   "GM": "day",
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
-  "UUP": "sweep"
+  "UUP": "sweep",
+  "ZTS": "day"
  },
  "pension": {},
  "start_equity": 100000.0,
