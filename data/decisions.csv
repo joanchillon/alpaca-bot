@@ -3,3 +3,4 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-11 20:54:42.629,main,sweep,SGOV,buy,market,day,101,,,,100.55,2026-12-11T20:53:17.385907257Z,latest_trade,sweep-SGOV-20261211205436,pending_new,55,
 2026-12-15 20:56:43.654,main,sweep,SGOV,sell,market,day,41,,,,,,none,sweep-SGOV-20261215205636,pending_new,44,
 2026-12-17 20:54:37.401,main,sweep,SGOV,sell,market,day,146,,,,,,none,sweep-SGOV-20261217205433,pending_new,14,
+2026-12-18 15:55:55.564,main,options,BAC261231P00045000,buy,limit,day,1,,0.3,,,,none,options-BAC261231P00045000-20261218155546,pending_new,94,
