@@ -1,2 +1,9 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-18T14:30:21,momo,QQQ,sell,market,22,,,day,new
+2026-12-18T14:35:08,84ccbe4b,GM,sell,stop,12,,83.02,day,new
+2026-12-18T14:35:17,day,ADI,buy,stop,2,,359.52,day,new
+2026-12-18T14:35:16,day,AFRM,buy,stop,14,,69.21,day,new
+2026-12-18T14:35:15,day,ZTS,buy,stop,12,,79.43,day,new
+2026-12-18T14:35:13,day,SBUX,buy,stop,9,,104.17,day,new
+2026-12-18T14:35:12,day,BKNG,buy,stop,6,,150.21,day,new
+2026-12-18T14:35:11,day,CCL,buy,stop,32,,31.22,day,new
+2026-12-18T14:35:10,day,PYPL,buy,stop,18,,54.48,day,new
