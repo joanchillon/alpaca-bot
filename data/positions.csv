@@ -1,6 +1,6 @@
 symbol,strategy,qty,avg_entry_price
 IVV,ibs,6,700.41
-QQQ,momo,21,674.51
+QQQ,momo,9,674.51
 SGOV,sweep,109,100.544862
 SH,sweep,137,33.57
 SOFI270115P00012000,options,-1,0.34
