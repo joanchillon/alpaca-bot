@@ -5,6 +5,8 @@ import os
 import sys
 from datetime import datetime, timezone
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
@@ -110,3 +112,17 @@ def test_exits_with_broker_ids_get_the_strategy_that_opened_the_position():
     assert [(r["symbol"], r["side"], r["strategy"], r["strategy_src"]) for r in rows] == [
         ("NVDA", "buy", "day", "order"), ("NVDA", "sell", "day", "position"),
         ("QQQ", "buy", "momo", "order"), ("QQQ", "sell", "momo", "position")]
+
+
+@pytest.mark.parametrize("stamp, session", [
+    ("2026-12-05T05:00:00+00:00", "2026-12-04"),   # midnight New York after a Friday (winter): was dated Saturday
+    ("2026-12-05T00:00:00+00:00", "2026-12-04"),   # midnight UTC after that Friday
+    ("2026-12-04T21:00:00+00:00", "2026-12-04"),   # the close itself
+    ("2026-12-08T05:00:00+00:00", "2026-12-07"),   # after a Monday: was dated Tuesday
+    ("2026-07-07T04:00:00+00:00", "2026-07-06"),   # midnight New York in summer
+    ("2026-07-07T05:00:00+00:00", "2026-07-06"),   # 05:00 UTC in summer is 01:00 New York
+])
+def test_daily_equity_is_dated_by_its_own_session(stamp, session):
+    t = int(datetime.fromisoformat(stamp).timestamp())
+    rows = D.equity_rows({"timestamp": [t], "equity": [1.0], "profit_loss": [0.0], "profit_loss_pct": [0.0]})
+    assert rows[0]["date"] == session
