@@ -14,7 +14,9 @@ Output:
                       the last buy of that stock with a strategy ("position"); "unknown" if none. Nothing else: the repo is public and anyone signed in to GitHub can download
                       its artifacts, so no account, order or fill ids (each export holds every fill since START,
                       so the latest one is enough and ids are not needed to join exports)
-    equity_daily.csv  date, equity, profit_loss, profit_loss_pct (Alpaca's own daily account history)
+    equity_daily.csv  date, equity, profit_loss, profit_loss_pct (Alpaca's own daily account history). date is the
+                      New York session the row closes: Alpaca stamps each daily row at the end of its session
+                      (checked against account 2's fills, Dec 2026), so its UTC date was the next day
 """
 
 import csv
@@ -22,6 +24,7 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,6 +33,7 @@ from alpaca_api import Alpaca  # noqa: E402
 START = "2026-12-03"                       # account 2's paper test started on Dec 3
 FILL_COLS = ["time_utc", "strategy", "symbol", "side", "qty", "price", "value", "strategy_src"]
 EQUITY_COLS = ["date", "equity", "profit_loss", "profit_loss_pct"]
+NY = ZoneInfo("America/New_York")
 
 
 def all_orders(api, since):
@@ -74,14 +78,20 @@ def fill_rows(fills, orders):
     return rows
 
 
+def session_date(t):
+    """The New York session a daily row closes. Alpaca stamps a daily row after its session has closed (its UTC date
+    was the next day: Saturday for a Friday), so the New York date 6 hours before the stamp is that session for any
+    stamp from 6:00 New York that day to 6:00 the next morning, summer or winter."""
+    return (datetime.fromtimestamp(t, timezone.utc) - timedelta(hours=6)).astimezone(NY).strftime("%Y-%m-%d")
+
+
 def equity_rows(history):
     rows = []
     for t, eq, pl, plp in zip(history.get("timestamp") or [], history.get("equity") or [],
                               history.get("profit_loss") or [], history.get("profit_loss_pct") or []):
         if eq is None:
             continue
-        rows.append({"date": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"), "equity": eq,
-                     "profit_loss": pl, "profit_loss_pct": plp})
+        rows.append({"date": session_date(t), "equity": eq, "profit_loss": pl, "profit_loss_pct": plp})
     return rows
 
 
