@@ -1,13 +1,13 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,1.19,0.0012
-2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,3.45,0.0037
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,189.3,0.045
+2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,5.2,0.0054
+2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,5.82,0.0063
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,191.1,0.0455
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-26.26,-0.0026
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.52,-0.0019
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,47.26,0.0103
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-58.14,-0.0126
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-37.52,-0.0127
-2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,7.0,0.2059
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,47.03,0.0102
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-56.61,-0.0123
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-35.82,-0.0121
+2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,9.0,0.2647
 2026-12-21 14:36,Day trading (stocks in play),TTD,TTD shares,63.0,15.7,989.1,Lost,2026-12-21 14:45,15.58,-7.56,-0.0076
 2026-12-21 14:36,Day trading (stocks in play),RIVN,RIVN shares,76.0,13.14,998.64,Lost,2026-12-21 14:42,13.03,-8.36,-0.0084
 2026-12-07 15:03,Options wheel,T270115P00022000,"T put $22, expires 2027-01-15",-1.0,0.36,36.0,Won,2026-12-21 14:37,0.17,19.0,0.5278
