@@ -8,3 +8,4 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-21 15:02:18.084,main,options,BAC270115P00044500,sell,limit,day,1,,0.62,,,,none,options-BAC270115P00044500-20261221150201,pending_new,144,
 2026-12-21 15:52:10.062,main,options,BAC270115P00044500,sell,limit,day,1,,0.56,,,,none,options-BAC270115P00044500-20261221155201,pending_new,16,
 2026-12-21 16:42:08.675,main,options,BAC270115P00044500,sell,limit,day,1,,0.5,,,,none,options-BAC270115P00044500-20261221164201,pending_new,15,
+2026-12-21 20:53:07.585,main,sweep,SGOV,buy,market,day,146,,,,100.3,2026-12-21T20:45:42.860382933Z,latest_trade,sweep-SGOV-20261221205257,pending_new,69,
