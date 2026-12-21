@@ -1,13 +1,13 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-5.0,-0.0943
-2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,13.56,0.014
-2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,3.6,0.0039
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,185.88,0.0442
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-25.25,-0.0025
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.44,-0.0018
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,52.06,0.0113
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-52.02,-0.0113
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-39.42,-0.0133
+2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,13.78,0.0143
+2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,2.19,0.0024
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,184.83,0.044
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-26.26,-0.0026
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.52,-0.0019
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,53.43,0.0116
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-52.78,-0.0115
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-39.76,-0.0135
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,11.0,0.3235
 2026-12-21 14:36,Day trading (stocks in play),TTD,TTD shares,63.0,15.7,989.1,Lost,2026-12-21 14:45,15.58,-7.56,-0.0076
 2026-12-21 14:36,Day trading (stocks in play),RIVN,RIVN shares,76.0,13.14,998.64,Lost,2026-12-21 14:42,13.03,-8.36,-0.0084
