@@ -205,3 +205,11 @@ e0a23efc-6367-48db-8beb-8eacf8695384,2026-12-18 14:47:11.327,2026-12-18 15:12:49
 4f93d111-2e22-4d7f-adf7-a9ee0d1c509c,2026-12-18 20:45:14.631,2026-12-18 20:45:15.289,day,SBUX,us_equity,sell,market,day,9,arrival,sip,0.952,0.476,0.476,0.952,0.658,,paper
 e7f52227-ca68-44d2-bb39-3b77f50ac4ea,2026-12-18 20:45:15.301,2026-12-18 20:45:20.175,day,ZTS,us_equity,sell,market,day,12,arrival,sip,5.609,11.002,-8.102,2.908,4.874,,paper
 99a6e28d-6bab-4337-88bb-a3c0f3d36c65,2026-12-18 20:48:08.874,2026-12-18 20:59:59.241,momo,QQQ,us_equity,sell,market,cls,12,close,iex,,,,2.803,710.367,,paper
+a1b1afef-7b22-4e2b-b2f1-3d97036c60c3,2026-12-21 14:30:26.216,2026-12-21 14:37:57.155,momo,QQQ,us_equity,sell,market,day,9,arrival,sip,0.662,-8.334,14.494,6.172,450.94,,paper
+62498cb6-4b82-48a2-afe4-73f7efaec102,2026-12-21 14:35:12.722,2026-12-21 14:59:58.539,day,GM,us_equity,buy,stop,day,11,arrival,sip,,1.968,,,1485.817,,paper
+23c967d4-6ae9-4270-a6c5-390527e5ac5d,2026-12-21 14:35:20.268,2026-12-21 14:48:40.006,day,XOM,us_equity,buy,stop,day,6,arrival,sip,4.202,1.613,16.16,17.776,799.739,,paper
+ce46da0d-eeb5-405d-9ddc-dccf2dc95bd4,2026-12-21 14:35:23.288,2026-12-21 14:36:07.135,day,TTD,us_equity,buy,stop,day,63,arrival,sip,3.192,3.186,19.151,22.343,43.847,,paper
+6c7b9ab9-9bc2-4877-bdb2-fcb452e614bd,2026-12-21 14:35:28.633,2026-12-21 14:36:06.473,day,RIVN,us_equity,buy,stop,day,76,arrival,sip,3.804,3.807,-7.607,-3.804,37.84,,paper
+f8169f6d-3027-4be7-a857-d95578a01e96,2026-12-21 14:36:18.181,2026-12-21 14:42:27.929,f9ffcca2,RIVN,us_equity,sell,stop,day,76,arrival,sip,3.81,3.836,68.571,72.381,369.748,,paper
+342e2422-1a7c-4868-a32d-43ac8fa58189,2026-12-21 14:36:18.853,2026-12-21 14:45:54.716,a5a8dcda,TTD,us_equity,sell,stop,day,63,arrival,sip,3.186,3.208,70.086,73.272,575.864,,paper
+e70d93da-d81b-4f74-8741-5755c6064973,2026-12-21 14:37:08.992,2026-12-21 14:37:09.022,options,T270115P00022000,us_option,buy,limit,day,1,none,,,,,,0.03,,paper
