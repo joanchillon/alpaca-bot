@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-18 16:35,Day trading (QQQ momentum),QQQ,QQQ shares,9.0,674.51,6070.59,Open,,,26.19,0.0043
+2026-12-18 16:35,Day trading (QQQ momentum),QQQ,QQQ shares,9.0,674.51,6070.59,Open,,,27.05,0.0045
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,180.48,0.0429
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-26.26,-0.0026
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.52,-0.0019

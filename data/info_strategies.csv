@@ -1,6 +1,6 @@
 Strategy,Trades closed,Won,Lost,Win rate,Profit ($),Return on money used,Open now ($)
 Day trading (stocks in play),73,12,61,0.1644,-206.79,-0.0031,0.0
-Day trading (QQQ momentum),11,8,3,0.7273,266.15,0.0026,6096.78
+Day trading (QQQ momentum),11,8,3,0.7273,266.15,0.0026,6097.64
 Overnight (every night),0,0,0,,0.0,,0.0
 Daily dips,0,0,0,,0.0,,0.0
 Swing,6,3,3,0.5,-82.35,-0.0083,0.0
