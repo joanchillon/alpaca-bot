@@ -1,9 +1,7 @@
 symbol,strategy,qty,avg_entry_price
 IVV,ibs,6,700.41
-RIVN,day,76,13.14
 SGOV,sweep,109,100.544862
 SH,sweep,137,33.57
 SOFI270115P00012000,options,-1,0.34
 SPY,calm,4,738.51
-TTD,day,63,15.7
 UUP,sweep,153,30.04
