@@ -1,13 +1,13 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-6.0,-0.1132
-2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,19.5,0.0202
-2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,2.52,0.0027
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,199.71,0.0475
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-25.89,-0.0025
-2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.49,-0.0019
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,37.0,0.008
+2026-12-21 14:59,Day trading (stocks in play),GM,GM shares,11.0,87.7873,965.66,Open,,,19.83,0.0205
+2026-12-21 14:48,Day trading (stocks in play),XOM,XOM shares,6.0,154.98,929.88,Open,,,3.12,0.0034
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,197.82,0.0471
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-25.75,-0.0025
+2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.48,-0.0018
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,38.37,0.0083
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-54.32,-0.0118
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-30.12,-0.0102
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-31.32,-0.0106
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,12.0,0.3529
 2026-12-21 14:36,Day trading (stocks in play),TTD,TTD shares,63.0,15.7,989.1,Lost,2026-12-21 14:45,15.58,-7.56,-0.0076
 2026-12-21 14:36,Day trading (stocks in play),RIVN,RIVN shares,76.0,13.14,998.64,Lost,2026-12-21 14:42,13.03,-8.36,-0.0084
