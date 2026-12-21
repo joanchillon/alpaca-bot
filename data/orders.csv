@@ -42,3 +42,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-18 15:55:46,options,BAC261231P00045000,buy option,1,,0.3,"50% of premium earned, buying back",166269c1-06e6-413a-bed1-7e024daa1e3e,pending_new
 2026-12-21 14:37:02,options,T270115P00022000,buy option,1,,0.19,"50% of premium earned, buying back",e70d93da-d81b-4f74-8741-5755c6064973,pending_new
 2026-12-21 15:02:01,options,BAC270115P00044500,sell option,1,,0.62,"cash secured put 44.5 strike, 25 days, 21% a year",c2dd4c95-9318-423e-82a7-19ecdc3b9a3d,pending_new
+2026-12-21 15:52:01,options,BAC270115P00044500,sell option,1,,0.56,"unfilled for 49 min, price lowered to 0.56",77d2ae39-457f-4a19-b406-50780ec162c3,pending_new
