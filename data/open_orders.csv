@@ -1,1 +1,2 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-21T14:30:20,momo,QQQ,sell,market,9,,,day,new
