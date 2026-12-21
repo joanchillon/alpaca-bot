@@ -1,6 +1,6 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-21T14:35:13,86721b4d,XOM,sell,stop,6,,154.62,day,new
 2026-12-21T14:35:17,day,MO,buy,stop,13,,76.68,day,new
-2026-12-21T14:35:13,day,XOM,buy,stop,6,,154.98,day,new
 2026-12-21T14:35:12,day,GOOGL,buy,stop,3,,296.66,day,new
 2026-12-21T14:35:10,day,BABA,buy,stop,11,,86.06,day,new
 2026-12-21T14:35:08,day,GM,buy,stop,11,,87.68,day,new

@@ -45,9 +45,9 @@
  "last_daily": "2026-12-18",
  "last_equity_hour": "2026-12-21 14",
  "last_fill_ids": [
-  "20261221094554716::39b388ba-6b0b-47e9-8d99-435f046a3783"
+  "20261221094840006::6dfdea89-42fb-4cb8-a44f-28ff5986bd1a"
  ],
- "last_fill_time": "2026-12-21T14:45:54.716732Z",
+ "last_fill_time": "2026-12-21T14:48:40.006949Z",
  "last_options": "2026-12-18",
  "last_sweep": "2026-12-18",
  "last_swing": "2026-12-18",
@@ -55,7 +55,8 @@
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
-  "UUP": "sweep"
+  "UUP": "sweep",
+  "XOM": "day"
  },
  "pension": {},
  "start_equity": 100000.0,
