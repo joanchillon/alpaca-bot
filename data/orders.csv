@@ -46,3 +46,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-21 16:42:01,options,BAC270115P00044500,sell option,1,,0.5,"unfilled for 49 min, price lowered to 0.5",eea6adf2-a05f-48ac-952d-28c0bc8817ee,pending_new
 2026-12-21 20:52:57,sweep,SGOV,buy,146,,,"idle cash to T-bills ($14,644)",43b6fa4e-436c-420a-860f-72d430f7ac0e,pending_new
 2026-12-22 15:04:21,options,T270129P00022500,sell option,1,,0.34,"cash secured put 22.5 strike, 38 days, 15% a year",e01a0a8a-a62c-40aa-bea3-1af0e779cd11,pending_new
+2026-12-22 15:54:21,options,T270129P00022500,sell option,1,,0.31,"unfilled for 49 min, price lowered to 0.31",ebe089d7-d86d-4ad7-82cb-052d08d37428,pending_new
