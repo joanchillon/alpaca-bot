@@ -86,7 +86,7 @@ f9ffcca2,arrival,sip,1,3.81,3.836,68.571,72.381,72.381,72.381,,369.748,"paper (s
 fa8cb89f,arrival,crypto,1,1.358,3.806,-0.0,3.806,3.806,3.806,,0.003,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 fec824df,arrival,sip,1,0.851,0.567,0.284,0.851,0.851,0.851,,2.985,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 ibs,close,iex,1,,,,-0.999,-0.999,-0.999,,862.875,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
-momo,arrival,sip,19,0.313,0.463,-0.0,1.409,1.825,6.172,,4.282,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
+momo,arrival,sip,20,0.488,0.501,0.0,1.477,1.826,6.172,,3.909,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 momo,close,iex,2,,,,1.401,1.401,2.803,,714.111,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 options,none,,7,,,,,,,,0.062,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 sweep,arrival,sip,10,0.498,0.498,0.0,0.498,0.714,1.665,0.0,3.828,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
