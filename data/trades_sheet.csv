@@ -1,14 +1,14 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-22 15:05,Day trading (QQQ momentum),PSQ,PSQ shares,550.0,27.21,14965.5,Open,,,-49.5,-0.0033
-2026-12-22 14:35,Day trading (stocks in play),BABA,BABA shares,12.0,83.3183,999.82,Open,,,5.78,0.0058
-2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,146.0,100.3,14643.8,Open,,,1.46,0.0001
+2026-12-22 15:05,Day trading (QQQ momentum),PSQ,PSQ shares,550.0,27.21,14965.5,Open,,,-71.5,-0.0048
+2026-12-22 14:35,Day trading (stocks in play),BABA,BABA shares,12.0,83.3183,999.82,Open,,,4.58,0.0046
+2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,146.0,100.3,14643.8,Open,,,1.45,0.0001
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-12.0,-0.2264
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,182.61,0.0435
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-24.24,-0.0024
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,185.22,0.0441
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-24.25,-0.0024
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.36,-0.0017
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,54.87,0.0119
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,54.12,0.0118
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-58.9,-0.0128
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-41.56,-0.0141
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-39.96,-0.0135
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,9.0,0.2647
 2026-12-22 14:42,Day trading (stocks in play),GILD,GILD shares,6.0,162.62,975.72,Lost,2026-12-22 14:43,162.11,-3.06,-0.0031
 2026-12-22 14:37,Day trading (stocks in play),PLTR,PLTR shares,4.0,205.99,823.96,Lost,2026-12-22 14:39,204.935,-4.22,-0.0051
