@@ -4,4 +4,3 @@ created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
 2026-12-22T14:35:17,day,ADP,buy,stop,3,,315.55,day,new
 2026-12-22T14:35:13,day,MDT,buy,stop,10,,93.7,day,new
 2026-12-22T14:35:11,day,DHR,buy,stop,4,,240.36,day,new
-2026-12-22T14:35:09,day,GILD,buy,stop,6,,162.62,day,new
