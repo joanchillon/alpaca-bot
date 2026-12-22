@@ -1,7 +1,7 @@
 symbol,strategy,qty,avg_entry_price
 BAC270115P00044500,options,-1,0.53
 IVV,ibs,6,700.41
-SGOV,sweep,255,100.404666
+SGOV,sweep,255,100.404667
 SH,sweep,137,33.57
 SOFI270115P00012000,options,-1,0.34
 SPY,calm,4,738.51
