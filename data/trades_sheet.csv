@@ -5,9 +5,9 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,189.24,0.045
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,101.0,100.55,10155.55,Open,,,-24.24,-0.0024
 2026-12-07 20:52,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.48,803.84,Open,,,-1.36,-0.0017
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,46.58,0.0101
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,137.0,33.57,4599.09,Open,,,49.32,0.0107
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,153.0,30.04,4596.12,Open,,,-52.02,-0.0113
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-37.08,-0.0126
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-37.96,-0.0129
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Open,,,9.0,0.2647
 2026-12-22 14:35,Day trading (stocks in play),BABA,BABA shares,12.0,83.3183,999.82,Won,2026-12-22 20:45,84.4883,14.04,0.014
 2026-12-22 17:05,Day trading (QQQ momentum),PSQ,PSQ shares,548.0,27.28,14949.44,Lost,2026-12-22 18:05,27.23,-27.4,-0.0018
