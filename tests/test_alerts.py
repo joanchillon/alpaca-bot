@@ -121,3 +121,31 @@ def test_loop_watchdog_ping_only_when_set(tmp_path, url):
         assert log.read_text().count("CURL") == 1 and url in log.read_text()
     else:
         assert not log.exists()
+
+
+@pytest.mark.skipif(BASH is None, reason="needs bash")
+@pytest.mark.parametrize("listed, action", [
+    ("", "issue create"),                                         # no open alert issue: open one
+    ("7\tAlpaca CRITICAL", "issue comment 7"),                    # the bot's own issue: comment on it
+    ("8\tAlpaca CRITICAL (copy)\n9\tRe: Alpaca CRITICAL", "issue create"),  # look-alike titles never hold it back
+])
+def test_loop_alert_uses_only_the_bots_own_issue(tmp_path, listed, action):
+    """alert() asks GitHub only for issues the bot opened, and takes only an exact title match."""
+    src = open(os.path.join(ROOT, "scripts", "loop.sh"), encoding="utf-8").read()
+    func = src[src.index("alert() {"):src.index("\n}\n", src.index("alert() {")) + 3]
+    fake = tmp_path / "gh"
+    fake.write_text('#!/usr/bin/env bash\necho "ARGS $*" >> "$LOG"\n'
+                    'if [ "$2" = "list" ]; then printf "%b" "$LISTED"; [ -n "$LISTED" ] && echo; fi\nexit 0\n')
+    fake.chmod(0o755)
+    body = tmp_path / "b.md"
+    body.write_text("* problem\n")
+    log = tmp_path / "log"
+    script = tmp_path / "t.sh"
+    script.write_text(func.replace("\r\n", "\n") + f'\nalert "Alpaca CRITICAL" "{body.as_posix()}" yes no\n')
+    env = dict(os.environ, PATH=f"{tmp_path.as_posix()}:{os.environ.get('PATH', '')}", LOG=log.as_posix(),
+               GITHUB_REPOSITORY="o/r", GITHUB_REPOSITORY_OWNER="owner", LISTED=listed.replace("\t", "\\t"))
+    subprocess.run([BASH, script.as_posix()], env=env, check=True, cwd=tmp_path)
+    out = log.read_text()
+    assert "--author app/github-actions" in out
+    assert f"ARGS {action}" in out
+    assert out.count("ARGS issue create") + out.count("ARGS issue comment") == 1
