@@ -13,7 +13,9 @@ git config user.email "alpaca-bot@users.noreply.github.com"
 alert() {   # $1 title, $2 file, $3 comment on an open issue (yes/no), $4 mention the owner (yes/no)
   local body=/tmp/alert_body.md
   { cat "$2"; [ "$4" = "yes" ] && { echo; echo "@$GITHUB_REPOSITORY_OWNER"; }; } > "$body"
-  n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title $1" --json number --jq '.[0].number // empty')
+  # Only an open issue the bot itself opened, with exactly this title: an issue someone else opens never silences alerts.
+  n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --search "in:title $1" \
+        --json number,title --jq '.[] | "\(.number)\t\(.title)"' | awk -F'\t' -v t="$1" '$2 == t { print $1; exit }')
   if [ -n "$n" ]; then
     [ "$3" = "yes" ] && gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file "$body"
   else

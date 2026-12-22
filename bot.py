@@ -603,6 +603,8 @@ def main(now=None):
 
     save_state(state_path, state)
 
+    for e in errors:
+        print("ERROR:", e)                    # also in the run log, even while an open issue holds new alerts back
     alert = os.environ.get("ALERT_FILE")
     if errors and alert:
         with open(alert, "w") as f:

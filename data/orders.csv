@@ -40,3 +40,8 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-15 20:56:36,sweep,SGOV,sell,41,,,back to cash: strategies need it,b1c679d2-0ef4-4ccb-b024-c6bc266e41a2,pending_new
 2026-12-17 20:54:33,sweep,SGOV,sell,146,,,back to cash: strategies need it,245971fd-8d57-49e3-aaa4-91cfb0f106f7,pending_new
 2026-12-18 15:55:46,options,BAC261231P00045000,buy option,1,,0.3,"50% of premium earned, buying back",166269c1-06e6-413a-bed1-7e024daa1e3e,pending_new
+2026-12-21 14:37:02,options,T270115P00022000,buy option,1,,0.19,"50% of premium earned, buying back",e70d93da-d81b-4f74-8741-5755c6064973,pending_new
+2026-12-21 15:02:01,options,BAC270115P00044500,sell option,1,,0.62,"cash secured put 44.5 strike, 25 days, 21% a year",c2dd4c95-9318-423e-82a7-19ecdc3b9a3d,pending_new
+2026-12-21 15:52:01,options,BAC270115P00044500,sell option,1,,0.56,"unfilled for 49 min, price lowered to 0.56",77d2ae39-457f-4a19-b406-50780ec162c3,pending_new
+2026-12-21 16:42:01,options,BAC270115P00044500,sell option,1,,0.5,"unfilled for 49 min, price lowered to 0.5",eea6adf2-a05f-48ac-952d-28c0bc8817ee,pending_new
+2026-12-21 20:52:57,sweep,SGOV,buy,146,,,"idle cash to T-bills ($14,644)",43b6fa4e-436c-420a-860f-72d430f7ac0e,pending_new
