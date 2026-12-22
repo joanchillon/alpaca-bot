@@ -41,8 +41,8 @@
   "stuck-QQQ-2026-12-17": "2026-12-17 21:19",
   "stuck-QQQ-2026-12-18": "2026-12-18 21:16"
  },
- "last_calm": "2026-12-21",
- "last_daily": "2026-12-21",
+ "last_calm": "2026-12-22",
+ "last_daily": "2026-12-22",
  "last_equity_hour": "2026-12-22 20",
  "last_fill_ids": [
   "20261222130527501::9a1c325c-a7e4-4110-89ac-7e2eb7c75ae8"
@@ -50,7 +50,7 @@
  "last_fill_time": "2026-12-22T18:05:27.501264Z",
  "last_options": "2026-12-22",
  "last_sweep": "2026-12-21",
- "last_swing": "2026-12-21",
+ "last_swing": "2026-12-22",
  "owned": {
   "BABA": "day",
   "SGOV": "sweep",
