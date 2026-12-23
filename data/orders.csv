@@ -47,3 +47,16 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-21 20:52:57,sweep,SGOV,buy,146,,,"idle cash to T-bills ($14,644)",43b6fa4e-436c-420a-860f-72d430f7ac0e,pending_new
 2026-12-22 15:04:21,options,T270129P00022500,sell option,1,,0.34,"cash secured put 22.5 strike, 38 days, 15% a year",e01a0a8a-a62c-40aa-bea3-1af0e779cd11,pending_new
 2026-12-22 15:54:21,options,T270129P00022500,sell option,1,,0.31,"unfilled for 49 min, price lowered to 0.31",ebe089d7-d86d-4ad7-82cb-052d08d37428,pending_new
+2026-12-23 20:26:55,sweep,SGOV,sell,13,,,"cash for a purchase ($1,219)",d8352bde-0d72-4754-967e-af8ebc99e263,pending_new
+2026-12-23 20:26:55,swing,PANW,buy,3,,,"55 day closing high, 3 month momentum +27%",d4edcbf1-c5f9-4da7-9bbe-eaa58d5a17a5,pending_new
+2026-12-23 20:26:55,sweep,SGOV,sell,17,,,"cash for a purchase ($1,679)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,sweep,UUP,sell,58,,,"cash for a purchase ($1,679)",b1ee0b06-3018-4679-94b1-c004e4713fc6,pending_new
+2026-12-23 20:26:55,swing,V,buy,4,,,"55 day closing high, 3 month momentum +20%",5b7a48a6-0d38-495d-9307-3ee86768a295,pending_new
+2026-12-23 20:26:55,sweep,SGOV,sell,21,,,"cash for a purchase ($2,041)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,sweep,UUP,sell,70,,,"cash for a purchase ($2,041)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,sweep,SH,sell,62,,,"cash for a purchase ($2,041)",88d47ad1-3b6a-4cbc-9e63-e5e9617d6ac8,pending_new
+2026-12-23 20:26:55,swing,RTX,buy,9,,,"55 day closing high, 3 month momentum +11%",fd64f7ce-d990-4f2f-9c24-4f67b666b8f2,pending_new
+2026-12-23 20:26:55,sweep,SGOV,sell,17,,,"cash for a purchase ($1,642)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,sweep,UUP,sell,56,,,"cash for a purchase ($1,642)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,sweep,SH,sell,50,,,"cash for a purchase ($1,642)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:26:55,swing,VZ,buy,37,,,"55 day closing high, 3 month momentum +9%",c0fb314d-f956-42dd-9f5a-1bf47da114c0,pending_new

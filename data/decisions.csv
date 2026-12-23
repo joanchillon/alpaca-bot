@@ -11,3 +11,16 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-21 20:53:07.585,main,sweep,SGOV,buy,market,day,146,,,,100.3,2026-12-21T20:45:42.860382933Z,latest_trade,sweep-SGOV-20261221205257,pending_new,69,
 2026-12-22 15:04:27.599,main,options,T270129P00022500,sell,limit,day,1,,0.34,,,,none,options-T270129P00022500-20261222150421,pending_new,70,
 2026-12-22 15:54:28.790,main,options,T270129P00022500,sell,limit,day,1,,0.31,,,,none,options-T270129P00022500-20261222155421,pending_new,70,
+2026-12-23 20:26:57.813,main,sweep,SGOV,sell,market,day,13,,,,,,none,sweep-SGOV-20261223202655,pending_new,71,
+2026-12-23 20:26:59.968,main,swing,PANW,buy,market,day,3,,,,496.47,2026-12-23T20:26:27.694109782Z,latest_trade,swing-PANW-20261223202655,pending_new,78,
+2026-12-23 20:27:00.034,main,sweep,SGOV,sell,market,day,17,,,,,,none,sweep-SGOV-20261223202655,error,66,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:00.134,main,sweep,UUP,sell,market,day,58,,,,,,none,sweep-UUP-20261223202655,pending_new,100,
+2026-12-23 20:27:02.499,main,swing,V,buy,market,day,4,,,,440.94,2026-12-23T20:26:25.180364125Z,latest_trade,swing-V-20261223202655,pending_new,124,
+2026-12-23 20:27:02.582,main,sweep,SGOV,sell,market,day,21,,,,,,none,sweep-SGOV-20261223202655,error,83,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:02.773,main,sweep,UUP,sell,market,day,70,,,,,,none,sweep-UUP-20261223202655,error,191,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:02.861,main,sweep,SH,sell,market,day,62,,,,,,none,sweep-SH-20261223202655,pending_new,87,
+2026-12-23 20:27:05.068,main,swing,RTX,buy,market,day,9,,,,208.81,2026-12-23T20:26:10.327058882Z,latest_trade,swing-RTX-20261223202655,pending_new,103,
+2026-12-23 20:27:05.154,main,sweep,SGOV,sell,market,day,17,,,,,,none,sweep-SGOV-20261223202655,error,86,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:05.307,main,sweep,UUP,sell,market,day,56,,,,,,none,sweep-UUP-20261223202655,error,153,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:05.412,main,sweep,SH,sell,market,day,50,,,,,,none,sweep-SH-20261223202655,error,104,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
+2026-12-23 20:27:07.609,main,swing,VZ,buy,market,day,37,,,,50.85,2026-12-23T20:26:51.573976809Z,latest_trade,swing-VZ-20261223202655,pending_new,75,
