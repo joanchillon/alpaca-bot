@@ -2,15 +2,15 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,-2.59,-0.0014
 2026-12-23 20:27,Swing,RTX,RTX shares,9.0,208.81,1879.29,Open,,,-14.59,-0.0078
 2026-12-23 20:27,Swing,V,V shares,4.0,440.94,1763.76,Open,,,-0.96,-0.0005
-2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,2.55,0.0017
+2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,4.54,0.003
 2026-12-22 15:54,Options wheel,T270129P00022500,"T put $22.5, expires 2027-01-29",-1.0,0.33,33.0,Open,,,-4.0,-0.1212
-2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,146.0,100.3,14643.8,Open,,,2.92,0.0002
+2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,146.0,100.3,14643.8,Open,,,3.21,0.0002
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-1.0,-0.0189
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,226.62,0.0539
-2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,96.0,100.55,9652.8,Open,,,-22.08,-0.0023
+2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,96.0,100.55,9652.8,Open,,,-21.89,-0.0023
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,-17.25,-0.0069
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-29.37,-0.0103
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-12.36,-0.0042
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-11.6,-0.0039
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Won,2026-12-23 20:57,0.17,17.0,0.5
 2026-12-23 15:29,Day trading (stocks in play),DIS,DIS shares,7.0,134.6,942.2,Lost,2026-12-23 20:45,134.6,0.0,0.0
 2026-12-23 14:37,Day trading (stocks in play),PLD,PLD shares,7.0,130.43,913.01,Won,2026-12-23 20:45,131.6643,8.64,0.0095
