@@ -45,13 +45,14 @@
  "last_daily": "2026-12-22",
  "last_equity_hour": "2026-12-23 14",
  "last_fill_ids": [
-  "20261223093522354::88f67ad1-e6cc-412a-a81b-274bf7a57684"
+  "20261223093936911::1d5bb9ae-603b-42bc-a1e6-4c26f9b2bd71"
  ],
- "last_fill_time": "2026-12-23T14:35:22.354413Z",
+ "last_fill_time": "2026-12-23T14:39:36.911636Z",
  "last_options": "2026-12-22",
  "last_sweep": "2026-12-22",
  "last_swing": "2026-12-22",
  "owned": {
+  "PLD": "day",
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
