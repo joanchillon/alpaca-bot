@@ -48,24 +48,21 @@
  "last_daily": "2026-12-23",
  "last_equity_hour": "2026-12-23 20",
  "last_fill_ids": [
-  "20261223152710176::c37909df-699d-4722-94bb-269908cb306d"
+  "20261223154515570::ab7a31bd-f166-418d-af76-0e2189c87c2c"
  ],
- "last_fill_time": "2026-12-23T20:27:10.176286Z",
+ "last_fill_time": "2026-12-23T20:45:15.570323Z",
  "last_options": "2026-12-23",
  "last_sweep": "2026-12-22",
  "last_swing": "2026-12-23",
  "owned": {
-  "DIS": "day",
   "PANW": "swing",
-  "PLD": "day",
   "RTX": "swing",
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
   "UUP": "sweep",
   "V": "swing",
-  "VZ": "swing",
-  "XOM": "day"
+  "VZ": "swing"
  },
  "pension": {},
  "start_equity": 100000.0,

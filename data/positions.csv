@@ -1,9 +1,7 @@
 symbol,strategy,qty,avg_entry_price
 BAC270115P00044500,options,-1,0.53
-DIS,day,7,134.6
 IVV,ibs,6,700.41
 PANW,swing,3,496.33
-PLD,day,7,130.43
 RTX,swing,9,208.81
 SGOV,sweep,242,100.404667
 SH,sweep,75,33.57
@@ -13,4 +11,3 @@ T270129P00022500,options,-1,0.33
 UUP,sweep,95,30.04
 V,swing,4,440.94
 VZ,swing,37,50.86
-XOM,day,6,158.213333
