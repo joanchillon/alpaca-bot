@@ -236,3 +236,14 @@ c2424fe6-2f3e-43c1-a9a3-ab5fd12c7c9b,2026-12-23 14:35:22.292,2026-12-23 14:36:42
 be4663e2-bf61-43f1-8a3b-bfced7e2e5e2,2026-12-23 14:35:23.646,2026-12-23 15:29:19.975,day,DIS,us_equity,buy,stop,day,7,arrival,sip,5.239,0.743,72.594,73.342,3236.328,,paper
 5ab1e255-5032-454b-9958-843dfcb41ea2,2026-12-23 14:36:42.555,2026-12-23 14:39:36.911,7cfb063b,DKNG,us_equity,sell,stop,day,57,arrival,sip,2.893,8.723,52.068,60.746,174.357,,paper
 6f57eba4-5632-41fb-b942-a76fae9ca13c,2026-12-23 19:35:22.037,2026-12-23 19:35:24.958,momo,QQQ,us_equity,buy,market,day,21,arrival,sip,0.148,0.349,-0.37,-0.021,2.92,,paper
+8feb32cc-bde3-4e4b-8bc7-e80696ba1210,2026-12-23 20:05:21.952,2026-12-23 20:05:22.785,momo,QQQ,us_equity,sell,market,day,21,arrival,sip,0.222,0.148,-0.074,0.074,0.832,,paper
+d8352bde-0d72-4754-967e-af8ebc99e263,2026-12-23 20:26:57.788,2026-12-23 20:26:59.588,sweep,SGOV,us_equity,sell,market,day,13,arrival,sip,,,,,1.8,,paper
+d4edcbf1-c5f9-4da7-9bbe-eaa58d5a17a5,2026-12-23 20:26:59.943,2026-12-23 20:27:01.421,swing,PANW,us_equity,buy,market,day,3,arrival,sip,3.225,3.225,0.0,3.225,1.478,-2.82,paper
+b1ee0b06-3018-4679-94b1-c004e4713fc6,2026-12-23 20:27:00.108,2026-12-23 20:27:03.245,sweep,UUP,us_equity,sell,market,day,58,arrival,sip,1.681,1.681,-0.0,1.681,3.137,,paper
+5b7a48a6-0d38-495d-9307-3ee86768a295,2026-12-23 20:27:02.466,2026-12-23 20:27:04.288,swing,V,us_equity,buy,market,day,4,arrival,sip,1.021,0.907,0.113,1.021,1.821,0.0,paper
+88d47ad1-3b6a-4cbc-9e63-e5e9617d6ac8,2026-12-23 20:27:02.836,2026-12-23 20:27:04.250,sweep,SH,us_equity,sell,market,day,62,arrival,sip,1.495,1.495,-0.0,1.495,1.414,,paper
+fd64f7ce-d990-4f2f-9c24-4f67b666b8f2,2026-12-23 20:27:05.044,2026-12-23 20:27:06.458,swing,RTX,us_equity,buy,market,day,9,arrival,sip,1.197,1.197,0.0,1.197,1.414,0.0,paper
+c0fb314d-f956-42dd-9f5a-1bf47da114c0,2026-12-23 20:27:07.621,2026-12-23 20:27:10.176,swing,VZ,us_equity,buy,market,day,37,arrival,sip,0.983,0.983,0.0,0.983,2.555,1.967,paper
+b6b39047-eb2e-4647-a786-cff7bf013ff7,2026-12-23 20:45:09.018,2026-12-23 20:45:11.081,day,XOM,us_equity,sell,market,day,6,arrival,sip,0.628,0.628,0.628,1.256,2.063,,paper
+cb8734aa-bcdf-43af-ade7-1170e721e5a5,2026-12-23 20:45:11.388,2026-12-23 20:45:15.177,day,PLD,us_equity,sell,market,day,7,arrival,sip,1.519,1.193,-0.0,1.193,3.789,,paper
+fac3dddd-655d-435a-98f4-6bfccb066736,2026-12-23 20:45:12.293,2026-12-23 20:45:15.570,day,DIS,us_equity,sell,market,day,7,arrival,sip,1.114,0.743,0.371,1.114,3.277,,paper
