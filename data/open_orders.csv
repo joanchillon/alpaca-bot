@@ -1,4 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-23T14:35:16,5f690300,DIS,sell,stop,7,,134.3,day,new
 2026-12-23T14:35:12,6cc7e016,PLD,sell,stop,7,,130.08,day,new
 2026-12-23T14:35:10,86c2814a,XOM,sell,stop,6,,157.79,day,new
-2026-12-23T14:35:16,day,DIS,buy,stop,7,,134.58,day,new
