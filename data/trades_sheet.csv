@@ -1,17 +1,17 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-1.0,-0.0333
-2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,13.69,0.0073
+2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,14.43,0.0077
 2026-12-23 20:27,Swing,RTX,RTX shares,9.0,208.81,1879.29,Open,,,21.21,0.0113
-2026-12-23 20:27,Swing,V,V shares,4.0,440.94,1763.76,Open,,,25.48,0.0144
-2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,15.94,0.0107
+2026-12-23 20:27,Swing,V,V shares,4.0,440.94,1763.76,Open,,,24.24,0.0137
+2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,18.06,0.0121
 2026-12-22 15:54,Options wheel,T270129P00022500,"T put $22.5, expires 2027-01-29",-1.0,0.33,33.0,Open,,,2.0,0.0606
 2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,146.0,100.3,14643.8,Open,,,10.22,0.0007
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,10.0,0.1887
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,250.14,0.0595
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,249.36,0.0593
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,96.0,100.55,9652.8,Open,,,-17.28,-0.0018
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,-29.25,-0.0116
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-34.2,-0.012
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,2.12,0.0007
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,1.8,0.0006
 2026-12-24 14:35,Day trading (stocks in play),MDT,MDT shares,10.0,93.75,937.5,Won,2026-12-24 17:45,94.26,5.1,0.0054
 2026-12-03 16:40,Options wheel,SOFI270115P00012000,"SOFI put $12, expires 2027-01-15",-1.0,0.34,34.0,Won,2026-12-23 20:57,0.17,17.0,0.5
 2026-12-23 15:29,Day trading (stocks in play),DIS,DIS shares,7.0,134.6,942.2,Lost,2026-12-23 20:45,134.6,0.0,0.0
