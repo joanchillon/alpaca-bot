@@ -61,3 +61,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-23 20:26:55,sweep,SH,sell,50,,,"cash for a purchase ($1,642)",,"error: Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
 2026-12-23 20:26:55,swing,VZ,buy,37,,,"55 day closing high, 3 month momentum +9%",c0fb314d-f956-42dd-9f5a-1bf47da114c0,pending_new
 2026-12-23 20:56:55,options,SOFI270115P00012000,buy option,1,,0.19,"50% of premium earned, buying back",dc874e64-f7df-4841-80a6-d33a313d7c55,pending_new
+2026-12-24 15:03:46,options,SOFI270122P00012500,sell option,1,,0.28,"cash secured put 12.5 strike, 29 days, 28% a year",2d2de84d-7977-4744-b9da-ad988224f548,pending_new

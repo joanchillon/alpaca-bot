@@ -25,3 +25,4 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-23 20:27:05.412,main,sweep,SH,sell,market,day,50,,,,,,none,sweep-SH-20261223202655,error,104,"Alpaca HTTP 422: {""code"":40010001,""message"":""client_order_id must be unique""}"
 2026-12-23 20:27:07.609,main,swing,VZ,buy,market,day,37,,,,50.85,2026-12-23T20:26:51.573976809Z,latest_trade,swing-VZ-20261223202655,pending_new,75,
 2026-12-23 20:57:12.195,main,options,SOFI270115P00012000,buy,limit,day,1,,0.19,,,,none,options-SOFI270115P00012000-20261223205655,pending_new,75,
+2026-12-24 15:03:51.268,main,options,SOFI270122P00012500,sell,limit,day,1,,0.28,,,,none,options-SOFI270122P00012500-20261224150346,pending_new,23,
