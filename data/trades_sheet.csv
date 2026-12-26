@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-32.37,-0.0099
+2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-31.91,-0.0097
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-1.0,-0.0333
 2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,15.91,0.0085
 2026-12-23 20:27,Swing,RTX,RTX shares,9.0,208.81,1879.29,Open,,,23.13,0.0123
@@ -10,7 +10,7 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,10.0,0.1887
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,254.82,0.0606
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,96.0,100.55,9652.8,Open,,,-17.28,-0.0018
-2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.02,0.1262
+2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.03,0.1263
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,-30.75,-0.0122
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-34.2,-0.012
 2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,6.88,0.0023
