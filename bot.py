@@ -219,6 +219,7 @@ class Ctx:
         DAY_SYMS.update(norm(o["symbol"]) for o in self.orders if str(o.get("client_order_id", "")).startswith("day-"))
         self.spent = defaultdict(float)
         self.cache = {}
+        self.swept = defaultdict(int)     # {symbol: shares} of the T-bill fund and crisis sleeve sold this run for cash
         self.new_orders = []      # placed this run; their cost is in self.spent, not in used()
         self.log = []
         self.data_dir = DATA
@@ -276,8 +277,11 @@ class Ctx:
                          limit, reason, order_id, status])
         print(f"[{strategy}] {action} {symbol} qty={qty} notional={notional} limit={limit}: {reason} -> {status}")
 
-    def _cid(self, strategy, symbol):
-        return f"{strategy}-{norm(symbol)}-{self.now:%Y%m%d%H%M%S}"[:48]
+    def _cid(self, strategy, symbol, purpose=""):
+        """One id per order of the run. `purpose` tells apart several orders of one strategy in one symbol in the same
+        run (the sales that raise cash, one per purchase). No counter: the same order sent again gets the same id, so
+        the broker refuses a double."""
+        return f"{strategy}-{norm(symbol)}-{self.now:%Y%m%d%H%M%S}{'-' + purpose if purpose else ''}"[:48]
 
     # ------------------------------------------------------------ actions
     def buy(self, strategy, symbol, qty=None, notional=None, est_price=0.0, reason="", time_in_force="day", **extra):
@@ -292,7 +296,7 @@ class Ctx:
             self.equity * (sum(S.ALLOC.get(k, 0) for k in S.SWEEP_KEEP_FOR))
         short = cost - (self.real_cash - keep)          # leave the server's money (day, momo, ibs...) in cash
         if short > 0 and self.sweep_value > 0:
-            self.raise_cash(min(short, self.sweep_value))
+            self.raise_cash(min(short, self.sweep_value), f"{strategy}-{norm(symbol)}")
         try:
             res = orders.submit(self, strategy, order, est_price=est_price)
         except Exception as e:
@@ -333,8 +337,9 @@ class Ctx:
                 self._day_today = set()
         return self._day_today
 
-    def raise_cash(self, need):
-        """Sell enough of the T-bill fund (then the crisis sleeve) for a purchase (market hours only)."""
+    def raise_cash(self, need, purpose):
+        """Sell enough of the T-bill fund (then the crisis sleeve) for a purchase (market hours only).
+        purpose: the purchase it pays for ("swing-PANW"); it goes in the sale's order id."""
         if not self.market_open:
             return
         left = need * 1.01
@@ -342,21 +347,23 @@ class Ctx:
             if left <= 0 or sym not in self.positions:
                 continue
             px = float(self.positions[sym].get("current_price") or 0)
-            held = int(float(self.positions[sym]["qty"]))
+            held = int(float(self.positions[sym]["qty"])) - self.swept[sym]     # positions are from the run's start
             if px <= 0 or held < 1:
                 continue
             qty = min(held, math.ceil(left / px))
-            if self.sell("sweep", sym, qty, f"cash for a purchase (${need:,.0f})"):
+            if self.sell("sweep", sym, qty, f"cash for a purchase (${need:,.0f})", purpose):
+                self.swept[sym] += qty
                 left -= qty * px
                 self.sweep_value = max(0.0, self.sweep_value - qty * px)
         time.sleep(2)
         self.real_cash = max(float(self.api.account()["cash"]), 0.0)
 
-    def sell(self, strategy, symbol, qty, reason):
+    def sell(self, strategy, symbol, qty, reason, purpose=""):
         """Sell part of a position (market order)."""
         try:
             res = orders.submit(self, strategy, {"symbol": norm(symbol), "qty": str(qty), "side": "sell", "type": "market",
-                                                 "time_in_force": "day", "client_order_id": self._cid(strategy, symbol)})
+                                                 "time_in_force": "day",
+                                                 "client_order_id": self._cid(strategy, symbol, purpose)})
         except Exception as e:
             self._record(strategy, symbol, "sell", qty, "", "", reason, "", f"error: {e}")
             return False
