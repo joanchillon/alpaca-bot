@@ -17,11 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - run: pip install -q requests pandas numpy
+      - run: pip install -q -r requirements-research.txt
       - name: Check the data only keys are set
         env:
           ALPACA_DATA_KEY_ID: ${{ secrets.ALPACA_DATA_KEY_ID }}
@@ -32,7 +32,7 @@ jobs:
             exit 1
           fi
       - name: Restore market data cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.btcache
           key: btcache-v1-${{ github.run_id }}
@@ -44,7 +44,7 @@ jobs:
         run: python backtest/run.py backtest/request.json
       - name: Save market data cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.btcache
           key: btcache-v1-${{ github.run_id }}
@@ -52,7 +52,7 @@ jobs:
       # and this repo is public. Download them with `gh run download <run id>` within 3 days.
       - name: Keep the results as a run artifact (never committed)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: backtest-results-${{ github.run_id }}
           path: results/
