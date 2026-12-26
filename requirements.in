@@ -1,0 +1,4 @@
+# Inputs for requirements.txt, which pins every package with its exact version and hashes (DECISIONS #44).
+# To update: pip-compile -q --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url --no-header --annotation-style line -o requirements.txt requirements.in
+# Then copy requirements.txt to server/requirements.txt (a test checks they match), and compile the other two.
+requests
