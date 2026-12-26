@@ -6,6 +6,7 @@ if the signal fund sits in the bottom 25% of today's range so far, buy at the cl
 (market on close order) and sell at the next open (market on open order).
 Money: the day trading budgets (day + momo), which are idle overnight, minus anything
 those two still hold at 15:45. Order ids start with "overnight-".
+On an early close day the decision moves with the close: 12:45 for a 13:00 close (DECISIONS #47).
 """
 
 import math
@@ -18,7 +19,10 @@ import settings as S
 from alpaca_api import Alpaca, AlpacaError
 
 ET = ZoneInfo("America/New_York")
-DECIDE_FROM, DECIDE_UNTIL = time(15, 45, 20), time(15, 49, 0)     # closing orders are accepted until 15:50
+# before the close: 15:45:20 to 15:49 on a normal day (closing orders are accepted until 10 minutes before)
+DECIDE_FROM, DECIDE_UNTIL = timedelta(minutes=14, seconds=40), timedelta(minutes=11)
+SIGNAL_CUT = timedelta(minutes=15)          # the signal reads the bars up to here: 15:45 on a normal day
+MIN_BARS = 0.8                              # share of those bars it needs: 60 of 75 on a normal day
 SELL_FROM, SELL_UNTIL = time(8, 0), time(9, 27)                    # opening orders until 9:28
 
 
@@ -72,7 +76,7 @@ class Overnight:
         closes = closes[-199:] + [last]
         return last > sum(closes) / len(closes)
 
-    def decide(self, today):
+    def decide(self, today, close_et):
         from switch import paused
         if paused():
             log("paused: no overnight buys")
@@ -81,7 +85,8 @@ class Overnight:
             log("SPY below its 200 day average: no overnight holds")
             return
         start = datetime.combine(today, time(9, 30), ET)
-        cutoff = datetime.combine(today, time(15, 45), ET)
+        cutoff = close_et - SIGNAL_CUT
+        need = math.ceil(MIN_BARS * ((cutoff - start) // timedelta(minutes=5)))
         signals = list(S.OVERNIGHT_SYMBOLS.values())
         bars = self.api.stock_bars(signals, "5Min", start, self.now())
         picks, size = [], {}
@@ -90,7 +95,7 @@ class Overnight:
                           and b["t"] + timedelta(minutes=5) <= cutoff]
             pos = range_position(today_bars)
             log(f"{read}: {len(today_bars)} bars, position in range {pos if pos is None else round(pos, 2)}")
-            if len(today_bars) >= 60 and (S.OVERNIGHT_WEAK is None or (pos is not None and pos < S.OVERNIGHT_WEAK)):
+            if len(today_bars) >= need and (S.OVERNIGHT_WEAK is None or (pos is not None and pos < S.OVERNIGHT_WEAK)):
                 picks.append(buy)
                 full = getattr(S, "OVERNIGHT_FULL_BELOW", None)
                 size[buy] = 1.0 if full is None or (pos is not None and pos < full) else getattr(S, "OVERNIGHT_ELSE_SIZE", 1.0)
@@ -153,9 +158,10 @@ class Overnight:
             open_orders = {o["symbol"] for o in self.api.open_orders()}
             if any(s not in open_orders for s in self.mine()):
                 self.sell(at_open=False)
-        if not self.decided and DECIDE_FROM <= t <= DECIDE_UNTIL:
+        close_et = datetime.fromisoformat(clock["next_close"]).astimezone(ET)
+        if not self.decided and close_et - DECIDE_FROM <= now <= close_et - DECIDE_UNTIL:
             self.decided = True
-            self.decide(today)
-        elif not self.decided and t > DECIDE_UNTIL:
+            self.decide(today, close_et)
+        elif not self.decided and now > close_et - DECIDE_UNTIL:
             self.decided = True
         return 15
