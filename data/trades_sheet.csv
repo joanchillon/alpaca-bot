@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-26.57,-0.0081
+2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-26.47,-0.0081
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-1.0,-0.0333
 2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,15.91,0.0085
 2026-12-23 20:27,Swing,RTX,RTX shares,9.0,208.81,1879.29,Open,,,23.13,0.0123
