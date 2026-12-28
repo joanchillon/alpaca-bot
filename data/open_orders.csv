@@ -1,1 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-28T20:45:35,ibs,IVV,sell,market,6,,,cls,new
+2026-12-28T20:45:24,overnight,IWM,buy,market,46,,,cls,new
+2026-12-28T20:45:23,overnight,QQQM,buy,market,22,,,cls,new
