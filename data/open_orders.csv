@@ -1,4 +1,4 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
-2026-12-28T14:35:18,day,MSTR,buy,stop,15,,64.07,day,new
-2026-12-28T14:35:12,day,HOOD,buy,stop,13,,75.28,day,new
+2026-12-28T14:35:12,f98779cf,HOOD,sell,stop,13,,74.88,day,new
+2026-12-28T14:35:18,6bc56ba6,MSTR,sell,stop,15,,63.49,day,new
 2026-12-28T14:35:10,day,CCL,buy,stop,33,,30.16,day,new
