@@ -2,7 +2,6 @@ symbol,strategy,qty,avg_entry_price
 BAC270115P00044500,options,-1,0.53
 ETHUSD,crypto,2.057632425,1588.51
 IVV,ibs,6,700.41
-MSTR,day,15,64.1
 PANW,swing,3,496.33
 RTX,swing,9,208.81
 SGOV,sweep,242,100.399174
