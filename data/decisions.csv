@@ -27,3 +27,7 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-23 20:57:12.195,main,options,SOFI270115P00012000,buy,limit,day,1,,0.19,,,,none,options-SOFI270115P00012000-20261223205655,pending_new,75,
 2026-12-24 15:03:51.268,main,options,SOFI270122P00012500,sell,limit,day,1,,0.28,,,,none,options-SOFI270122P00012500-20261224150346,pending_new,23,
 2026-12-26 00:01:21.203,main,crypto,ETH/USD,buy,market,gtc,,3341.35,,,1587.84,,program,crypto-ETHUSD-20261226000115,pending_new,19,
+2026-12-28 20:26:47.036,main,sweep,SGOV,sell,market,day,41,,,,,,none,sweep-SGOV-20261228202646-swing-CMCSA,pending_new,24,
+2026-12-28 20:26:49.086,main,swing,CMCSA,buy,market,day,69,,,,27.49,2026-12-28T20:26:14.051418266Z,latest_trade,swing-CMCSA-20261228202646,pending_new,33,
+2026-12-28 20:26:49.103,main,sweep,SGOV,sell,market,day,23,,,,,,none,sweep-SGOV-20261228202646-swing-MCD,pending_new,16,
+2026-12-28 20:26:51.141,main,swing,MCD,buy,market,day,6,,,,288.975,2026-12-28T20:26:32.981134463Z,latest_trade,swing-MCD-20261228202646,pending_new,22,

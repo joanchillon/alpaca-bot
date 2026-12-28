@@ -63,3 +63,7 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-23 20:56:55,options,SOFI270115P00012000,buy option,1,,0.19,"50% of premium earned, buying back",dc874e64-f7df-4841-80a6-d33a313d7c55,pending_new
 2026-12-24 15:03:46,options,SOFI270122P00012500,sell option,1,,0.28,"cash secured put 12.5 strike, 29 days, 28% a year",2d2de84d-7977-4744-b9da-ad988224f548,pending_new
 2026-12-26 00:01:15,crypto,ETH/USD,buy,,3341.35,,in a 20 day breakout trend,771c1ac1-17f1-4d3c-b93b-de05947187a0,pending_new
+2026-12-28 20:26:46,sweep,SGOV,sell,41,,,"cash for a purchase ($4,035)",c49285c6-90ae-40a1-920e-d4976473e66b,pending_new
+2026-12-28 20:26:46,swing,CMCSA,buy,69,,,"55 day closing high, 3 month momentum +28%",2df5751d-a78e-4891-8552-ec413f2ef9d1,pending_new
+2026-12-28 20:26:46,sweep,SGOV,sell,23,,,"cash for a purchase ($2,256)",11096c51-96c1-4683-879a-3c251e429291,pending_new
+2026-12-28 20:26:46,swing,MCD,buy,6,,,"55 day closing high, 3 month momentum +25%",7cd466bf-ac01-44eb-b3ed-4d4a911196ad,pending_new
