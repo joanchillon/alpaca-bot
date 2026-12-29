@@ -93,5 +93,6 @@ ibs,close,iex,1,,,,-0.999,-0.999,-0.999,,862.875,"paper (simulated fills: a boun
 momo,arrival,sip,23,0.313,0.463,-0.0,1.409,1.67,4.643,,3.536,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 momo,close,iex,2,,,,1.401,1.401,2.803,,714.111,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
 options,none,,9,,,,,,,,0.078,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
-sweep,arrival,sip,15,0.498,0.498,0.0,0.498,0.832,1.665,0.0,2.901,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
-swing,arrival,sip,12,1.819,1.508,0.0,1.819,1.906,3.225,0.0,1.804,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
+overnight,close,iex,1,,,,1.08,1.08,1.08,,867.918,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
+sweep,arrival,sip,19,0.498,0.498,-0.0,0.498,0.753,1.665,0.0,2.901,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
+swing,arrival,sip,15,1.819,1.948,0.0,1.819,1.978,3.225,0.0,1.821,"paper (simulated fills: a bound, not the live cost; iex spread = upper bound)"
