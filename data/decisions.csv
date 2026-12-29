@@ -37,3 +37,4 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-29 20:28:30.502,main,swing,TMO,buy,market,day,2,,,,728.44,2026-12-29T20:28:00.603868007Z,latest_trade,swing-TMO-20261229202825,pending_new,25,
 2026-12-29 20:28:30.527,main,sweep,SGOV,sell,market,day,15,,,,,,none,sweep-SGOV-20261229202825-swing-DHR,pending_new,25,
 2026-12-29 20:28:32.583,main,swing,DHR,buy,market,day,7,,,,239.79,2026-12-29T20:27:43.555847541Z,latest_trade,swing-DHR-20261229202825,pending_new,25,
+2026-12-29 20:53:30.381,main,sweep,SGOV,sell,market,day,32,,,,,,none,sweep-SGOV-20261229205325,pending_new,26,
