@@ -15,7 +15,7 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.03,0.1265
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,-25.13,-0.01
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-24.7,-0.0087
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-0.68,-0.0002
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,0.36,0.0001
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,23.0,100.55,2312.65,Lost,2026-12-28 20:26,100.37,-4.14,-0.0018
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,41.0,100.55,4122.55,Lost,2026-12-28 20:26,100.37,-7.38,-0.0018
 2026-12-28 15:31,Day trading (stocks in play),MSTR,MSTR shares,15.0,64.1,961.5,Lost,2026-12-28 15:44,63.4107,-10.34,-0.0108
