@@ -44,8 +44,8 @@
   "stuck-QQQ-2026-12-17": "2026-12-17 21:19",
   "stuck-QQQ-2026-12-18": "2026-12-18 21:16"
  },
- "last_calm": "2026-12-28",
- "last_daily": "2026-12-28",
+ "last_calm": "2026-12-29",
+ "last_daily": "2026-12-29",
  "last_equity_hour": "2026-12-29 20",
  "last_fill_ids": [
   "20261228152651765::ecfc9318-9210-4fb1-91e0-9533638119fa"
@@ -53,9 +53,11 @@
  "last_fill_time": "2026-12-28T20:26:51.765705Z",
  "last_options": "2026-12-29",
  "last_sweep": "2026-12-28",
- "last_swing": "2026-12-28",
+ "last_swing": "2026-12-29",
  "owned": {
+  "ADP": "swing",
   "CMCSA": "swing",
+  "DHR": "swing",
   "ETHUSD": "crypto",
   "MCD": "swing",
   "PANW": "swing",
@@ -63,6 +65,7 @@
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
+  "TMO": "swing",
   "UUP": "sweep",
   "V": "swing",
   "VZ": "swing"
@@ -70,12 +73,15 @@
  "pension": {},
  "start_equity": 100000.0,
  "swing_peaks": {
+  "ADP": 320.795,
   "CMCSA": 27.49,
-  "MCD": 288.975,
-  "PANW": 499.17,
+  "DHR": 239.79,
+  "MCD": 289.575,
+  "PANW": 507.84,
   "RTX": 210.695,
+  "TMO": 728.44,
   "V": 447.22,
-  "VZ": 51.39
+  "VZ": 51.465
  },
  "wheel_reprice": {
   "date": "2026-12-29"
