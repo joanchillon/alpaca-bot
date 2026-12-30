@@ -48,15 +48,16 @@
  "last_daily": "2026-12-29",
  "last_equity_hour": "2026-12-30 14",
  "last_fill_ids": [
-  "20261229155958219::257823e4-89bd-4cb6-9a16-e447c51ec511"
+  "20261230093518168::07f287fd-a3f8-485e-9cb0-eade2675bea8"
  ],
- "last_fill_time": "2026-12-29T20:59:58.219045Z",
+ "last_fill_time": "2026-12-30T14:35:18.168481Z",
  "last_options": "2026-12-29",
  "last_sweep": "2026-12-29",
  "last_swing": "2026-12-29",
  "owned": {
   "ADP": "swing",
   "CMCSA": "swing",
+  "CRWD": "day",
   "DHR": "swing",
   "ETHUSD": "crypto",
   "MCD": "swing",

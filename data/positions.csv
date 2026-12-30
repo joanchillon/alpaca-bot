@@ -2,6 +2,7 @@ symbol,strategy,qty,avg_entry_price
 ADP,swing,5,320.81
 BAC270115P00044500,options,-1,0.53
 CMCSA,swing,69,27.49
+CRWD,day,3,275.93
 DHR,swing,7,239.711429
 ETHUSD,crypto,2.057632425,1588.51
 IVV,ibs,6,700.41
