@@ -47,3 +47,4 @@ time_utc,profile,strategy,symbol,side,type,time_in_force,qty,notional,limit_pric
 2026-12-30 20:26:06.518,main,swing,TMO,close,,,,,,,,,none,bca983ae-3da4-4154-aadd-a250d36a0abf,pending_new,71,
 2026-12-30 20:26:06.589,main,swing,V,close,,,,,,,,,none,51256464-410b-428f-880b-0da9aa94ee87,pending_new,71,
 2026-12-30 20:26:06.663,main,swing,VZ,close,,,,,,,,,none,8801728e-4c78-482d-b312-b477a7c37086,pending_new,73,
+2026-12-30 20:56:11.947,main,sweep,SGOV,buy,market,day,126,,,,100.405,2026-12-30T20:52:00.804946459Z,latest_trade,sweep-SGOV-20261230205603,pending_new,74,

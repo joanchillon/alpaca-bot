@@ -83,3 +83,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-30 20:26:04,swing,TMO,sell all,2,,,SPY below its 200 day average,18ec4dd1-5768-4899-9d82-abb3eade6141,pending_new
 2026-12-30 20:26:04,swing,V,sell all,4,,,SPY below its 200 day average,d3d68dc4-d98b-4529-97ea-83d8930b3be0,pending_new
 2026-12-30 20:26:04,swing,VZ,sell all,37,,,SPY below its 200 day average,8e94ed66-2ebe-449a-9fa9-f88fc2847f43,pending_new
+2026-12-30 20:56:03,sweep,SGOV,buy,126,,,"idle cash to T-bills ($12,651)",b615a0ba-7fcb-4c51-a0aa-c57286524c01,pending_new

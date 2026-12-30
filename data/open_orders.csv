@@ -1,1 +1,2 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-30T20:56:11,sweep,SGOV,buy,market,126,,,day,new
