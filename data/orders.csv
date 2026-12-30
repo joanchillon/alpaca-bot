@@ -74,3 +74,12 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-29 20:28:25,sweep,SGOV,sell,15,,,"cash for a purchase ($1,404)",670cf63b-baa2-4496-bf38-0473ea5f2f63,pending_new
 2026-12-29 20:28:25,swing,DHR,buy,7,,,"55 day closing high, 3 month momentum +6%",91f68cc9-d1e3-4d91-b5e5-f87e783bcd12,pending_new
 2026-12-29 20:53:25,sweep,SGOV,sell,32,,,back to cash: strategies need it,be9711b0-8817-416b-89bf-060ba8e237fe,pending_new
+2026-12-30 20:26:04,swing,ADP,sell all,5,,,SPY below its 200 day average,c4690e61-beb2-4939-a5b4-827f738258ef,pending_new
+2026-12-30 20:26:04,swing,CMCSA,sell all,69,,,SPY below its 200 day average,3f6e51a4-7175-4d40-a29e-497295bbe917,pending_new
+2026-12-30 20:26:04,swing,DHR,sell all,7,,,SPY below its 200 day average,237ea498-b318-4c66-b07a-665291262f57,pending_new
+2026-12-30 20:26:04,swing,MCD,sell all,6,,,SPY below its 200 day average,aab32b11-9e72-4e37-8bf4-ee9a14e48fcc,pending_new
+2026-12-30 20:26:04,swing,PANW,sell all,3,,,SPY below its 200 day average,74b1a535-339e-4185-a54a-9f3bd2047a97,pending_new
+2026-12-30 20:26:04,swing,RTX,sell all,9,,,SPY below its 200 day average,459520c5-de7a-4d03-a584-d03f6810fa40,pending_new
+2026-12-30 20:26:04,swing,TMO,sell all,2,,,SPY below its 200 day average,18ec4dd1-5768-4899-9d82-abb3eade6141,pending_new
+2026-12-30 20:26:04,swing,V,sell all,4,,,SPY below its 200 day average,d3d68dc4-d98b-4529-97ea-83d8930b3be0,pending_new
+2026-12-30 20:26:04,swing,VZ,sell all,37,,,SPY below its 200 day average,8e94ed66-2ebe-449a-9fa9-f88fc2847f43,pending_new
