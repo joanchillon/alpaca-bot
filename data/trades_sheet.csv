@@ -1,16 +1,16 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-30 20:56,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,126.0,100.41,12651.66,Open,,,-1.06,-0.0001
-2026-12-29 20:59,Overnight (every night),QQQM,QQQM shares,10.0,277.84,2778.4,Open,,,-20.9,-0.0075
+2026-12-30 20:56,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,126.0,100.41,12651.66,Open,,,-0.98,-0.0001
+2026-12-29 20:59,Overnight (every night),QQQM,QQQM shares,10.0,277.84,2778.4,Open,,,-20.94,-0.0075
 2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-52.0,-0.0159
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-22.0,-0.7333
 2026-12-22 15:54,Options wheel,T270129P00022500,"T put $22.5, expires 2027-01-29",-1.0,0.33,33.0,Open,,,1.0,0.0303
-2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,107.0,100.3,10732.1,Open,,,10.87,0.001
+2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,107.0,100.3,10732.1,Open,,,10.94,0.001
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-3.0,-0.0566
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,193.5,0.046
 2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,0.97,0.1194
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,4.62,0.0018
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,3.76,0.0015
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-6.65,-0.0023
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-34.16,-0.0116
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-34.56,-0.0117
 2026-12-30 19:05,Day trading (QQQ momentum),PSQ,PSQ shares,559.0,26.84,15003.56,Lost,2026-12-30 20:35,26.77,-39.13,-0.0026
 2026-12-23 20:27,Swing,V,V shares,4.0,440.94,1763.76,Won,2026-12-30 20:26,443.21,9.08,0.0051
 2026-12-29 20:28,Swing,TMO,TMO shares,2.0,728.65,1457.3,Lost,2026-12-30 20:26,722.595,-12.11,-0.0083
