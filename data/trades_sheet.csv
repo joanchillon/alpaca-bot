@@ -3,22 +3,22 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-29 20:28,Swing,DHR,DHR shares,7.0,239.7114,1677.98,Open,,,-0.22,-0.0001
 2026-12-29 20:28,Swing,TMO,TMO shares,2.0,728.65,1457.3,Open,,,4.7,0.0032
 2026-12-29 20:28,Swing,ADP,ADP shares,5.0,320.81,1604.05,Open,,,-4.05,-0.0025
-2026-12-28 20:26,Swing,MCD,MCD shares,6.0,289.03,1734.18,Open,,,1.26,0.0007
+2026-12-28 20:26,Swing,MCD,MCD shares,6.0,289.03,1734.18,Open,,,1.08,0.0006
 2026-12-28 20:26,Swing,CMCSA,CMCSA shares,69.0,27.49,1896.81,Open,,,3.45,0.0018
-2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-10.62,-0.0032
+2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-7.53,-0.0023
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-16.0,-0.5333
 2026-12-23 20:27,Swing,VZ,VZ shares,37.0,50.86,1881.82,Open,,,19.98,0.0106
 2026-12-23 20:27,Swing,RTX,RTX shares,9.0,208.81,1879.29,Open,,,-6.03,-0.0032
 2026-12-23 20:27,Swing,V,V shares,4.0,440.94,1763.76,Open,,,19.92,0.0113
-2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,84.18,0.0565
+2026-12-23 20:27,Swing,PANW,PANW shares,3.0,496.33,1488.99,Open,,,80.55,0.0541
 2026-12-22 15:54,Options wheel,T270129P00022500,"T put $22.5, expires 2027-01-29",-1.0,0.33,33.0,Open,,,8.0,0.2424
-2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,107.0,100.3,10732.1,Open,,,10.7,0.001
+2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,107.0,100.3,10732.1,Open,,,11.77,0.0011
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,9.0,0.1698
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,233.46,0.0556
-2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.09,0.1337
+2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.09,0.1348
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,-17.62,-0.007
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,-11.4,-0.004
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-7.48,-0.0025
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-7.68,-0.0026
 2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.3,3209.6,Won,2026-12-29 20:53,100.38,2.56,0.0008
 2026-12-11 20:54,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,8.0,100.55,804.4,Lost,2026-12-29 20:28,100.38,-1.36,-0.0017
 2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,7.0,100.3,702.1,Won,2026-12-29 20:28,100.38,0.56,0.0008
