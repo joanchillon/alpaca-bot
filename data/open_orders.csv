@@ -1,1 +1,2 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-30T13:00:14,overnight,QQQM,sell,market,10,,,opg,new
