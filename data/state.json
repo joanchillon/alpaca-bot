@@ -47,8 +47,8 @@
   "stuck-QQQM-2026-12-30": "2026-12-30 15:00",
   "stuck-QQQM-2026-12-31": "2026-12-31 15:02"
  },
- "last_calm": "2026-12-30",
- "last_daily": "2026-12-30",
+ "last_calm": "2026-12-31",
+ "last_daily": "2026-12-31",
  "last_equity_hour": "2026-12-31 20",
  "last_fill_ids": [
   "20261231103928959::5b2e56d8-a764-4658-a190-7d4c48d1545f"
@@ -56,7 +56,7 @@
  "last_fill_time": "2026-12-31T15:39:28.959261Z",
  "last_options": "2026-12-31",
  "last_sweep": "2026-12-30",
- "last_swing": "2026-12-30",
+ "last_swing": "2026-12-31",
  "owned": {
   "BTCUSD": "crypto",
   "ETHUSD": "crypto",
