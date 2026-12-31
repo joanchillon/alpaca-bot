@@ -1,18 +1,18 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
 2026-12-31 00:01,Crypto,BTCUSD,Bitcoin,0.065406,50010.1652,3270.97,Open,,,-51.09,-0.0156
-2026-12-30 20:56,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,126.0,100.41,12651.66,Open,,,6.3,0.0005
-2026-12-29 20:59,Overnight (every night),QQQM,QQQM shares,10.0,277.84,2778.4,Open,,,-51.3,-0.0185
+2026-12-30 20:56,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,126.0,100.41,12651.66,Open,,,6.1,0.0005
+2026-12-29 20:59,Overnight (every night),QQQM,QQQM shares,10.0,277.84,2778.4,Open,,,-52.4,-0.0189
 2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-5.28,-0.0016
 2026-12-24 15:03,Options wheel,SOFI270122P00012500,"SOFI put $12.5, expires 2027-01-22",-1.0,0.3,30.0,Open,,,-23.0,-0.7667
 2026-12-22 15:54,Options wheel,T270129P00022500,"T put $22.5, expires 2027-01-29",-1.0,0.33,33.0,Open,,,4.0,0.1212
-2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,75.0,100.3,7522.5,Open,,,12.0,0.0016
+2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,75.0,100.3,7522.5,Open,,,11.88,0.0016
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-13.0,-0.2453
-2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,150.54,0.0358
+2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,148.14,0.0353
 2026-12-05 13:09,Crypto,BTCUSD,Bitcoin,0.000558,41120.437,22.94,Open,,,4.52,0.1972
 2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,1.1,0.1356
-2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,31.5,0.0125
+2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,32.25,0.0128
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,7.6,0.0027
-2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-62.72,-0.0212
+2026-12-03 20:26,Calm after the storm,SPY,SPY shares,4.0,738.51,2954.04,Open,,,-63.76,-0.0216
 2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,32.0,100.3,3209.6,Won,2026-12-31 20:53,100.45,4.8,0.0015
 2026-12-31 15:35,Day trading (QQQ momentum),PSQ,PSQ shares,554.0,27.0624,14992.59,Won,2026-12-31 20:35,27.07,4.19,0.0003
 2026-12-31 15:07,Day trading (stocks in play),NKE,NKE shares,30.0,32.36,970.8,Lost,2026-12-31 15:39,32.25,-3.3,-0.0034
