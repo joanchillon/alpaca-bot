@@ -51,9 +51,9 @@
  "last_daily": "2026-12-30",
  "last_equity_hour": "2026-12-31 15",
  "last_fill_ids": [
-  "20261231093938065::fa1b8e07-4804-4d37-b94b-8197136dee98"
+  "20261231100701247::cd272a46-d549-4d17-bab1-e4eb49c86c9a"
  ],
- "last_fill_time": "2026-12-31T14:39:38.065348Z",
+ "last_fill_time": "2026-12-31T15:07:01.247745Z",
  "last_options": "2026-12-31",
  "last_sweep": "2026-12-30",
  "last_swing": "2026-12-30",
@@ -61,6 +61,7 @@
   "BTCUSD": "crypto",
   "DUK": "day",
   "ETHUSD": "crypto",
+  "NKE": "day",
   "SGOV": "sweep",
   "SH": "sweep",
   "SPY": "calm",
