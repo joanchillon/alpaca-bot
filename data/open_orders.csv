@@ -1,1 +1,5 @@
 created_utc,strategy,symbol,side,type,qty,limit,stop,time_in_force,status
+2026-12-31T14:35:05,583dedcd,DUK,sell,stop,7,,127.59,day,new
+2026-12-31T14:35:05,3b145403,UNH,sell,stop,2,,349.76,day,new
+2026-12-31T14:35:05,day,NKE,buy,stop,30,,32.36,day,new
+2026-12-31T14:35:05,day,COIN,buy,stop,10,,98.46,day,new

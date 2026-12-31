@@ -1,6 +1,7 @@
 symbol,strategy,qty,avg_entry_price
 BAC270115P00044500,options,-1,0.53
 BTCUSD,crypto,0.065242637,50010.173109629
+DUK,day,7,127.78
 ETHUSD,crypto,2.057632425,1588.51
 IVV,ibs,6,700.41
 QQQM,overnight,10,277.84
@@ -9,4 +10,5 @@ SH,sweep,75,33.57
 SOFI270122P00012500,options,-1,0.3
 SPY,calm,4,738.51
 T270129P00022500,options,-1,0.33
+UNH,day,2,351
 UUP,sweep,95,30.04
