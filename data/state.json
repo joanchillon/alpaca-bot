@@ -51,15 +51,14 @@
  "last_daily": "2026-12-30",
  "last_equity_hour": "2026-12-31 15",
  "last_fill_ids": [
-  "20261231100701247::cd272a46-d549-4d17-bab1-e4eb49c86c9a"
+  "20261231101511273::bda613ed-4d83-48e8-b3ed-212cf3084a30"
  ],
- "last_fill_time": "2026-12-31T15:07:01.247745Z",
+ "last_fill_time": "2026-12-31T15:15:11.273506Z",
  "last_options": "2026-12-31",
  "last_sweep": "2026-12-30",
  "last_swing": "2026-12-30",
  "owned": {
   "BTCUSD": "crypto",
-  "DUK": "day",
   "ETHUSD": "crypto",
   "NKE": "day",
   "SGOV": "sweep",
