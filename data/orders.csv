@@ -85,3 +85,4 @@ time_utc,strategy,symbol,action,qty,notional,limit,reason,order_id,status
 2026-12-30 20:26:04,swing,VZ,sell all,37,,,SPY below its 200 day average,8e94ed66-2ebe-449a-9fa9-f88fc2847f43,pending_new
 2026-12-30 20:56:03,sweep,SGOV,buy,126,,,"idle cash to T-bills ($12,651)",b615a0ba-7fcb-4c51-a0aa-c57286524c01,pending_new
 2026-12-31 00:01:35,crypto,BTC/USD,buy,,3334.96,,in a 20 day breakout trend,a9a25cef-562a-43eb-8b89-33a04e7934a2,pending_new
+2026-12-31 20:53:03,sweep,SGOV,sell,32,,,back to cash: strategies need it,e9545694-5095-43a7-8273-0e1ee2eed386,pending_new
