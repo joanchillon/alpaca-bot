@@ -1,5 +1,5 @@
 Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (UTC),Exit / now price,Profit ($),Return
-2026-12-31 00:01,Crypto,BTCUSD,Bitcoin,0.065406,50010.1652,3270.97,Open,,,-194.1,-0.0593
+2026-12-31 00:01,Crypto,BTCUSD,Bitcoin,0.065406,50010.1652,3270.97,Open,,,-192.7,-0.0589
 2026-12-30 20:56,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,126.0,100.41,12651.66,Open,,,6.3,0.0005
 2026-12-29 20:59,Overnight (every night),QQQM,QQQM shares,10.0,277.84,2778.4,Open,,,-50.0,-0.018
 2026-12-26 00:01,Crypto,ETHUSD,Ethereum,2.062789,1588.51,3276.76,Open,,,-129.98,-0.0397
@@ -8,7 +8,7 @@ Opened (UTC),Strategy,Symbol,What it is,Qty,Entry price,Cost ($),Status,Closed (
 2026-12-21 20:53,Idle cash: crisis sleeve + T-bills,SGOV,SGOV shares,75.0,100.3,7522.5,Open,,,12.0,0.0016
 2026-12-21 16:42,Options wheel,BAC270115P00044500,"BAC put $44.5, expires 2027-01-15",-1.0,0.53,53.0,Open,,,-13.0,-0.2453
 2026-12-14 20:59,IBS mean reversion (S&P 500),IVV,IVV shares,6.0,700.41,4202.46,Open,,,152.64,0.0363
-2026-12-05 13:09,Crypto,BTCUSD,Bitcoin,0.000558,41120.437,22.94,Open,,,3.3,0.144
+2026-12-05 13:09,Crypto,BTCUSD,Bitcoin,0.000558,41120.437,22.94,Open,,,3.32,0.1445
 2026-12-04 23:03,Crypto,ETHUSD,Ethereum,0.005812,1396.6,8.12,Open,,,0.75,0.0923
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,SH,SH shares,75.0,33.57,2517.75,Open,,,30.75,0.0122
 2026-12-03 20:57,Idle cash: crisis sleeve + T-bills,UUP,UUP shares,95.0,30.04,2853.8,Open,,,7.6,0.0027
